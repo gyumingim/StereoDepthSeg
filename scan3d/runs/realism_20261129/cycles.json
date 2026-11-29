@@ -1,0 +1,12 @@
+{"updated": "2026-11-29 19:55",
+ "summary_ko": "준비 중. 먼저 돌던 두 작업(사진별 노출 보정 시험 appear, Spark 뷰어)이 끝나길 기다린다. 끝나면 보기용 스플랫 다시 학습 사다리(2DGS→3DGS → +MCMC·계단방지 → +PPISP)를 한 번에 하나씩 돌린다.",
+ "baseline_ko": "ffsonly2 2DGS (ffsonly_ba2/b/gs, 씨앗 0)",
+ "noise_ko": "PSNR 0.068 dB (11-28 씨앗 2 개). LPIPS 잡음 바닥은 c00 자 측정 뒤 기록.",
+ "cycles": [
+  {"id": "c00", "change_ko": "appear: 2DGS 에 사진별 보정(PPISP/양방향 격자) + 다시 칠하기 확인 (다른 에이전트)", "decision": "진행 중"},
+  {"id": "c01", "change_ko": "Spark 뷰어 (walk2 / view_compare, 다른 에이전트)", "decision": "진행 중"},
+  {"id": "c02", "change_ko": "사다리 1: 2DGS → 3DGS", "gate_ko": "LPIPS 가 잡음 2 배 넘게 좋아짐(z≤-2) 또는 PSNR +0.3 dB, PSNR 이 잡음 2 배 넘게 나빠지지 않음, 옆 시점 6 개 중 5 개 이상 나빠지지 않음", "decision": "대기"},
+  {"id": "c03", "change_ko": "사다리 2: + MCMC + 계단 방지(antialiased)", "decision": "대기"},
+  {"id": "c04", "change_ko": "사다리 3: + PPISP 사진별 노출", "decision": "대기"}
+ ],
+ "next_ko": ["appear·Spark 끝나면 c00/c01 정리", "c02 학습 (약 35 분, 추정)", "c05 AI 깊이(MoGe-2, MIT)로 빈 곳만 약하게 붙들기", "c06 NVIDIA Fixer (라이선스 상업 가능 확인, Docker 필요 — 그때 판단)"]}

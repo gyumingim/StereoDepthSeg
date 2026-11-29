@@ -100,6 +100,8 @@ def main():
                     help="realism_20261129 (default = old runs): mcmc = gsplat MCMCStrategy (3DGS only), cap_max = --max-gs after the area cap, "
                          "refine 500..steps*5/6, + opacity_reg 0.01 and scale_reg 0.01 (gsplat simple_trainer MCMC recipe)")
     ap.add_argument("--antialiased", type=int, default=0, help="realism_20261129: 1 = rasterize_mode 'antialiased' (3DGS only, Mip-Splatting 2D filter)")
+    ap.add_argument("--extra-views", default="", help="realism_20261129 (off by default): npz with frames, T (cam->world, same Kr), imgdir "
+                    "(undistorted <frame>.jpg at the dump size): photo-only extra training views (no depth loss, no init)")
     a = ap.parse_args()
     if a.surfel and (a.strategy == "mcmc" or a.antialiased):
         ap.error("--strategy mcmc / --antialiased are 3DGS only (use --surfel 0)")
@@ -118,6 +120,15 @@ def main():
     imgs = [cv2.imread(str(dump / "img" / f"{i:05d}.png")) for i in kf]
     fz = [np.load(fused / f"{i:05d}.npz") for i in kf]
     Zf = [d["Z"] for d in fz]; Ff = [d["F"] for d in fz]
+    if a.extra_views:   # realism_20261129: photo-only extra training views (no depth, no init), appended after the keyframes
+        ev_ = np.load(a.extra_views, allow_pickle=True); idir = Path(str(ev_["imgdir"]))
+        fr_ = ev_["frames"].astype(int); n0 = n
+        imgs += [cv2.imread(str(idir / f"{f:05d}.jpg")) for f in fr_]
+        assert all(im is not None and im.shape[:2] == (H, W) for im in imgs[n0:]), "extra view image missing / wrong size"
+        T = np.concatenate([T, ev_["T"].astype(T.dtype)]); kf = np.concatenate([kf, fr_]); n = len(kf)
+        Zf += [np.full((H, W), np.nan, np.float32) for _ in fr_]; Ff += [np.zeros((H, W), np.uint8) for _ in fr_]
+        train = np.concatenate([train, np.arange(n0, n)])
+        print(f"extra views: {n - n0} photo-only frames from {a.extra_views} ({idir})", flush=True)
     ffs = [np.where(F == 1, Z, np.nan) for Z, F in zip(Zf, Ff)]   # FFS reference for the checks (same in every variant)
     # valid-pixel mask of the undistorted images (black border where the source image has no pixel), eroded 3 px.
     # Added 11-25 after v1: without it the photo loss fits black Gaussians to the border and AI fill puts points there.
