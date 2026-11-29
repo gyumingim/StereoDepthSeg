@@ -1,0 +1,9 @@
+ok rc=0 fails=[] warns=1
+no_fps rc=3 fails=['no frame rate in meta.json (save_fps=None, fps=None)'] warns=1
+empty_fps rc=3 fails=["no frame rate in meta.json (save_fps=None, fps='')"] warns=1
+res720 rc=3 fails=['resolution 1280x720 != 1920x1080 (fixes kf_ba.py / make_reduced / lp_replay remap are 1920x1080 only)', 'cam5.mp4 is 1920x1080 but meta says 1280x720'] warns=1
+incomplete rc=3 fails=['meta complete = False (recording not closed cleanly)'] warns=1
+frames_mismatch rc=3 fails=['frames_cam5.csv rows 1733 != meta frames 1700'] warns=1
+fps60_wrong rc=3 fails=['meta 60 fps but frame timestamps 30.00 fps (> 5 % apart)'] warns=1
+colorlock_unconf rc=0 fails=[] warns=1
+no_meta rc=3 fails=["meta.json unreadable: FileNotFoundError: [Errno 2] No such file or directory: '/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/newrec_fix_20261130/precheck_tests/no_meta/meta.json'"] warns=0

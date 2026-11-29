@@ -5,7 +5,7 @@ No BA (VIO poses), so it works on any new recording without 121801 paths. (Same 
   python mkcams.py RED_KF_DIR REC VIO OUT_RUN [--subset N --plan PLAN.json]
 --subset N: keep N keyframes evenly spread over those that have >= 1 strict partner in PLAN.json (rehearsal FFS on a few keyframes).
 """
-import argparse, gzip, json, time
+import argparse, gzip, json, os, time
 from pathlib import Path
 
 import numpy as np
@@ -40,12 +40,20 @@ def main():
     keep = [i for i, x in enumerate(T) if x is not None]
     kfl = [kfl[i] for i in keep]; T = np.array([T[i] for i in keep])
     (out / "dump_ba").mkdir(parents=True, exist_ok=True)
-    K = K.copy(); K[:2] *= 0.5                       # 960x540 scale (= gsplat dump convention: cams K is the 960 camera, Kr = square-pixel rectified)
+    # gsplat dump convention: cams K = the camera at half the 1920 width (960 wide), Kr = square-pixel rectified. 11-30 (review A3): the
+    # recording size comes from meta.json (gt K is at that size) instead of an assumed 1920x1080; dump width stays 960.
+    meta = json.loads((rec / "meta.json").read_text()); W, H = int(meta.get("width") or 1920), int(meta.get("height") or 1080)
+    sc = 960.0 / W; size = np.array([960, int(round(H * sc))])
+    K = K.copy(); K[:2] *= sc
     Kr = np.array([[K[0, 0], 0, K[0, 2]], [0, K[0, 0], K[1, 2]], [0, 0, 1.0]])
-    np.savez(out / "dump_ba" / "cams.npz", kf=np.array(kfl), T=T, t_ns=t_ns[kfl], Kr=Kr, K=K, dist=g["dist"], size=np.array([960, 540]),
-             made=np.array(time.strftime("%F %T")), poses=np.array(f"VIO {a.vio} (no BA)"))
-    info = dict(made=time.strftime("%F %T"), red=str(red), rec=str(rec), vio=str(a.vio), n_kf=len(kfl), dropped_no_vio_pose=miss, subset=a.subset)
-    (out / "dump_ba" / "cams_info.json").write_text(json.dumps(info, indent=1)); print(json.dumps(info))
+    tmp = out / "dump_ba" / "cams.npz.part"                       # atomic: the newrec resume test is "cams.npz exists"
+    with open(tmp, "wb") as fh:
+        np.savez(fh, kf=np.array(kfl), T=T, t_ns=t_ns[kfl], Kr=Kr, K=K, dist=g["dist"], size=size,
+                 made=np.array(time.strftime("%F %T")), poses=np.array(f"VIO {a.vio} (no BA)"))
+    info = dict(made=time.strftime("%F %T"), red=str(red), rec=str(rec), vio=str(a.vio), rec_size=[W, H], n_kf=len(kfl), n_kf_manifest=len(kfl) + len(miss),
+                dropped_no_vio_pose=miss, subset=a.subset)
+    (out / "dump_ba" / "cams_info.json").write_text(json.dumps(info, indent=1))
+    os.replace(tmp, out / "dump_ba" / "cams.npz"); print(json.dumps(info))
 
 
 if __name__ == "__main__":

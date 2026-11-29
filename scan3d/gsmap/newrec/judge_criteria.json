@@ -8,6 +8,10 @@
   "vio_tracked_min": 0.9,
   "fast_rot_deg_s": 30.0,
   "fast_rot_time_max": 0.1,
+  "kf_gap_max_s": 1.5,
+  "kf_gap_move_m": 0.3,
+  "dropped_no_vio_max_frac": 0.05,
+  "added_20261130": "kf_gap_* / dropped_no_vio_max_frac added 11-30 (review fable_newrec_review_20261129 B4), BEFORE any new recording: a range > 1.5 s between two keyframes FAILS if the VIO was not tracking for > 20 % of it or the camera moved > 0.3 m (standing still makes no keyframes and is fine); > 5 % of keyframes dropped by mkcams for no VIO pose FAILS (else warn). Proposal values.",
   "on_fail": "do not start FFS / 2DGS; re-record the same day (allowed once, decided in advance)",
   "source": "fable_next_steps_20261127.md D (proposal). 121801 official plan: >= 2 partners 75 % / 0 partners 17 % when low-angle fallback partners are counted; STRICT only (what this check counts): 64.4 % / 30.0 % -> FAIL (validate121801.json). 30 fps decimated 121801, VIO poses, profile new: 63.5 % / 31.0 % -> FAIL."
  },
@@ -18,6 +22,14 @@
   "on_fail": "do not start 2DGS training (about 25+ min); look at which time ranges fail",
   "source": "pair diagnostic 11-27: sideways pairs 0.16-0.21 px, low-angle 1.0-1.4 px (ROI plane offsets). Within-keyframe partner disagreement checked on 121801 by validate121801",
   "line_history": "11-27 night: proposed 0.3 px; validate121801 (rehearsal30/validate121801.json) showed this within-keyframe metric gives strict sideways pairs median 0.32 px (53 % of pairs > 0.3, because the reference pairs' own error is included, ~sqrt(2) x 0.16-0.21) vs wide/relax low-angle 0.63-0.66 px -> 0.3 does NOT separate; line moved to 0.45 px (between the two medians). Still a proposal; low-tier pairs could not be measured (no keyframe with >= 2 strict pairs and a low pair)."
+ },
+ "partner_ba": {
+  "when": "after partner BA post (bag/post.json), before FFS (GPU)",
+  "vio_anchor_max_frac": 0.1,
+  "final_med_px_max": 1.0,
+  "sim3_scale_warn": 0.05,
+  "on_fail": "stop before FFS (newrec exit 3; --force continues); frames with < 15 BA observations silently take VIO relative poses",
+  "source": "added 11-30 (review fable_newrec_review_20261129 A4), BEFORE any new recording; PROPOSAL values from the review (10 %, 1 px). Seen so far: 20-kf 30 fps 121801 rehearsal 81/81 registered, 0 vio_anchor, 0.21 px."
  },
  "holdout": {
   "rule": "keyframe index % 8 == 0 is held out from texture AND 2DGS training (gsm_train --hold 8) in the SCORING build; fixed before the pipeline runs",

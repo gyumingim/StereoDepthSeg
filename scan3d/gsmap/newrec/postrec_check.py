@@ -45,7 +45,7 @@ def ranges(idx_sorted, t_s, gap=1.0):
     return [dict(t0_s=round(a, 2), t1_s=round(b, 2), n_kf=n) for a, b, n in out]
 
 
-def stage_a(plan_json, rec, vio, scan, C):
+def stage_a(plan_json, rec, vio, scan, C, run=None):
     P = json.loads(Path(plan_json).read_text()); ch = P["chosen"]; n = ch["n_kf"]; pl = {int(k): v for k, v in ch["plan"].items()}
     meta = json.loads((Path(rec) / "meta.json").read_text()); fps = float(meta.get("save_fps") or meta.get("fps"))
     strict = {k: [q for q in v if q[1] != "fallback"] for k, v in pl.items()}
@@ -78,14 +78,53 @@ def stage_a(plan_json, rec, vio, scan, C):
             if line.strip().startswith("track_frequency:"):
                 trk_hz = float(line.split(":")[1])
     dur = (t_ns[-1] - t_ns[0]) * 1e-9
+    # 11-30 review B4: time ranges between two keyframes with NO keyframe (VIO lost -> no keyframe is made; such ranges never show up
+    # as "0 partners"). Standing still also makes no keyframes, so a gap > kf_gap_max_s counts only if the VIO was not tracking for
+    # > 20 % of it or the camera moved > kf_gap_move_m between the two keyframes (VIO centres). Leading / trailing ranges: info only.
+    ca = C["stage_a"]; gl = ca.get("kf_gap_max_s", 1.5); gm = ca.get("kf_gap_move_m", 0.3)
+    tvs = (tv - t0) * 1e-9; kts = sorted((t_ns[f] - t0) * 1e-9 for f in kfl)
+
+    def vio_c(ts):
+        i = int(np.argmin(np.abs(tt - t0 * 1e-9 - ts))) if len(tt) else None
+        return Tv[ok][i, :3, 3] if i is not None else None
+    kf_gaps = []
+    for a_, b_ in zip(kts[:-1], kts[1:]):
+        if b_ - a_ <= gl:
+            continue
+        inside = (tvs > a_) & (tvs < b_); lost_frac = float(1 - ok[inside].mean()) if inside.any() else 1.0
+        ca_, cb_ = vio_c(a_), vio_c(b_); mv = float(np.linalg.norm(cb_ - ca_)) if ca_ is not None else None
+        if lost_frac > 0.2 or (mv is not None and mv > gm):
+            kf_gaps.append(dict(t0_s=round(a_, 2), t1_s=round(b_, 2), s=round(b_ - a_, 2), vio_lost_frac=round(lost_frac, 2), moved_m=None if mv is None else round(mv, 2)))
+    lost, cur = [], None                                   # VIO not-tracking runs (whole recording, incl. before init)
+    for ti_, o_ in zip(tvs, ok):
+        if not o_:
+            cur = [ti_, ti_] if cur is None else [cur[0], ti_]
+        elif cur is not None:
+            lost.append(cur); cur = None
+    if cur is not None:
+        lost.append(cur)
+    lost = [dict(t0_s=round(float(a_), 2), t1_s=round(float(b_), 2)) for a_, b_ in lost if b_ - a_ >= 0.5]
+    drop = None
+    if run and (Path(run) / "dump_ba/cams_info.json").exists():
+        drop = json.loads((Path(run) / "dump_ba/cams_info.json").read_text()).get("dropped_no_vio_pose", [])
     covis = P.get("whole_video", {}).get("covis_pts_src", {})
     r = dict(n_kf=n, kf_in_manifest=len(kfl), duration_s=round(dur, 1), fps=fps, kf_per_s=round(len(kfl) / max(dur, 1e-9), 2),
              strict_ge2_pct=round(100 * n2 / n, 1), strict_ge1_pct=round(100 * n1 / n, 1), strict_zero_pct=round(100 * n0 / n, 1),
              pairs=pairs, fallback_pairs=fb, fallback_pct=round(100 * fb / max(pairs, 1), 1), zero_ranges=zr[:40],
              vio_tracked_frac=round(float(trk.mean()), 3), rot_speed_med_deg_s=float(np.median(w)) if len(w) else None,
              rot_fast_time_frac=fast, kf_select=ks, kf_win=ks.get("win"), kf_win_expected=kf_win_expect,
-             vio_cfg=cfg, vio_track_hz=trk_hz, profile=P.get("rate", {}).get("profile"), rate=P.get("rate"), covis_pts_src=covis)
+             vio_cfg=cfg, vio_track_hz=trk_hz, profile=P.get("rate", {}).get("profile"), rate=P.get("rate"), covis_pts_src=covis,
+             kf_gap_max_s=round(float(np.diff(kts).max()), 2) if len(kts) > 1 else None, kf_lead_s=round(kts[0], 2) if kts else None,
+             kf_tail_s=round(dur - kts[-1], 2) if kts else None, kf_gaps_bad=kf_gaps[:40], vio_lost_ranges=lost[:40], dropped_no_vio_pose=drop)
     c = C["stage_a"]; fails, warns = [], []
+    if kf_gaps:
+        fails.append(f"{len(kf_gaps)} range(s) > {gl} s without a keyframe while VIO lost or moving (longest {max(g_['s'] for g_ in kf_gaps)} s): "
+                     + ", ".join(f"{g_['t0_s']}-{g_['t1_s']} s" for g_ in kf_gaps[:5]))
+    if lost:
+        warns.append(f"VIO not tracking {len(lost)} time(s) for >= 0.5 s: " + ", ".join(f"{x['t0_s']}-{x['t1_s']} s" for x in lost[:5]))
+    if drop:
+        sh = len(drop) / max(len(kfl), 1)
+        (fails if sh > c.get("dropped_no_vio_max_frac", 0.05) else warns).append(f"{len(drop)} keyframes dropped by mkcams (no VIO pose within 8 ms), {100 * sh:.1f} %")
     if r["strict_ge2_pct"] < c["strict_ge2_min_pct"]:
         fails.append(f"strict >= 2 partners {r['strict_ge2_pct']} % < {c['strict_ge2_min_pct']} %")
     if r["strict_zero_pct"] > c["zero_max_pct"]:
@@ -151,6 +190,26 @@ def stage_b(pairs_dir, C):
     return r
 
 
+def stage_ba(post_json, C):
+    """11-30 review A4: partner-BA quality from bag/post.json (CPU, instant). Frames with < 15 BA observations take VIO relative
+    poses ('vio_anchor') silently -> share limited; BA reprojection median limited."""
+    p = json.loads(Path(post_json).read_text()); c = C["partner_ba"]; fails, warns = [], []
+    n = max(int(p.get("n_frames") or 0), 1); va = int(p.get("vio_anchor") or 0); px = (p.get("ba") or {}).get("final_med_px")
+    r = dict(n_frames=n, registered=p.get("registered"), vio_anchor=va, vio_anchor_frac=round(va / n, 4), vio_anchor_kf=p.get("vio_anchor_kf"),
+             final_med_px=px, sim3_scale=p.get("sim3_scale"), centre_vs_vio_p95_cm=p.get("centre_vs_vio_p95_cm"))
+    if va / n > c["vio_anchor_max_frac"]:
+        fails.append(f"{va} of {n} frames ({100 * va / n:.1f} %) fell back to VIO poses (> {100 * c['vio_anchor_max_frac']:.0f} %)")
+    if px is None:
+        fails.append("no BA reprojection median in post.json")
+    elif px > c["final_med_px_max"]:
+        fails.append(f"BA reprojection median {px:.3f} px > {c['final_med_px_max']} px")
+    s = p.get("sim3_scale")
+    if s is not None and abs(s - 1) > c.get("sim3_scale_warn", 0.05):
+        warns.append(f"Sim3 scale BA -> VIO {s:.3f} (VIO metric scale and BA disagree)")
+    r.update(PASS=not fails, fails=fails, warnings=warns, thresholds=c, note="thresholds = proposal (judge_criteria.json partner_ba)")
+    return r
+
+
 def validate121801(out):
     V2 = Path.home() / "scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2"
     sys.path.insert(0, str(V2.parent.parent / "gsmap")); sys.path.insert(0, str(V2 / "diag_plane_20261127/scripts"))
@@ -209,16 +268,19 @@ def validate121801(out):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["plan", "ffs", "validate121801"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["plan", "ffs", "ba", "validate121801"])
     ap.add_argument("--plan"); ap.add_argument("--rec"); ap.add_argument("--vio"); ap.add_argument("--scan"); ap.add_argument("--pairs"); ap.add_argument("--out", required=True)
+    ap.add_argument("--run", help="plan: RUN dir (dump_ba/cams_info.json -> keyframes dropped for no VIO pose)"); ap.add_argument("--post", help="ba: bag/post.json")
     a = ap.parse_args(); C = crit()
     if a.cmd == "plan":
-        r = stage_a(a.plan, a.rec, a.vio, a.scan, C)
+        r = stage_a(a.plan, a.rec, a.vio, a.scan, C, run=a.run)
     elif a.cmd == "ffs":
         r = stage_b(a.pairs, C)
+    elif a.cmd == "ba":
+        r = stage_ba(a.post, C)
     else:
         validate121801(a.out); sys.exit(0)
     r.update(made=time.strftime("%F %T"), args=vars(a), criteria_file=str(CRIT))
-    Path(a.out).write_text(json.dumps(r, indent=1, default=float))
+    tmp = Path(a.out + ".part"); tmp.write_text(json.dumps(r, indent=1, default=float)); tmp.replace(a.out)
     print(json.dumps({k: v for k, v in r.items() if k not in ("per_kf", "zero_ranges", "kf_select")}, indent=1, default=float))
     sys.exit(0 if r["PASS"] else 3)

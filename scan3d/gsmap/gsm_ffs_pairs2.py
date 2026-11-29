@@ -42,7 +42,8 @@ def epi_inside(K, p, W, H):
 def load_common(a):
     run = Path(a.run)
     c = np.load(run / "dump_ba" / "cams.npz"); kf, Tk, Kr = c["kf"], c["T"], c["Kr"]; W0, H0 = [int(v) for v in c["size"]]
-    g = np.load(Path(a.rec) / a.gt / "gt.npz"); t_ns = g["t_ns"]; K = g["K"].copy(); K[:2] *= W0 / 1920.0; dist = g["dist"].astype(np.float64)
+    # gt K is at the recording resolution (meta width; 1920 when meta has none = every recording so far) -> scale to the cams size
+    g = np.load(Path(a.rec) / a.gt / "gt.npz"); t_ns = g["t_ns"]; K = g["K"].copy(); K[:2] *= W0 / float(RP._meta(a.rec).get("width") or 1920); dist = g["dist"].astype(np.float64)
     vt, vT = [], []
     for line in gzip.open(a.vio, "rt"):
         d = json.loads(line)
@@ -246,7 +247,7 @@ def cmd_plan(a):
                               covis_pts_src=dict(Counter(v["pts"] for v in inf.values())))
     res["chosen"] = dict(dir_deg=a.dir_deg, fb_perp=a.fb_perp, fallback_kf=cf.fallback_kf, **plan_summary(p, len(kf)), lost_vs_old=sorted(int(kf[c]) for c in old if c not in p),
                          plan={int(kf[c]): [[int(q[1]), q[4], round(q[2]["B"] * 100, 1), round(q[2]["perp_deg"], 1)] for q in v] for c, v in p.items()})
-    (out / "plan.json").write_text(json.dumps(res, indent=1, default=float))
+    (out / "plan.json.part").write_text(json.dumps(res, indent=1, default=float)); os.replace(out / "plan.json.part", out / "plan.json")   # atomic (newrec resume key)
     print(json.dumps({k: v for k, v in res.items() if k not in ("chosen", "variants")} | {"chosen": {k: v for k, v in res["chosen"].items() if k != "plan"}}, default=float, indent=1))
 
 
@@ -390,7 +391,8 @@ def cmd_plan4(a):
                n_wide_pairs=int(sum(c_ * v for c_, v in c.items())), wide_on_kf_without_short=len([ci for ci in wide if ci not in short]),
                src=dict(Counter(q[4] for v in wide.values() for q in v)), B_cm_median=float(np.median([q[2]["B"] * 100 for v in wide.values() for q in v])) if wide else 0,
                plan={int(kf[ci]): [[int(q[1]), q[4], round(q[2]["B"] * 100, 1), round(q[2]["perp_deg"], 1)] for q in v] for ci, v in wide.items()})
-    (out / "plan_wide.json").write_text(json.dumps(res, indent=1, default=float))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "plan_wide.json.part").write_text(json.dumps(res, indent=1, default=float)); os.replace(out / "plan_wide.json.part", out / "plan_wide.json")   # atomic
     print(json.dumps({k: v for k, v in res.items() if k != "plan"}, default=float, indent=1))
 
 
@@ -463,10 +465,13 @@ def cmd_fuse4(a):
     for ci in range(n):
         f12 = out / "s12" / f"{int(kf[ci]):05d}.npz"
         Z12 = np.load(f12)["Z"] if f12.exists() else np.full((H, W), np.nan, np.float32)
+        # 11-30 (newrec): S (depth sigma, m) is written too so the s4m set can feed gsm_train --depth-sigma fused; s12 pixels keep the s12 S,
+        # wide-fused pixels get 1/sqrt(sum of inverse variances) of the confirmed wide pairs. Z / V unchanged.
+        S12 = np.load(f12)["S"].astype(np.float32) if f12.exists() and "S" in np.load(f12).files else np.full((H, W), np.inf, np.float32)
         if not hw[ci]:
             if f12.exists():
                 Zo = np.where(Z12 <= a.zmax, Z12, np.nan).astype(np.float32); V = np.isfinite(Zo)
-                np.savez_compressed(od / f"{int(kf[ci]):05d}.npz", Z=Zo, V=V); info[int(kf[ci])] = dict(wide=0, valid_frac=float(V.mean()))
+                np.savez_compressed(od / f"{int(kf[ci]):05d}.npz", Z=Zo, V=V, S=np.where(V, S12, np.inf).astype(np.float32)); info[int(kf[ci])] = dict(wide=0, valid_frac=float(V.mean()))
             continue
         d = np.load(out / "wide" / f"{int(kf[ci]):05d}.npz"); Zw = d["Z"].astype(np.float32); m = len(d["B"])
         sw = np.stack([Zw[p] ** 2 / (d["f"][p] * d["B"][p]) for p in range(m)]); vw = np.isfinite(Zw)
@@ -510,7 +515,10 @@ def cmd_fuse4(a):
         Zo = np.where(far & ~(np.isfinite(Z12) & (Z12 <= a.z_split)), Zf, Zo)
         keep12 = np.isfinite(Z12) & (Z12 > a.z_split) & ~far
         Zo = np.where(keep12, Z12, Zo).astype(np.float32); Zo[Zo > a.zmax] = np.nan; V = np.isfinite(Zo)
-        np.savez_compressed(od / f"{int(kf[ci]):05d}.npz", Z=Zo, V=V)
+        from_wide = far & ~(np.isfinite(Z12) & (Z12 <= a.z_split))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            So = np.where(from_wide, 1.0 / np.sqrt(den), S12)
+        np.savez_compressed(od / f"{int(kf[ci]):05d}.npz", Z=Zo, V=V, S=np.where(V, So, np.inf).astype(np.float32))
         info[int(kf[ci])] = dict(wide=m, valid_frac=float(V.mean()), px_wide_valid=int(vw.any(0).sum()), px_wide_conf=int(conf.any(0).sum()),
                                  px_far_from_wide=int((far & ~(np.isfinite(Z12) & (Z12 <= a.z_split))).sum()), px_s12_far_kept=int(keep12.sum()), conf_by=dict(why))
         if ci % 50 == 0:
