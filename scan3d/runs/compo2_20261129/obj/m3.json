@@ -1,0 +1,229 @@
+{
+ "made": "2026-11-29 17:41:26",
+ "rules": "compo2 M3 (GPU, trellis env): shape-locked TRELLIS v1 image-large. Stage 1 (sparse structure sampling) is NOT run; the M1 v2 hull\nis placed in the unit cube (frame a1, a2, up = TRELLIS x, y, z-up; centre = bbox middle; longest side = 0.95), voxelised exactly as\nTRELLIS training (open3d create_from_triangle_mesh_within_bounds, voxel 1/64, coords = grid_index), and only stage 2 runs:\nsample_slat(cond, coords) with the object's 4 RGBA crops from compo_20261129 (multi-image stochastic, default steps), then\ndecode_slat(['mesh']). Mesh mapped back with the inverse placement (no ICP / no scale fit). Colours discarded.\nConvention check: median distance decoded vertex -> placed hull surface <= 1 voxel (1/64), else 'skipped'.\nrun from ~/scanner/compo_env/TRELLIS with PYTHONPATH=../stubs ATTN_BACKEND=sdpa XFORMERS_DISABLED=1 SPARSE_ATTN_BACKEND=xformers SPCONV_ALGO=native\nout: runs/compo2_20261129/obj/<name>/m3_s<seed>.ply (world, <= 30k faces), obj/m3.json",
+ "model": "TRELLIS v1 image-large (MIT), stage 2 only",
+ "ckpt": "/home/system/scanner/compo_env/ckpt/TRELLIS-image-large",
+ "trellis_commit": "193e0502b5cb3eb5997ec457d5340e95d09b158e",
+ "objects": {
+  "chair_black": {
+   "voxels": 36416,
+   "scale_cube_per_m": 2.1171,
+   "voxel_m": 0.0074,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 2139208,
+    "faces": 30000,
+    "conv_check_median_vox": 0.15,
+    "conv_ok": true,
+    "p90_vox": 0.472,
+    "s": 31.8,
+    "peak_gb": 13.03
+   },
+   "s1": {
+    "faces_raw": 2129788,
+    "faces": 30000,
+    "conv_check_median_vox": 0.168,
+    "conv_ok": true,
+    "p90_vox": 0.497,
+    "s": 31.0,
+    "peak_gb": 13.19
+   }
+  },
+  "cable": {
+   "voxels": 7156,
+   "scale_cube_per_m": 2.0263,
+   "voxel_m": 0.0077,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 375732,
+    "faces": 30000,
+    "conv_check_median_vox": 0.203,
+    "conv_ok": true,
+    "p90_vox": 0.476,
+    "s": 5.6,
+    "peak_gb": 10.79
+   },
+   "s1": {
+    "faces_raw": 382948,
+    "faces": 30000,
+    "conv_check_median_vox": 0.179,
+    "conv_ok": true,
+    "p90_vox": 0.442,
+    "s": 5.4,
+    "peak_gb": 10.65
+   }
+  },
+  "gas_can_a": {
+   "skipped": "no M1 v2 hull"
+  },
+  "suitcase": {
+   "voxels": 17983,
+   "scale_cube_per_m": 4.4663,
+   "voxel_m": 0.0035,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 1134992,
+    "faces": 30000,
+    "conv_check_median_vox": 0.248,
+    "conv_ok": true,
+    "p90_vox": 0.735,
+    "s": 14.0,
+    "peak_gb": 11.43
+   },
+   "s1": {
+    "faces_raw": 1132424,
+    "faces": 30000,
+    "conv_check_median_vox": 0.273,
+    "conv_ok": true,
+    "p90_vox": 0.701,
+    "s": 13.7,
+    "peak_gb": 11.49
+   }
+  },
+  "printer_left": {
+   "voxels": 17807,
+   "scale_cube_per_m": 1.839,
+   "voxel_m": 0.0085,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 939688,
+    "faces": 30000,
+    "conv_check_median_vox": 0.187,
+    "conv_ok": true,
+    "p90_vox": 0.468,
+    "s": 12.4,
+    "peak_gb": 11.47
+   },
+   "s1": {
+    "faces_raw": 945328,
+    "faces": 30000,
+    "conv_check_median_vox": 0.166,
+    "conv_ok": true,
+    "p90_vox": 0.455,
+    "s": 12.2,
+    "peak_gb": 11.46
+   }
+  },
+  "printer_right": {
+   "voxels": 26967,
+   "scale_cube_per_m": 1.8536,
+   "voxel_m": 0.0084,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 1470048,
+    "faces": 30000,
+    "conv_check_median_vox": 0.167,
+    "conv_ok": true,
+    "p90_vox": 0.505,
+    "s": 20.0,
+    "peak_gb": 12.12
+   },
+   "s1": {
+    "faces_raw": 1459460,
+    "faces": 30000,
+    "conv_check_median_vox": 0.187,
+    "conv_ok": true,
+    "p90_vox": 0.551,
+    "s": 20.2,
+    "peak_gb": 12.16
+   }
+  },
+  "power_strip": {
+   "voxels": 13036,
+   "scale_cube_per_m": 3.7597,
+   "voxel_m": 0.0042,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 580568,
+    "faces": 30000,
+    "conv_check_median_vox": 0.179,
+    "conv_ok": true,
+    "p90_vox": 0.551,
+    "s": 7.7,
+    "peak_gb": 11.16
+   },
+   "s1": {
+    "faces_raw": 608844,
+    "faces": 30000,
+    "conv_check_median_vox": 0.173,
+    "conv_ok": true,
+    "p90_vox": 0.527,
+    "s": 7.7,
+    "peak_gb": 11.09
+   }
+  },
+  "spool_desk": {
+   "voxels": 11074,
+   "scale_cube_per_m": 2.2178,
+   "voxel_m": 0.007,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 493844,
+    "faces": 30000,
+    "conv_check_median_vox": 0.13,
+    "conv_ok": true,
+    "p90_vox": 0.515,
+    "s": 6.7,
+    "peak_gb": 10.95
+   },
+   "s1": {
+    "faces_raw": 493948,
+    "faces": 30000,
+    "conv_check_median_vox": 0.12,
+    "conv_ok": true,
+    "p90_vox": 0.518,
+    "s": 6.6,
+    "peak_gb": 10.94
+   }
+  },
+  "carton": {
+   "voxels": 14102,
+   "scale_cube_per_m": 1.8675,
+   "voxel_m": 0.0084,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 728020,
+    "faces": 30000,
+    "conv_check_median_vox": 0.135,
+    "conv_ok": true,
+    "p90_vox": 0.42,
+    "s": 9.0,
+    "peak_gb": 11.16
+   },
+   "s1": {
+    "faces_raw": 732308,
+    "faces": 30000,
+    "conv_check_median_vox": 0.15,
+    "conv_ok": true,
+    "p90_vox": 0.491,
+    "s": 9.0,
+    "peak_gb": 11.18
+   }
+  },
+  "projector": {
+   "voxels": 22623,
+   "scale_cube_per_m": 2.9716,
+   "voxel_m": 0.0053,
+   "inputs": 4,
+   "s0": {
+    "faces_raw": 1114512,
+    "faces": 30000,
+    "conv_check_median_vox": 0.198,
+    "conv_ok": true,
+    "p90_vox": 0.593,
+    "s": 14.5,
+    "peak_gb": 11.79
+   },
+   "s1": {
+    "faces_raw": 1083500,
+    "faces": 30000,
+    "conv_check_median_vox": 0.206,
+    "conv_ok": true,
+    "p90_vox": 0.595,
+    "s": 14.2,
+    "peak_gb": 11.82
+   }
+  }
+ },
+ "runtime_s": 265.5
+}

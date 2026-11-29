@@ -1,0 +1,26 @@
+{
+ "made": "2026-11-29 17:45:27",
+ "rules": "compo2 texturing + assembly (CPU). ONE texturer for everything = compo/c6_texture.texture_mesh (imported unchanged; only its\nmodule-global OUT is pointed at runs/compo2_20261129 so its jpg side-output lands here). Real desk-keyframe photos only.\nGLBs (runs/compo2_20261129):\n  tex_121801_compo2_Btx.glb   baseline R geometry (welded) re-textured, visibility scene = baseline\n  tex_121801_compo2_Ptx.glb   planes (re-textured, scene = remainder + planes) + B_tx remainder (faces not replaced by planes)\n  tex_121801_compo2_<arm>_<acc|all>.glb   P_tx minus scan pieces of the chosen objects + those objects (re-textured; planes re-textured\n                              with the objects in the visibility scene); acc = accepted objects of score_<arm>.json, all = every built object\n  tex_121801_compo2.glb       final: per object the accepted arm (seed-0 / deterministic) with the lowest (a) gold median, else scan piece\nRemainder texels = B_tx texels (computed with baseline-geometry visibility) \u2014 stated mix.\nout: + tex2/*.json",
+ "choice": {
+  "chair_black": "scan",
+  "cable": "scan",
+  "gas_can_a": "scan",
+  "suitcase": "scan",
+  "printer_left": "scan",
+  "printer_right": "scan",
+  "power_strip": "scan",
+  "spool_desk": "scan",
+  "carton": "scan",
+  "projector": "m1v2"
+ },
+ "B_tx": {
+  "side": 1948,
+  "texels": 2575556,
+  "unseen_texel_share": 0.4744,
+  "faces": 108327
+ },
+ "hard": [
+  "cable",
+  "chair_black"
+ ]
+}

@@ -1,0 +1,478 @@
+{
+ "made": "2026-11-29 17:41:45",
+ "arm": "m3_s0",
+ "rules": "compo2 G2 scorer (CPU): the compo_20261129 ruler unchanged. (a), (c) and old (b) = compo/c4_fit.score (imported, not edited);\n(b fixed) = compo/c4b_bfix.py logic (visible from >= 1 desk kf by self-occlusion, inside the image, NO mask limit) copied verbatim\ninto bfix() below; accept = >= 300 gold AND (a) median <= 1.0 cm, p90 <= 3.0 cm AND (b fixed) median <= 1.0 cm AND (c) <= 5 %.\nusage: score2.py ARM   ARM in m1 | m2 | m3_s0 | m3_s1 | scan (= baseline scan piece faces, context only)\nout: runs/compo2_20261129/obj/<name>/score_<ARM>.json, obj/score_<ARM>.json",
+ "objects": {
+  "chair_black": {
+   "hard": true,
+   "built": true,
+   "n_gold": 0,
+   "faces": 30000,
+   "accept": false,
+   "why": "not measurable on the independent ruler (< 300 gold points)",
+   "a_gold_to_mesh": {
+    "n": 0
+   },
+   "b_fixed": {
+    "n": 10196,
+    "median_cm": 4.634,
+    "p90_cm": 19.247,
+    "share_over_3cm": 0.611
+   },
+   "b_old_masklimited": {
+    "n": 7946,
+    "median_cm": 3.364,
+    "p90_cm": 17.537
+   },
+   "visible_share_nomask": 0.34,
+   "c_free_space_gold": {
+    "n": 0,
+    "share": 0.0
+   },
+   "c_free_space_fused_all": {
+    "n": 3883,
+    "share": 0.0757
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.516,
+     0.472,
+     0.414
+    ],
+    "fused_extent_m": [
+     0.355,
+     0.386,
+     0.362
+    ],
+    "max_rel_err": 0.45301108662550305
+   },
+   "mesh_extent_pca_m": [
+    0.536,
+    0.508,
+    0.432
+   ],
+   "runtime_s": 1.6
+  },
+  "cable": {
+   "hard": true,
+   "built": true,
+   "n_gold": 0,
+   "faces": 30000,
+   "accept": false,
+   "why": "not measurable on the independent ruler (< 300 gold points)",
+   "a_gold_to_mesh": {
+    "n": 0
+   },
+   "b_fixed": {
+    "n": 9438,
+    "median_cm": 3.85,
+    "p90_cm": 7.324,
+    "share_over_3cm": 0.607
+   },
+   "b_old_masklimited": {
+    "n": 6412,
+    "median_cm": 3.102,
+    "p90_cm": 7.132
+   },
+   "visible_share_nomask": 0.315,
+   "c_free_space_gold": {
+    "n": 0,
+    "share": 0.0
+   },
+   "c_free_space_fused_all": {
+    "n": 1720,
+    "share": 0.1494
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.431,
+     0.156,
+     0.158
+    ],
+    "fused_extent_m": [
+     0.405,
+     0.081,
+     0.098
+    ],
+    "max_rel_err": 0.062244537451136776
+   },
+   "mesh_extent_pca_m": [
+    0.46,
+    0.173,
+    0.166
+   ],
+   "runtime_s": 0.7
+  },
+  "gas_can_a": {
+   "hard": false,
+   "built": false,
+   "accept": false,
+   "why": "no mesh (no measured depth)"
+  },
+  "suitcase": {
+   "hard": false,
+   "built": true,
+   "n_gold": 0,
+   "faces": 30000,
+   "accept": false,
+   "why": "not measurable on the independent ruler (< 300 gold points)",
+   "a_gold_to_mesh": {
+    "n": 0
+   },
+   "b_fixed": {
+    "n": 13291,
+    "median_cm": 4.522,
+    "p90_cm": 7.839,
+    "share_over_3cm": 0.745
+   },
+   "b_old_masklimited": {
+    "n": 12703,
+    "median_cm": 4.439,
+    "p90_cm": 7.787
+   },
+   "visible_share_nomask": 0.443,
+   "c_free_space_gold": {
+    "n": 0,
+    "share": 0.0
+   },
+   "c_free_space_fused_all": {
+    "n": 204,
+    "share": 0.0882
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.205,
+     0.169,
+     0.154
+    ],
+    "fused_extent_m": [
+     0.146,
+     0.099,
+     0.053
+    ],
+    "max_rel_err": 0.4007489094737272
+   },
+   "mesh_extent_pca_m": [
+    0.221,
+    0.175,
+    0.155
+   ],
+   "runtime_s": 0.7
+  },
+  "printer_left": {
+   "hard": false,
+   "built": true,
+   "n_gold": 5015,
+   "faces": 30000,
+   "accept": false,
+   "why": "(a) 1.374 / p90 4.142 cm; (c) 11.9 %",
+   "a_gold_to_mesh": {
+    "n": 5015,
+    "median_cm": 1.374,
+    "p90_cm": 4.142
+   },
+   "b_fixed": {
+    "n": 11243,
+    "median_cm": 0.53,
+    "p90_cm": 3.261,
+    "share_over_3cm": 0.111
+   },
+   "b_old_masklimited": {
+    "n": 9994,
+    "median_cm": 0.432,
+    "p90_cm": 2.808
+   },
+   "visible_share_nomask": 0.375,
+   "c_free_space_gold": {
+    "n": 5369,
+    "share": 0.1192
+   },
+   "c_free_space_fused_all": {
+    "n": 32279,
+    "share": 0.0878
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.514,
+     0.438,
+     0.182
+    ],
+    "fused_extent_m": [
+     0.453,
+     0.38,
+     0.147
+    ],
+    "max_rel_err": 0.2366103237018107
+   },
+   "mesh_extent_pca_m": [
+    0.517,
+    0.443,
+    0.271
+   ],
+   "runtime_s": 0.8
+  },
+  "printer_right": {
+   "hard": false,
+   "built": true,
+   "n_gold": 58,
+   "faces": 30000,
+   "accept": false,
+   "why": "not measurable on the independent ruler (< 300 gold points)",
+   "a_gold_to_mesh": {
+    "n": 58,
+    "median_cm": 4.163,
+    "p90_cm": 4.721
+   },
+   "b_fixed": {
+    "n": 12596,
+    "median_cm": 0.955,
+    "p90_cm": 7.768,
+    "share_over_3cm": 0.282
+   },
+   "b_old_masklimited": {
+    "n": 9466,
+    "median_cm": 0.332,
+    "p90_cm": 3.708
+   },
+   "visible_share_nomask": 0.42,
+   "c_free_space_gold": {
+    "n": 58,
+    "share": 0.0
+   },
+   "c_free_space_fused_all": {
+    "n": 63637,
+    "share": 0.065
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.557,
+     0.635,
+     0.291
+    ],
+    "fused_extent_m": [
+     0.455,
+     0.541,
+     0.283
+    ],
+    "max_rel_err": 0.22338667708858556
+   },
+   "mesh_extent_pca_m": [
+    0.665,
+    0.644,
+    0.396
+   ],
+   "runtime_s": 0.9
+  },
+  "power_strip": {
+   "hard": false,
+   "built": true,
+   "n_gold": 848,
+   "faces": 30000,
+   "accept": false,
+   "why": "(a) 1.63 / p90 2.395 cm; (b) 1.59 cm",
+   "a_gold_to_mesh": {
+    "n": 848,
+    "median_cm": 1.63,
+    "p90_cm": 2.395
+   },
+   "b_fixed": {
+    "n": 14121,
+    "median_cm": 1.59,
+    "p90_cm": 3.573,
+    "share_over_3cm": 0.137
+   },
+   "b_old_masklimited": {
+    "n": 6525,
+    "median_cm": 0.596,
+    "p90_cm": 1.836
+   },
+   "visible_share_nomask": 0.471,
+   "c_free_space_gold": {
+    "n": 1024,
+    "share": 0.0
+   },
+   "c_free_space_fused_all": {
+    "n": 7600,
+    "share": 0.268
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.24,
+     0.121,
+     0.061
+    ],
+    "fused_extent_m": [
+     0.206,
+     0.076,
+     0.041
+    ],
+    "max_rel_err": 0.16681201371717874
+   },
+   "mesh_extent_pca_m": [
+    0.256,
+    0.157,
+    0.086
+   ],
+   "runtime_s": 0.7
+  },
+  "spool_desk": {
+   "hard": false,
+   "built": true,
+   "n_gold": 922,
+   "faces": 30000,
+   "accept": false,
+   "why": "(a) 2.463 / p90 3.973 cm; (b) 2.44 cm",
+   "a_gold_to_mesh": {
+    "n": 922,
+    "median_cm": 2.463,
+    "p90_cm": 3.973
+   },
+   "b_fixed": {
+    "n": 15202,
+    "median_cm": 2.44,
+    "p90_cm": 6.042,
+    "share_over_3cm": 0.392
+   },
+   "b_old_masklimited": {
+    "n": 7550,
+    "median_cm": 1.681,
+    "p90_cm": 4.571
+   },
+   "visible_share_nomask": 0.507,
+   "c_free_space_gold": {
+    "n": 911,
+    "share": 0.0
+   },
+   "c_free_space_fused_all": {
+    "n": 8876,
+    "share": 0.2793
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.407,
+     0.212,
+     0.125
+    ],
+    "fused_extent_m": [
+     0.378,
+     0.16,
+     0.088
+    ],
+    "max_rel_err": 0.3210213660471392
+   },
+   "mesh_extent_pca_m": [
+    0.414,
+    0.222,
+    0.136
+   ],
+   "runtime_s": 0.7
+  },
+  "carton": {
+   "hard": false,
+   "built": true,
+   "n_gold": 794,
+   "faces": 30000,
+   "accept": false,
+   "why": "(a) 2.322 / p90 4.293 cm; (b) 2.241 cm",
+   "a_gold_to_mesh": {
+    "n": 794,
+    "median_cm": 2.322,
+    "p90_cm": 4.293
+   },
+   "b_fixed": {
+    "n": 12308,
+    "median_cm": 2.241,
+    "p90_cm": 6.082,
+    "share_over_3cm": 0.329
+   },
+   "b_old_masklimited": {
+    "n": 7065,
+    "median_cm": 0.939,
+    "p90_cm": 4.45
+   },
+   "visible_share_nomask": 0.41,
+   "c_free_space_gold": {
+    "n": 1048,
+    "share": 0.0029
+   },
+   "c_free_space_fused_all": {
+    "n": 18549,
+    "share": 0.1281
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.494,
+     0.3,
+     0.185
+    ],
+    "fused_extent_m": [
+     0.452,
+     0.253,
+     0.115
+    ],
+    "max_rel_err": 0.6097287457696416
+   },
+   "mesh_extent_pca_m": [
+    0.501,
+    0.317,
+    0.176
+   ],
+   "runtime_s": 0.7
+  },
+  "projector": {
+   "hard": false,
+   "built": true,
+   "n_gold": 1485,
+   "faces": 30000,
+   "accept": true,
+   "why": "all pass",
+   "a_gold_to_mesh": {
+    "n": 1485,
+    "median_cm": 0.635,
+    "p90_cm": 1.211
+   },
+   "b_fixed": {
+    "n": 9958,
+    "median_cm": 0.317,
+    "p90_cm": 2.173,
+    "share_over_3cm": 0.025
+   },
+   "b_old_masklimited": {
+    "n": 8199,
+    "median_cm": 0.211,
+    "p90_cm": 1.883
+   },
+   "visible_share_nomask": 0.332,
+   "c_free_space_gold": {
+    "n": 1605,
+    "share": 0.0069
+   },
+   "c_free_space_fused_all": {
+    "n": 17817,
+    "share": 0.1524
+   },
+   "size_consistency": {
+    "mesh_visible_extent_m": [
+     0.323,
+     0.266,
+     0.11
+    ],
+    "fused_extent_m": [
+     0.291,
+     0.251,
+     0.093
+    ],
+    "max_rel_err": 0.11157135634172491
+   },
+   "mesh_extent_pca_m": [
+    0.336,
+    0.295,
+    0.138
+   ],
+   "runtime_s": 0.7
+  }
+ },
+ "non_hard": 8,
+ "non_hard_accepted": 1,
+ "g2_pass": false
+}

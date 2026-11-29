@@ -1,0 +1,518 @@
+{
+ "made": "2026-11-29 17:28:24",
+ "version": "v1",
+ "sigma": 1.0,
+ "rules": "compo2 M1 (CPU): measured hull per object = TSDF of the object's masked fused depth + silhouette carving, no generation.\nRules = GATE.md (compo2_20261129) \"M1\": voxel 4 mm, gravity box (min-area-rect yaw, 2-98 % of fused points + 3 cm), trunc 2 cm,\ncarve when >= 2 desk kf see the voxel outside the 2 px-dilated mask and not occluded (fused depth > 2 cm nearer, or no depth on\nanother object's mask); field: carved -> +1, observed -> mean TSDF, else -> -1 (unseen fill); cut at the supporting plane when\nthe 2nd-percentile height is within 5 cm of it; blur sigma 1 voxel, marching cubes 0, largest component, Taubin 10, <= 30k faces.\nout: runs/compo2_20261129/obj/<name>/m1.ply (world), m1.json, obj/m1.json",
+ "inputs": {
+  "masks": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/compo_20261129/seg2",
+  "points": "compo_20261129/obj/<name>/points.npz"
+ },
+ "objects": {
+  "chair_black": {
+   "grid": [
+    112,
+    104,
+    97
+   ],
+   "voxels": 1129856,
+   "inside_voxels": 545440,
+   "unseen_fill_share_of_inside": 0.932,
+   "observed_share": 0.265,
+   "carved_share": 0.289,
+   "plane_cut": {},
+   "faces": 30000,
+   "components_before": 6,
+   "watertight": true,
+   "extent_frame_m": [
+    0.444,
+    0.406,
+    0.384
+   ],
+   "fused_extent_frame_m": [
+    0.384,
+    0.352,
+    0.326
+   ],
+   "Rf": [
+    [
+     0.6096981333957547,
+     -0.006891819115168969,
+     -0.7926037401898985
+    ],
+    [
+     0.7922770149615326,
+     -0.024696746211448805,
+     0.6096615473278684
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    3.4917093830749186,
+    -1.1377502785643527,
+    -0.47473124579382187
+   ],
+   "box_hi": [
+    3.9360423297449674,
+    -0.7257014620561681,
+    -0.08853277563735523
+   ],
+   "runtime_s": 3.2,
+   "construction_check_fused_to_mesh_median_cm": 0.721
+  },
+  "cable": {
+   "grid": [
+    117,
+    32,
+    43
+   ],
+   "voxels": 160992,
+   "inside_voxels": 38435,
+   "unseen_fill_share_of_inside": 0.886,
+   "observed_share": 0.37,
+   "carved_share": 0.529,
+   "plane_cut": {
+    "floor": 0.0021
+   },
+   "faces": 30000,
+   "components_before": 1,
+   "watertight": true,
+   "extent_frame_m": [
+    0.441,
+    0.128,
+    0.142
+   ],
+   "fused_extent_frame_m": [
+    0.408,
+    0.064,
+    0.11
+   ],
+   "Rf": [
+    [
+     0.8401892016845597,
+     -0.014778906697626298,
+     -0.5420919564884588
+    ],
+    [
+     0.541771896350564,
+     -0.02095257408939951,
+     0.8402643643305016
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    2.6905189361459096,
+    -2.0483163657594163,
+    -0.9182853322284424
+   ],
+   "box_hi": [
+    3.1581300493020583,
+    -1.9242831717734805,
+    -0.7479037636531826
+   ],
+   "runtime_s": 0.3,
+   "construction_check_fused_to_mesh_median_cm": 1.353
+  },
+  "gas_can_a": {
+   "skipped": "< 200 fused points (no measured depth)"
+  },
+  "suitcase": {
+   "grid": [
+    53,
+    33,
+    37
+   ],
+   "voxels": 64713,
+   "inside_voxels": 52581,
+   "unseen_fill_share_of_inside": 0.953,
+   "observed_share": 0.212,
+   "carved_share": 0.013,
+   "plane_cut": {},
+   "faces": 26196,
+   "components_before": 1,
+   "watertight": true,
+   "extent_frame_m": [
+    0.213,
+    0.133,
+    0.149
+   ],
+   "fused_extent_frame_m": [
+    0.149,
+    0.071,
+    0.085
+   ],
+   "Rf": [
+    [
+     0.9990605723857214,
+     -0.023411782990143792,
+     -0.036467260954684194
+    ],
+    [
+     0.03623058110131097,
+     -0.010455374759965955,
+     0.9992887621361956
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    1.5083335443229182,
+    -4.646250163403989,
+    -0.49292993003427765
+   ],
+   "box_hi": [
+    1.7175833606111561,
+    -4.515053828144293,
+    -0.34777005861964827
+   ],
+   "runtime_s": 0.1,
+   "construction_check_fused_to_mesh_median_cm": 0.138
+  },
+  "printer_left": {
+   "grid": [
+    65,
+    106,
+    129
+   ],
+   "voxels": 888810,
+   "inside_voxels": 305818,
+   "unseen_fill_share_of_inside": 0.654,
+   "observed_share": 0.716,
+   "carved_share": 0.083,
+   "plane_cut": {},
+   "faces": 30000,
+   "components_before": 7,
+   "watertight": true,
+   "extent_frame_m": [
+    0.168,
+    0.405,
+    0.509
+   ],
+   "fused_extent_frame_m": [
+    0.199,
+    0.362,
+    0.455
+   ],
+   "Rf": [
+    [
+     0.6302249310790158,
+     -0.007535827058299977,
+     -0.7763760348935284
+    ],
+    [
+     0.7760484640465914,
+     -0.024507912083576465,
+     0.630196908669211
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    3.63715314713871,
+    -0.7013443360038393,
+    -0.046726321872244334
+   ],
+   "box_hi": [
+    3.8962345848322815,
+    -0.27959315537291163,
+    0.46810366538165016
+   ],
+   "runtime_s": 2.3,
+   "construction_check_fused_to_mesh_median_cm": 1.579
+  },
+  "printer_right": {
+   "grid": [
+    101,
+    128,
+    126
+   ],
+   "voxels": 1628928,
+   "inside_voxels": 732139,
+   "unseen_fill_share_of_inside": 0.809,
+   "observed_share": 0.557,
+   "carved_share": 0.115,
+   "plane_cut": {},
+   "faces": 30000,
+   "components_before": 24,
+   "watertight": true,
+   "extent_frame_m": [
+    0.388,
+    0.494,
+    0.495
+   ],
+   "fused_extent_frame_m": [
+    0.344,
+    0.449,
+    0.444
+   ],
+   "Rf": [
+    [
+     0.46575459827255394,
+     -0.0025820464521049726,
+     -0.8849101577132512
+    ],
+    [
+     0.8845944474676495,
+     -0.025509987853154524,
+     0.4656628652030737
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    3.0682354630510718,
+    0.34429053682206656,
+    -0.03747748472411983
+   ],
+   "box_hi": [
+    3.4720299554642824,
+    0.85293480543241,
+    0.46623684059607495
+   ],
+   "runtime_s": 11.7,
+   "construction_check_fused_to_mesh_median_cm": 1.504
+  },
+  "power_strip": {
+   "grid": [
+    43,
+    64,
+    25
+   ],
+   "voxels": 68800,
+   "inside_voxels": 16156,
+   "unseen_fill_share_of_inside": 0.406,
+   "observed_share": 0.518,
+   "carved_share": 0.442,
+   "plane_cut": {},
+   "faces": 14534,
+   "components_before": 2,
+   "watertight": true,
+   "extent_frame_m": [
+    0.118,
+    0.235,
+    0.068
+   ],
+   "fused_extent_frame_m": [
+    0.108,
+    0.193,
+    0.038
+   ],
+   "Rf": [
+    [
+     0.755922360230031,
+     -0.01169496748235341,
+     -0.6545568065797238
+    ],
+    [
+     0.6542293692634743,
+     -0.022817847833124308,
+     0.7559519020502435
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    3.8292998890098393,
+    -1.0835466427230203,
+    -0.056917708835890604
+   ],
+   "box_hi": [
+    3.9975730814102297,
+    -0.8308327230594793,
+    0.04095036901527723
+   ],
+   "runtime_s": 0.1,
+   "construction_check_fused_to_mesh_median_cm": 0.626
+  },
+  "spool_desk": {
+   "grid": [
+    107,
+    56,
+    45
+   ],
+   "voxels": 269640,
+   "inside_voxels": 21481,
+   "unseen_fill_share_of_inside": 0.595,
+   "observed_share": 0.551,
+   "carved_share": 0.423,
+   "plane_cut": {
+    "desk_top": 0.0172
+   },
+   "faces": 14430,
+   "components_before": 29,
+   "watertight": true,
+   "extent_frame_m": [
+    0.341,
+    0.149,
+    0.048
+   ],
+   "fused_extent_frame_m": [
+    0.368,
+    0.161,
+    0.116
+   ],
+   "Rf": [
+    [
+     0.5562760558265771,
+     -0.005252776141353397,
+     -0.8309809613082815
+    ],
+    [
+     0.8306573493424655,
+     -0.02509650945764665,
+     0.5562180626304681
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    3.3585565283997005,
+    0.47543596953237444,
+    -0.1029595610367506
+   ],
+   "box_hi": [
+    3.786529416906962,
+    0.6963628431031667,
+    0.07316083471349061
+   ],
+   "runtime_s": 0.3,
+   "construction_check_fused_to_mesh_median_cm": 8.091
+  },
+  "carton": {
+   "grid": [
+    127,
+    82,
+    43
+   ],
+   "voxels": 447802,
+   "inside_voxels": 167129,
+   "unseen_fill_share_of_inside": 0.837,
+   "observed_share": 0.549,
+   "carved_share": 0.144,
+   "plane_cut": {
+    "desk_top": 0.039
+   },
+   "faces": 30000,
+   "components_before": 25,
+   "watertight": true,
+   "extent_frame_m": [
+    0.49,
+    0.322,
+    0.166
+   ],
+   "fused_extent_frame_m": [
+    0.447,
+    0.266,
+    0.111
+   ],
+   "Rf": [
+    [
+     0.7796621359038672,
+     -0.012533039188390877,
+     -0.6260749769528582
+    ],
+    [
+     0.625748860278981,
+     -0.02236849062523392,
+     0.7797037991998661
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    3.106682827823546,
+    -1.0409496845056636,
+    -0.07687269210941786
+   ],
+   "box_hi": [
+    3.6136042415295533,
+    -0.7151760015051547,
+    0.09430203024636404
+   ],
+   "runtime_s": 1.2,
+   "construction_check_fused_to_mesh_median_cm": 2.809
+  },
+  "projector": {
+   "grid": [
+    73,
+    80,
+    37
+   ],
+   "voxels": 216080,
+   "inside_voxels": 66712,
+   "unseen_fill_share_of_inside": 0.701,
+   "observed_share": 0.557,
+   "carved_share": 0.414,
+   "plane_cut": {
+    "desk_top": 0.0246
+   },
+   "faces": 30000,
+   "components_before": 5,
+   "watertight": true,
+   "extent_frame_m": [
+    0.241,
+    0.256,
+    0.135
+   ],
+   "fused_extent_frame_m": [
+    0.23,
+    0.26,
+    0.087
+   ],
+   "Rf": [
+    [
+     0.9808828030069147,
+     -0.021472701625049124,
+     -0.19341109029789327
+    ],
+    [
+     0.19314142245495206,
+     -0.014012477620696923,
+     0.9810708646183552
+    ],
+    [
+     -0.023776410523372725,
+     -0.999671232733968,
+     -0.009597330189848114
+    ]
+   ],
+   "box_lo": [
+    3.347591755459689,
+    -2.316512458138908,
+    -0.11072306279975613
+   ],
+   "box_hi": [
+    3.6375288593408888,
+    -1.996648098634181,
+    0.03675754241481563
+   ],
+   "runtime_s": 0.4,
+   "construction_check_fused_to_mesh_median_cm": 1.203
+  }
+ }
+}
