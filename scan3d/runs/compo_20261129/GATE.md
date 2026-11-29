@@ -74,3 +74,14 @@ Generated textures are always discarded; accepted meshes and planes are re-textu
 - G3 partner frames sit a few cm from keyframes, so "held out" is weak.
 - Model licences allowed: SAM 3 / SAM 2.1 (SAM licence / Apache-2.0), TRELLIS v1 (MIT) or TripoSG (MIT code, weight licence checked).
   Not used: Hunyuan3D, FoundationPose, SpatialLM, SceneScript, GEN3C, SAM 3D Objects.
+
+## v3 — amendment after step 2 (lift), 2026-11-29 16:10, BEFORE any generation or fit
+Found in `obj/lift.json`: measured depth does not cover every frozen object (fused FFS stops ~3 m; gold FFS is sparse, ~1.5 % of pixels).
+gold points inside the eroded masks: chair 0, cable 0, gas_can_a 0 (no fused depth at all, no baseline face in R either), suitcase 0
+(fused 810), printer_right 58, power_strip 848, carton 794, spool_desk 922, projector 1485, printer_left 5015.
+Rule fixed now: an object with < 300 gold points is **"not measurable on the independent ruler"** → it cannot be accepted (keep scan
+piece) and counts as a G2 fail; for it a secondary, NOT independent number is reported (fused points of odd desk kf after fitting on
+even desk kf). An object with < 200 fused points is not fitted at all. Nothing else in the gate changes. Masks used downstream = `seg2`
+(extra points only on the prompt kf, `prompts_extra.json`); the G1 verdict stays on `seg` (run 1). seg run 1 had a bug: reverse
+propagation started at frame 0 (no effect on frames ≥ the prompt frame; projector prompt at frame 5); fixed for seg2.
+Gold depth is rescaled by one global factor 1/(1−0.0059) (median gold−fused relative offset over all 24 desk kf, `region.json`).

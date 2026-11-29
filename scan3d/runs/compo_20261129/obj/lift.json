@@ -1,0 +1,332 @@
+{
+ "made": "2026-11-29 15:39:45",
+ "seg": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/compo_20261129/seg2",
+ "gold_scale": 1.0059302008386488,
+ "mask_erode_px": 3,
+ "rules": "compo step 2 (CPU): per object, lift seg2 masks with measured depth and ba2 poses (pre-processing data, saved before any fit).\n  fit points  = fused FFS (ffsonly_ba2/fused, F==1) inside the 3 px eroded mask, all 24 desk kf, cleaned (largest 3 cm cluster)\n  eval points = gold FFS (eval2/ref/gold_ffs.npz, 480x270, independent) inside the eroded mask, x global gold->fused scale (region.json\n                sanity median, one number for the whole window), gross filter: within 5 cm of the cleaned fit cloud\n  crops       = 4 RGBA crops (mask = alpha) from the kf with the largest unclipped masks, spread over the window (TRELLIS input)\n  scan piece  = baseline (w9) faces in R that are the first ray hit inside the object's (uneroded) mask in >= 2 desk kf (480x270 cast)\nout: obj/<name>/points.npz, crop_*.png, scan_piece.npz, obj/lift.json",
+ "objects": {
+  "chair_black": {
+   "n_fit_raw": 25131,
+   "n_fit": 13234,
+   "n_gold_raw": 0,
+   "n_gold": 0,
+   "kf_with_mask": 24,
+   "crops": [
+    {
+     "kf": 2652,
+     "clipped": false,
+     "area": 39835
+    },
+    {
+     "kf": 2636,
+     "clipped": false,
+     "area": 35553
+    },
+    {
+     "kf": 2620,
+     "clipped": false,
+     "area": 28078
+    },
+    {
+     "kf": 2602,
+     "clipped": false,
+     "area": 20819
+    }
+   ],
+   "scan_piece_faces": 1981,
+   "fit_extent_m": [
+    0.374,
+    0.33,
+    0.387
+   ]
+  },
+  "cable": {
+   "n_fit_raw": 1815,
+   "n_fit": 1134,
+   "n_gold_raw": 0,
+   "n_gold": 0,
+   "kf_with_mask": 24,
+   "crops": [
+    {
+     "kf": 2539,
+     "clipped": false,
+     "area": 3166
+    },
+    {
+     "kf": 2554,
+     "clipped": false,
+     "area": 2936
+    },
+    {
+     "kf": 2574,
+     "clipped": false,
+     "area": 2835
+    },
+    {
+     "kf": 2590,
+     "clipped": false,
+     "area": 2629
+    }
+   ],
+   "scan_piece_faces": 1605,
+   "fit_extent_m": [
+    0.35,
+    0.108,
+    0.22
+   ]
+  },
+  "gas_can_a": {
+   "n_fit_raw": 0,
+   "n_fit": 0,
+   "n_gold_raw": 0,
+   "n_gold": 0,
+   "scan_piece_faces": 0,
+   "note": "no measured (fused F==1) depth inside the mask in the desk window -> cannot fit to measured depth"
+  },
+  "suitcase": {
+   "n_fit_raw": 814,
+   "n_fit": 810,
+   "n_gold_raw": 0,
+   "n_gold": 0,
+   "kf_with_mask": 18,
+   "crops": [
+    {
+     "kf": 2602,
+     "clipped": false,
+     "area": 16690
+    },
+    {
+     "kf": 2590,
+     "clipped": false,
+     "area": 12069
+    },
+    {
+     "kf": 2574,
+     "clipped": false,
+     "area": 8223
+    },
+    {
+     "kf": 2558,
+     "clipped": false,
+     "area": 6127
+    }
+   ],
+   "scan_piece_faces": 64,
+   "fit_extent_m": [
+    0.149,
+    0.085,
+    0.072
+   ]
+  },
+  "printer_left": {
+   "n_fit_raw": 113227,
+   "n_fit": 111059,
+   "n_gold_raw": 5015,
+   "n_gold": 5015,
+   "kf_with_mask": 24,
+   "crops": [
+    {
+     "kf": 2652,
+     "clipped": false,
+     "area": 29320
+    },
+    {
+     "kf": 2636,
+     "clipped": false,
+     "area": 25224
+    },
+    {
+     "kf": 2620,
+     "clipped": false,
+     "area": 21051
+    },
+    {
+     "kf": 2602,
+     "clipped": false,
+     "area": 17719
+    }
+   ],
+   "scan_piece_faces": 2282,
+   "fit_extent_m": [
+    0.235,
+    0.456,
+    0.333
+   ]
+  },
+  "printer_right": {
+   "n_fit_raw": 209725,
+   "n_fit": 208302,
+   "n_gold_raw": 58,
+   "n_gold": 58,
+   "kf_with_mask": 24,
+   "crops": [
+    {
+     "kf": 2652,
+     "clipped": false,
+     "area": 18537
+    },
+    {
+     "kf": 2636,
+     "clipped": false,
+     "area": 17341
+    },
+    {
+     "kf": 2620,
+     "clipped": false,
+     "area": 15948
+    },
+    {
+     "kf": 2602,
+     "clipped": false,
+     "area": 14754
+    }
+   ],
+   "scan_piece_faces": 2770,
+   "fit_extent_m": [
+    0.38,
+    0.44,
+    0.446
+   ]
+  },
+  "power_strip": {
+   "n_fit_raw": 12088,
+   "n_fit": 11763,
+   "n_gold_raw": 848,
+   "n_gold": 848,
+   "kf_with_mask": 24,
+   "crops": [
+    {
+     "kf": 2652,
+     "clipped": false,
+     "area": 2004
+    },
+    {
+     "kf": 2636,
+     "clipped": false,
+     "area": 1729
+    },
+    {
+     "kf": 2620,
+     "clipped": false,
+     "area": 1495
+    },
+    {
+     "kf": 2602,
+     "clipped": false,
+     "area": 1225
+    }
+   ],
+   "scan_piece_faces": 210,
+   "fit_extent_m": [
+    0.081,
+    0.039,
+    0.205
+   ]
+  },
+  "spool_desk": {
+   "n_fit_raw": 19481,
+   "n_fit": 18797,
+   "n_gold_raw": 922,
+   "n_gold": 922,
+   "kf_with_mask": 24,
+   "crops": [
+    {
+     "kf": 2652,
+     "clipped": false,
+     "area": 2739
+    },
+    {
+     "kf": 2636,
+     "clipped": false,
+     "area": 2434
+    },
+    {
+     "kf": 2620,
+     "clipped": false,
+     "area": 2158
+    },
+    {
+     "kf": 2602,
+     "clipped": false,
+     "area": 1894
+    }
+   ],
+   "scan_piece_faces": 664,
+   "fit_extent_m": [
+    0.255,
+    0.118,
+    0.325
+   ]
+  },
+  "carton": {
+   "n_fit_raw": 38376,
+   "n_fit": 37375,
+   "n_gold_raw": 804,
+   "n_gold": 794,
+   "kf_with_mask": 24,
+   "crops": [
+    {
+     "kf": 2652,
+     "clipped": false,
+     "area": 5513
+    },
+    {
+     "kf": 2636,
+     "clipped": false,
+     "area": 4993
+    },
+    {
+     "kf": 2620,
+     "clipped": false,
+     "area": 4298
+    },
+    {
+     "kf": 2602,
+     "clipped": false,
+     "area": 3677
+    }
+   ],
+   "scan_piece_faces": 1116,
+   "fit_extent_m": [
+    0.433,
+    0.112,
+    0.291
+   ]
+  },
+  "projector": {
+   "n_fit_raw": 57939,
+   "n_fit": 56933,
+   "n_gold_raw": 1485,
+   "n_gold": 1485,
+   "kf_with_mask": 23,
+   "crops": [
+    {
+     "kf": 2652,
+     "clipped": false,
+     "area": 9367
+    },
+    {
+     "kf": 2636,
+     "clipped": false,
+     "area": 8352
+    },
+    {
+     "kf": 2620,
+     "clipped": false,
+     "area": 8046
+    },
+    {
+     "kf": 2602,
+     "clipped": false,
+     "area": 7002
+    }
+   ],
+   "scan_piece_faces": 898,
+   "fit_extent_m": [
+    0.256,
+    0.088,
+    0.266
+   ]
+  }
+ }
+}
