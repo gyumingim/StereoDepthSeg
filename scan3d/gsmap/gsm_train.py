@@ -96,10 +96,16 @@ def main():
     ap.add_argument("--isp", default="", choices=["", "ppisp", "bilagrid"],
                     help="appear_20261129 E1 (off by default): per-image appearance correction (gsm_isp.py) on the training render; "
                          "state saved in gaussians.pt['isp']; eval reports psnr (no per-frame correction) and psnr_isp (corrected)")
+    ap.add_argument("--strategy", default="default", choices=["default", "mcmc"],
+                    help="realism_20261129 (default = old runs): mcmc = gsplat MCMCStrategy (3DGS only), cap_max = --max-gs after the area cap, "
+                         "refine 500..steps*5/6, + opacity_reg 0.01 and scale_reg 0.01 (gsplat simple_trainer MCMC recipe)")
+    ap.add_argument("--antialiased", type=int, default=0, help="realism_20261129: 1 = rasterize_mode 'antialiased' (3DGS only, Mip-Splatting 2D filter)")
     a = ap.parse_args()
+    if a.surfel and (a.strategy == "mcmc" or a.antialiased):
+        ap.error("--strategy mcmc / --antialiased are 3DGS only (use --surfel 0)")
     import torch
     from gsplat import rasterization
-    from gsplat.strategy import DefaultStrategy
+    from gsplat.strategy import DefaultStrategy, MCMCStrategy
     t0 = time.time()
     torch.manual_seed(a.seed); np.random.seed(a.seed); rng = np.random.default_rng(a.seed)
     dev = "cuda"
@@ -174,11 +180,15 @@ def main():
     lrs = dict(means=1.6e-4 * scene_scale, scales=5e-3, quats=1e-3, opacities=5e-2, sh0=2.5e-3, shN=2.5e-3 / 20)
     opts = {k: torch.optim.Adam([{"params": params[k], "lr": lr, "name": k}], eps=1e-15) for k, lr in lrs.items()}
     sched = torch.optim.lr_scheduler.ExponentialLR(opts["means"], gamma=0.01 ** (1.0 / a.steps))
-    strat = DefaultStrategy(verbose=False, refine_start_iter=500, refine_stop_iter=a.steps // 2, reset_every=3000, refine_every=100,
-                            **(dict(key_for_gradient="gradient_2dgs") if a.surfel else {}))
+    mcmc = a.strategy == "mcmc"
+    if mcmc:
+        strat = MCMCStrategy(cap_max=int(a.max_gs), refine_start_iter=500, refine_stop_iter=a.steps * 5 // 6, refine_every=100, verbose=False)
+    else:
+        strat = DefaultStrategy(verbose=False, refine_start_iter=500, refine_stop_iter=a.steps // 2, reset_every=3000, refine_every=100,
+                                **(dict(key_for_gradient="gradient_2dgs") if a.surfel else {}))
     if a.surfel:
         from gsplat import rasterization_2dgs
-    strat.check_sanity(params, opts); sstate = strat.initialize_state(scene_scale=scene_scale)
+    strat.check_sanity(params, opts); sstate = strat.initialize_state() if mcmc else strat.initialize_state(scene_scale=scene_scale)
     zt = [torch.from_numpy(np.nan_to_num(z, nan=0.0)).half().to(dev) for z in Zf]   # half: big runs
     expo = torch.nn.Parameter(torch.zeros(n, 6, device=dev)) if a.exposure else None
     expo_opt = torch.optim.Adam([expo], lr=1e-3) if a.exposure else None
@@ -240,7 +250,8 @@ def main():
             return r[0], r[1], r[6]
         return rasterization(params["means"], torch.nn.functional.normalize(params["quats"], dim=-1), torch.exp(params["scales"]),
                              torch.sigmoid(params["opacities"]), torch.cat([params["sh0"], params["shN"]], 1), vm, K, W, H,
-                             sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0, packed=False)
+                             sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0, packed=False,
+                             rasterize_mode="antialiased" if a.antialiased else "classic")
 
     log = open(out / "train.log", "w"); hist = []; stopped = False; capped_at = None
     for step in range(a.steps):
@@ -248,7 +259,7 @@ def main():
         c = int(train[rng.integers(len(train))])
         rc, ra, info = render(torch.tensor([c], device=dev), deg, distloss=a.surfel and step >= 3000)
         rgb, ed = rc[..., :3], rc[0, ..., 3]
-        if not stopped:
+        if not stopped and not mcmc:
             strat.step_pre_backward(params, opts, sstate, step, info)
         gc = gtf(slice(c, c + 1))
         if expo is not None:
@@ -280,12 +291,16 @@ def main():
             loss = loss + 0.01 * (expo[c] ** 2).sum()
         if isp is not None:
             loss = loss + isp.reg()
+        if mcmc:   # gsplat simple_trainer MCMC defaults
+            loss = loss + 0.01 * torch.sigmoid(params["opacities"]).mean() + 0.01 * torch.exp(params["scales"]).mean()
         if nrm_t is not None and a.surfel and nrm_t[c] is not None and step >= 1000:
             nm_ = nrm_t[c].float(); vm_ = (nm_.abs().sum(-1) > 0).float()
             nl_ = (1 - (extra["rn"][0] * nm_).sum(-1).abs()) * vm_ * ra[0, ..., 0].detach()
             loss = loss + a.normal_w * nl_.sum() / vm_.sum().clamp(min=1)
         loss.backward()
-        if not stopped:
+        if mcmc:
+            strat.step_post_backward(params, opts, sstate, step, info, lr=sched.get_last_lr()[0])
+        elif not stopped:
             strat.step_post_backward(params, opts, sstate, step, info, packed=False)
             if len(params["means"]) > a.max_gs and strat.grow_grad2d != float("inf"):
                 # cap reached: no more split/clone (grow threshold -> inf); pruning and opacity resets continue
