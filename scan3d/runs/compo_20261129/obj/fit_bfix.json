@@ -1,0 +1,415 @@
+{
+ "made": "2026-11-29 16:14:24",
+ "rules": "compo: bug fix of G2 (b) after the independent number check (2026-11-29).\nc4_fit.score() limited the 'visible mesh samples' to pixels inside the object mask, so mesh parts outside the silhouette were never\npenalised (power_strip seed 0 = a 39 cm slab was accepted). GATE v2 (b) says: visible mesh samples (faces visible from the desk kf)\n-> nearest measured point. Fixed here: samples visible (self-occlusion only) and inside the image in >= 1 desk kf, NO mask limit.\nAlso reports whole-mesh 2-98 % extents vs measured-point extents. Re-decides accept with the fixed (b); (a), (c) unchanged.\nout: obj/fit_bfix.json",
+ "objects": {
+  "chair_black": {
+   "s0": {
+    "b_fixed": {
+     "n": 7197,
+     "median_cm": 6.866,
+     "p90_cm": 18.049,
+     "share_over_3cm": 0.726
+    },
+    "visible_share": 0.24,
+    "mesh_extent_pca_m": [
+     0.737,
+     0.355,
+     0.408
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.38,
+     0.36,
+     0.319
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 7843,
+     "median_cm": 5.898,
+     "p90_cm": 15.924,
+     "share_over_3cm": 0.696
+    },
+    "visible_share": 0.261,
+    "mesh_extent_pca_m": [
+     0.684,
+     0.38,
+     0.395
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.374,
+     0.376,
+     0.313
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "seed_flip_fixed": false
+  },
+  "cable": {
+   "s0": {
+    "b_fixed": {
+     "n": 14016,
+     "median_cm": 9.918,
+     "p90_cm": 62.352,
+     "share_over_3cm": 0.758
+    },
+    "visible_share": 0.467,
+    "mesh_extent_pca_m": [
+     1.653,
+     0.256,
+     0.215
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.402,
+     0.087,
+     0.088
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 15874,
+     "median_cm": 30.323,
+     "p90_cm": 77.44,
+     "share_over_3cm": 0.761
+    },
+    "visible_share": 0.529,
+    "mesh_extent_pca_m": [
+     2.165,
+     0.377,
+     0.042
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.403,
+     0.112,
+     0.073
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "seed_flip_fixed": false
+  },
+  "gas_can_a": {},
+  "suitcase": {
+   "s0": {
+    "b_fixed": {
+     "n": 15070,
+     "median_cm": 1.432,
+     "p90_cm": 5.083,
+     "share_over_3cm": 0.326
+    },
+    "visible_share": 0.502,
+    "mesh_extent_pca_m": [
+     0.265,
+     0.083,
+     0.069
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.153,
+     0.091,
+     0.06
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 20831,
+     "median_cm": 4.629,
+     "p90_cm": 6.248,
+     "share_over_3cm": 0.635
+    },
+    "visible_share": 0.694,
+    "mesh_extent_pca_m": [
+     0.266,
+     0.086,
+     0.074
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.148,
+     0.084,
+     0.074
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "seed_flip_fixed": false
+  },
+  "printer_left": {
+   "s0": {
+    "b_fixed": {
+     "n": 8821,
+     "median_cm": 0.98,
+     "p90_cm": 4.878,
+     "share_over_3cm": 0.213
+    },
+    "visible_share": 0.294,
+    "mesh_extent_pca_m": [
+     0.417,
+     0.338,
+     0.309
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.453,
+     0.239,
+     0.332
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 5835,
+     "median_cm": 0.603,
+     "p90_cm": 4.838,
+     "share_over_3cm": 0.14
+    },
+    "visible_share": 0.195,
+    "mesh_extent_pca_m": [
+     0.511,
+     0.449,
+     0.376
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.443,
+     0.219,
+     0.378
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "seed_flip_fixed": false
+  },
+  "printer_right": {
+   "s0": {
+    "b_fixed": {
+     "n": 8596,
+     "median_cm": 11.742,
+     "p90_cm": 35.33,
+     "share_over_3cm": 0.669
+    },
+    "visible_share": 0.287,
+    "mesh_extent_pca_m": [
+     1.329,
+     0.434,
+     0.279
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.448,
+     0.474,
+     0.301
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 7929,
+     "median_cm": 1.876,
+     "p90_cm": 16.027,
+     "share_over_3cm": 0.457
+    },
+    "visible_share": 0.264,
+    "mesh_extent_pca_m": [
+     0.873,
+     0.253,
+     0.145
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.529,
+     0.424,
+     0.3
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "seed_flip_fixed": false
+  },
+  "power_strip": {
+   "s0": {
+    "b_fixed": {
+     "n": 28361,
+     "median_cm": 9.322,
+     "p90_cm": 16.846,
+     "share_over_3cm": 0.83
+    },
+    "visible_share": 0.945,
+    "mesh_extent_pca_m": [
+     0.398,
+     0.397,
+     0.02
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.21,
+     0.039,
+     0.046
+    ],
+    "accept_old": true,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 15522,
+     "median_cm": 0.231,
+     "p90_cm": 4.36,
+     "share_over_3cm": 0.189
+    },
+    "visible_share": 0.517,
+    "mesh_extent_pca_m": [
+     0.35,
+     0.031,
+     0.026
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.211,
+     0.038,
+     0.047
+    ],
+    "accept_old": true,
+    "accept_fixed": true
+   },
+   "seed_flip_fixed": true
+  },
+  "spool_desk": {
+   "s0": {
+    "b_fixed": {
+     "n": 21758,
+     "median_cm": 2.492,
+     "p90_cm": 9.282,
+     "share_over_3cm": 0.442
+    },
+    "visible_share": 0.725,
+    "mesh_extent_pca_m": [
+     0.381,
+     0.366,
+     0.003
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.186,
+     0.372,
+     0.113
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 18007,
+     "median_cm": 4.044,
+     "p90_cm": 25.426,
+     "share_over_3cm": 0.531
+    },
+    "visible_share": 0.6,
+    "mesh_extent_pca_m": [
+     0.841,
+     0.14,
+     0.088
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.287,
+     0.309,
+     0.099
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "seed_flip_fixed": false
+  },
+  "carton": {
+   "s0": {
+    "b_fixed": {
+     "n": 12918,
+     "median_cm": 12.151,
+     "p90_cm": 39.186,
+     "share_over_3cm": 0.728
+    },
+    "visible_share": 0.431,
+    "mesh_extent_pca_m": [
+     1.457,
+     0.243,
+     0.152
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.454,
+     0.25,
+     0.115
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 13303,
+     "median_cm": 1.684,
+     "p90_cm": 13.904,
+     "share_over_3cm": 0.411
+    },
+    "visible_share": 0.443,
+    "mesh_extent_pca_m": [
+     1.045,
+     0.216,
+     0.098
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.458,
+     0.252,
+     0.107
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "seed_flip_fixed": false
+  },
+  "projector": {
+   "s0": {
+    "b_fixed": {
+     "n": 27595,
+     "median_cm": 4.852,
+     "p90_cm": 14.105,
+     "share_over_3cm": 0.598
+    },
+    "visible_share": 0.92,
+    "mesh_extent_pca_m": [
+     0.571,
+     0.547,
+     0.022
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.293,
+     0.259,
+     0.088
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "s1": {
+    "b_fixed": {
+     "n": 8459,
+     "median_cm": 0.265,
+     "p90_cm": 3.297,
+     "share_over_3cm": 0.114
+    },
+    "visible_share": 0.282,
+    "mesh_extent_pca_m": [
+     0.298,
+     0.22,
+     0.073
+    ],
+    "measured_extent_in_mesh_pca_m": [
+     0.218,
+     0.264,
+     0.085
+    ],
+    "accept_old": false,
+    "accept_fixed": false
+   },
+   "seed_flip_fixed": false
+  }
+ },
+ "non_hard_accepted_s0": 0,
+ "non_hard_accepted_s1": 1,
+ "g2_pass": false
+}

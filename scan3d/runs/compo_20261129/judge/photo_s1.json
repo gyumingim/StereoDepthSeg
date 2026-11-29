@@ -1,0 +1,154 @@
+{
+ "made": "2026-11-29 16:15:15",
+ "rules": "compo G3 (CPU): textured render vs real photo, rule copied from gsm_rjudge.cmd_photo (ray-cast 960x540, nearest texel,\narea-downsample to 480x270, own ba2 poses, valid-undistort mask eroded 7 px), restricted to the desk window:\n  kf      = the 24 desk keyframes (texture sources, NOT held out)\n  partner = every non-keyframe BA frame (poses_all src == 'ba') with 2539 <= frame <= 2652 (held out, no subsampling)\nMaps: baseline = tex_121801_baselineR.glb (w9 f2 faces in R), compo = tex_121801_compo.glb. Both are region-R crops.\nPer frame: hit_share (hits / pixels whose ray meets box R), psnr_common (pixels hit by both), psnr_union (pixels hit by either,\nmisses = black), per-object psnr on seg2 masks (kf only, pixels hit by both). Paired diff compo - baseline: mean, se, z.\nout: judge/photo.json, judge/photo_perframe.npz, judge/side_<kf>.jpg (photo | baseline | compo)",
+ "inputs": {
+  "baseline": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/compo_20261129/tex_121801_baselineR.glb",
+  "compo": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/compo_20261129/tex_121801_compo_s1.glb",
+  "images": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w1/ba3/cache/rec/kflist1847_248_3465_s0.5_vio_lensonly_L602eadd1",
+  "poses": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/poses_all.npz"
+ },
+ "n_frames": {
+  "kf": 24,
+  "partner": 34
+ },
+ "table": {
+  "kf": {
+   "baseline": {
+    "hit_share_R": 0.5394,
+    "psnr_common": 16.894,
+    "psnr_union_black": 13.8487,
+    "common_share": 0.4478
+   },
+   "compo": {
+    "hit_share_R": 0.5738,
+    "psnr_common": 17.8383,
+    "psnr_union_black": 16.9158,
+    "common_share": 0.4478
+   }
+  },
+  "partner": {
+   "baseline": {
+    "hit_share_R": 0.5462,
+    "psnr_common": 16.8204,
+    "psnr_union_black": 13.8674,
+    "common_share": 0.4534
+   },
+   "compo": {
+    "hit_share_R": 0.5798,
+    "psnr_common": 17.832,
+    "psnr_union_black": 16.929,
+    "common_share": 0.4534
+   }
+  }
+ },
+ "diff": {
+  "kf": {
+   "hit_share_R": {
+    "diff": 0.0344,
+    "se": 0.0017,
+    "z": 19.93,
+    "n": 24
+   },
+   "psnr_common": {
+    "diff": 0.9444,
+    "se": 0.3174,
+    "z": 2.98,
+    "n": 24
+   },
+   "psnr_union_black": {
+    "diff": 3.0671,
+    "se": 0.3499,
+    "z": 8.77,
+    "n": 24
+   }
+  },
+  "partner": {
+   "hit_share_R": {
+    "diff": 0.0336,
+    "se": 0.0014,
+    "z": 23.89,
+    "n": 34
+   },
+   "psnr_common": {
+    "diff": 1.0116,
+    "se": 0.274,
+    "z": 3.69,
+    "n": 34
+   },
+   "psnr_union_black": {
+    "diff": 3.0616,
+    "se": 0.3081,
+    "z": 9.94,
+    "n": 34
+   }
+  }
+ },
+ "per_object_kf": {
+  "chair_black": {
+   "baseline": 20.911,
+   "compo": 20.903,
+   "diff": -0.009,
+   "n": 24
+  },
+  "cable": {
+   "baseline": 18.138,
+   "compo": 18.006,
+   "diff": -0.131,
+   "n": 24
+  },
+  "gas_can_a": {
+   "baseline": null,
+   "compo": null,
+   "diff": null,
+   "n": 0
+  },
+  "suitcase": {
+   "baseline": null,
+   "compo": null,
+   "diff": null,
+   "n": 0
+  },
+  "printer_left": {
+   "baseline": 24.478,
+   "compo": 24.478,
+   "diff": 0.0,
+   "n": 24
+  },
+  "printer_right": {
+   "baseline": 23.546,
+   "compo": 23.546,
+   "diff": 0.0,
+   "n": 24
+  },
+  "power_strip": {
+   "baseline": 19.572,
+   "compo": 16.13,
+   "diff": -3.442,
+   "n": 24
+  },
+  "spool_desk": {
+   "baseline": 19.396,
+   "compo": 19.396,
+   "diff": 0.0,
+   "n": 24
+  },
+  "carton": {
+   "baseline": 17.373,
+   "compo": 17.526,
+   "diff": 0.153,
+   "n": 24
+  },
+  "projector": {
+   "baseline": 23.836,
+   "compo": 23.886,
+   "diff": 0.049,
+   "n": 21
+  }
+ },
+ "g3": {
+  "i_psnr_common": true,
+  "ii_hit_share": true,
+  "iii_psnr_union": true,
+  "pass": true
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "made": "2026-11-29 16:14:39",
+ "rules": "compo step 6 (CPU): re-texture accepted objects and the planes from the real desk keyframe photos (generated colours discarded),\nthen assemble runs/compo_20261129/tex_121801_compo.glb.\nTexture rule: xatlas UVs, texel 2.5 mm; per face the views are ranked by cos(normal, view)^2 / distance^2 among the 24 desk kf\n(projected inside the image with 8 px margin, in front); per texel the best-ranked view (top 4) where the texel is the first ray\nhit (|t - r| <= 1 cm) against the whole compo scene is sampled bilinearly from dump_ba/img; texels seen by no view get the mesh's mean\nseen colour (counted as unseen). No exposure gain (same as w9 f2 --no-gain 1).\nGLB nodes: obj_<name> (accepted generated meshes), plane_floor, plane_desk_top, scan_remainder (baseline w9 faces in R minus replaced\nplane faces minus the scan pieces of accepted objects, original w9 texture bytes).\nusage: c6_texture.py [seed]   (default 0)",
+ "seed": 0,
+ "accepted": [],
+ "meshes": {
+  "plane_floor": {
+   "side": 600,
+   "texels": 190768,
+   "unseen_texel_share": 0.3574,
+   "faces": 7002
+  },
+  "plane_desk_top": {
+   "side": 592,
+   "texels": 190525,
+   "unseen_texel_share": 0.1199,
+   "faces": 6796
+  }
+ },
+ "remainder_faces": 95162,
+ "removed_baseline_faces": 13165,
+ "glb": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/compo_20261129/tex_121801_compo.glb"
+}

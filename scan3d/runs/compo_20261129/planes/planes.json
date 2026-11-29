@@ -1,0 +1,126 @@
+{
+ "made": "2026-11-29 16:08:43",
+ "rules": "compo step 5 (CPU): replace floor and desk top in R with flat meshes.\nPlane = RANSAC (1.5 cm) + Huber IRLS on fused points of the EVEN desk kf only, outside all object masks (dilated 5 px), inside R.\n  floor   = horizontal plane (|n.y| > 0.97, ba2 frame y-down) with the largest y among planes with >= 20k inliers\n  desk    = largest horizontal plane 0.55-1.10 m above the floor\nFootprint = 2 cm grid cells holding inliers (|d| <= 2 cm) from ALL desk kf, closing 3 cells, small holes filled; mesh = 2 quads per cell.\nReplaced baseline faces = baseline faces in R with centroid |d| <= 3 cm, normal within 30 deg, inside the footprint (dilated 1 cell).\nG4 (GATE v2): gold points (independent, all desk kf, outside object masks) inside the footprint with |d| <= 10 cm:\n  RMS / SD point -> surface for the baseline mesh (all faces in R) and for the compo surface (plane + baseline remainder), same points.\nout: planes/planes.npz, planes/planes.json",
+ "candidates": [
+  {
+   "y": 0.0692308132142509,
+   "n_inl": 214040,
+   "n": [
+    0.0015,
+    0.9999,
+    0.0129
+   ]
+  },
+  {
+   "y": 0.8785934786522336,
+   "n_inl": 57443,
+   "n": [
+    0.0221,
+    0.9996,
+    0.0169
+   ]
+  },
+  {
+   "y": 0.8559817590778335,
+   "n_inl": 11843,
+   "n": [
+    0.0176,
+    0.9997,
+    0.0161
+   ]
+  },
+  {
+   "y": 0.011834552825218114,
+   "n_inl": 10798,
+   "n": [
+    0.0133,
+    0.9999,
+    0.0025
+   ]
+  },
+  {
+   "y": 0.3232742801197746,
+   "n_inl": 9372,
+   "n": [
+    0.1395,
+    0.9848,
+    0.103
+   ]
+  },
+  {
+   "y": 0.396754010531,
+   "n_inl": 6588,
+   "n": [
+    0.0036,
+    0.9866,
+    0.1632
+   ]
+  }
+ ],
+ "planes": {
+  "floor": {
+   "found": true,
+   "n": [
+    0.023776410523372725,
+    0.999671232733968,
+    0.009597330189848114
+   ],
+   "d": -0.8903959838380933,
+   "n_inliers_all": 331319,
+   "cells": 3501,
+   "area_m2": 1.4,
+   "baseline_faces_replaced": 7508,
+   "fused_inlier_sd_cm": 1.021,
+   "g4_gold_points": 0,
+   "g4": "not measurable (< 2000 gold points)",
+   "g4_baseline": {
+    "rms_cm": NaN,
+    "sd_cm": NaN,
+    "median_cm": NaN
+   },
+   "g4_compo": {
+    "rms_cm": NaN,
+    "sd_cm": NaN,
+    "median_cm": NaN
+   },
+   "gold_signed_to_plane": {
+    "mean_cm": NaN,
+    "sd_cm": NaN
+   },
+   "g4_pass": false
+  },
+  "desk_top": {
+   "found": true,
+   "n": [
+    0.0012675919091391387,
+    0.9999179389475202,
+    0.012747885381299057
+   ],
+   "d": -0.028601589537258193,
+   "n_inliers_all": 1320358,
+   "cells": 3398,
+   "area_m2": 1.359,
+   "baseline_faces_replaced": 5657,
+   "fused_inlier_sd_cm": 0.516,
+   "g4_gold_points": 37821,
+   "g4_baseline": {
+    "rms_cm": 0.706,
+    "sd_cm": 0.545,
+    "median_cm": 0.292
+   },
+   "g4_compo": {
+    "rms_cm": 0.417,
+    "sd_cm": 0.283,
+    "median_cm": 0.249
+   },
+   "gold_signed_to_plane": {
+    "mean_cm": -0.476,
+    "sd_cm": 1.046
+   },
+   "g4_pass": true
+  }
+ },
+ "plane_faces": 13798,
+ "baseline_faces_replaced": 13165,
+ "gold_scale": 1.0059302008386488
+}
