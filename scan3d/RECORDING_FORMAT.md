@@ -120,6 +120,38 @@ frame_idx,t_mid_ns,physical_ts_ns,logical_ts_ns,exposure_ns,rolling_shutter_skew
 스테레오 짝은 스트림 쪽과 같은 방식으로 프레임 시각(`t_mid_ns`)이 가장 가까운 프레임끼리 맞추거나, 같은 `logical_ts_ns` 로 맞춘다
 (같은 캡처 요청의 두 렌즈 프레임은 logical 값이 같다).
 
+### 5b. arlat 녹화 (`hs_*`, 버튼 앱 「3D 녹화」·mode hs) 의 `frames_cam5.csv` 끝 열 (app `hs-20261129-awblock`, 0.6.43 부터)
+
+앞 7 열은 위와 같다 (`frame_idx … pts_us`, 렌즈 5 하나, `logical_ts_ns` = `physical_ts_ns`). 그 뒤에 프레임마다 카메라 설정 22 열이 붙는다.
+읽는 쪽은 열 이름(또는 앞 7 자리)으로 읽으므로 옛 도구는 그대로 돈다 (121801 에 열을 붙인 사본으로 확인: recording.Stream,
+newrec/kfsel make_reduced, mp4_recover, genfromtxt, DictReader, hs_fix_ts 출력 같음; hs_fix_ts 는 끝 열을 그대로 복사하게 고침).
+값은 그 프레임과 짝지은 `CaptureResult` 값이다. 짝을 못 찾은 프레임은 마지막으로 알던 값 + `res_matched` 0 (처음부터 없으면 정수 −1, 실수 nan).
+
+| 열 | 뜻 |
+|---|---|
+| `iso` | `SENSOR_SENSITIVITY` |
+| `ae_state`, `awb_mode`, `awb_state` | `CONTROL_AE_STATE`, `CONTROL_AWB_MODE` (0 = OFF, 1 = AUTO), `CONTROL_AWB_STATE` (2 = CONVERGED, 3 = LOCKED) |
+| `wb_gain_r`, `wb_gain_gr`, `wb_gain_gb`, `wb_gain_b` | `COLOR_CORRECTION_GAINS` (R, G 짝수, G 홀수, B) |
+| `ccm_00` … `ccm_22` | `COLOR_CORRECTION_TRANSFORM` 3×3, 행 우선 (`ccm_ij` = i 행 j 열) |
+| `frame_duration_ns` | `SENSOR_FRAME_DURATION` |
+| `focus_dpt` | `LENS_FOCUS_DISTANCE` (디옵터) |
+| `tonemap_mode` | `TONEMAP_MODE` (0 CONTRAST_CURVE, 1 FAST, 2 HIGH_QUALITY, 3 GAMMA_VALUE, 4 PRESET_CURVE) |
+| `color_locked` | 1 = 이 프레임이 노출(AE 끔) + 화이트밸런스 고정 상태로 찍힘 (색 고정을 요청한 녹화만; 아니면 0) |
+| `res_matched` | 1 = 위 값이 이 프레임의 결과, 0 = 짝 못 찾아 앞 값을 씀 |
+
+같은 값(과 OIS/NR/렌즈 등 더 많은 값)은 전부터 `results_cam5.csv` 에도 캡처 결과마다 있다 (`sensor_ts_ns` = `physical_ts_ns` 로 맞춤).
+
+**노출·색 고정 (color lock)**: 버튼 앱은 항상, PC 인텐트는 `--ei color_lock 1` 일 때만 (기본 0 = 예전과 같은 요청).
+녹화 전 측광 단계(프레임 버림, ≤ 2 초)에서 AE 와 AWB 가 수렴하기를 기다린 뒤, 녹화 내내 노출 2 ms · 그때 고른 ISO ·
+화이트밸런스(그때의 gains + 색 행렬)를 고정한다: `MANUAL_POST_PROCESSING` 이 있으면 AWB 끔 + `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX`
+(`manual_wb`), 없으면 `CONTROL_AWB_LOCK` (`awb_lock`). 톤 곡선은 `tonemap` (버튼 = `srgb`: PRESET_CURVE sRGB > GAMMA 2.2 > FAST 중
+카메라가 주는 첫 것; 인텐트 `--es tonemap srgb|gamma|fast|hq`, color_lock 일 때만 적용). 그 전 녹화(≤ 0.6.42)는 노출·ISO 만 고정이고
+AWB 는 녹화 중에도 움직였다 (121801: gains 2241 가지, R 1.77–1.93).
+`meta.json` 의 `color_lock`: `requested`, `method` (manual_wb | awb_lock | none), `confirmed`, `lock_sensor_ts_ns` (처음으로 고정이 확인된 결과의
+SENSOR_TIMESTAMP), `lock_frame_number`, `lock_after_start_s`, `exposure_ns`, `iso`, `awb_gains_rggb`, `ccm_rowmajor`, `wb_source`,
+`tonemap_request` / `tonemap_applied` / `tonemap_modes_available`, `manual_post_processing`, `awb_modes_available`, `awb_lock_available`, `error`.
+`auto_iso` 에는 측광 단계의 `awb_wait`, `awb_state_at_lock`, `awb_gains_rggb_ae`, `ccm_rowmajor_ae` 가 더해진다. `frames_extra_cols` = 위 열 이름.
+
 ## 6. 센서 CSV `imu.csv`
 
 ```

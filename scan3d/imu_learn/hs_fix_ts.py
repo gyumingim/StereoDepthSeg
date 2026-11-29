@@ -38,13 +38,15 @@ def fix(rec):
     old = np.array([int(r["physical_ts_ns"]) for r in rows])
     new = np.where(hit, near, old)
     delta = new - old
+    cols = list(rows[0].keys())
+    extra = cols[7:]      # app hs-20261129-awblock: per-frame settings after pts_us -> copied unchanged (not re-matched)
     with open(fc, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(list(rows[0].keys()))
+        w.writerow(cols)
         for k, r in enumerate(rows):
             ts = int(new[k])
             e, s = res.get(ts, (int(r["exposure_ns"]), int(r["rolling_shutter_skew_ns"])))
-            w.writerow([r["frame_idx"], ts + e // 2 + s // 2, ts, ts, e, s, r["pts_us"]])
+            w.writerow([r["frame_idx"], ts + e // 2 + s // 2, ts, ts, e, s, r["pts_us"]] + [r[c] for c in extra])
     gp = rec / "imu_gt" / "gt.npz"
     if gp.exists():
         go = rec / "imu_gt" / "gt.orig.npz"
