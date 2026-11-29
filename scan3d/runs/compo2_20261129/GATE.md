@@ -78,3 +78,9 @@ hold up are applied; changes after it are listed.
 - M1 backs/undersides are unseen hull fill (blunt), not judged by any ruler. M2 primitives can't represent open frames / curves.
 - M3: TRELLIS stage 2 was not trained on externally supplied coords (추정: results unknown).
 - Partner frames sit a few cm from keyframes -> "held out" for G3 is weak.
+
+## v2 — amendment 2026-11-29, still BEFORE any run (M3 voxel shell)
+TRELLIS v1 training voxels are the **surface shell only** (`dataset_toolkits/voxelize.py`: open3d
+`VoxelGrid.create_from_triangle_mesh_within_bounds`, voxel 1/64, index = grid_index; `sparse_structure.py`:
+coords = (position + 0.5) * 64). M3 therefore uses exactly that voxelisation of the placed M1 hull (shell only, no interior),
+replacing "surface shell + interior" above. Nothing else changes.
