@@ -40,11 +40,18 @@ class AutoIso {
     long expNs = 2_000_000L;           // the fixed exposure the run will use
     double scale = 1.0;                // intent iso_target_scale (brightness bias)
     long timeoutMs = 1400;
+    // 0.6.43 (hs-20261129-awblock, opt-in, default off = old behaviour for every caller): also wait for AWB
+    // (CONTROL_AWB_STATE CONVERGED/LOCKED together with AE, 3 frames in a row) and keep the last AWB gains + colour
+    // matrix so the recording can freeze white balance at exactly these values (HsRecorder colorLock).
+    boolean awb = false;
 
     // outputs
     long eAeNs; int isoAe, boostAe = 100, stateAtLock = -1, frames, iso, isoRaw;
     long convergeMs = -1, phaseMs;
     boolean converged;
+    int awbStateAtLock = -1, ccModeAe = -1;
+    android.hardware.camera2.params.RggbChannelVector gainsAe;       // last COLOR_CORRECTION_GAINS of the AE phase
+    android.hardware.camera2.params.ColorSpaceTransform ccmAe;       // last COLOR_CORRECTION_TRANSFORM of the AE phase
     String error;
     private Range<Integer> sensRange;
     private Integer maxAnalog;
@@ -104,6 +111,18 @@ class AutoIso {
         stateAtLock = st == null ? -1 : st;
         boolean ok = st != null && (st == CaptureResult.CONTROL_AE_STATE_CONVERGED || st == CaptureResult.CONTROL_AE_STATE_FLASH_REQUIRED
                 || st == CaptureResult.CONTROL_AE_STATE_LOCKED);
+        if (awb) {
+            Integer aw = r.get(CaptureResult.CONTROL_AWB_STATE), cm = r.get(CaptureResult.COLOR_CORRECTION_MODE);
+            awbStateAtLock = aw == null ? -1 : aw;
+            ccModeAe = cm == null ? -1 : cm;
+            try {
+                android.hardware.camera2.params.RggbChannelVector g = r.get(CaptureResult.COLOR_CORRECTION_GAINS);
+                android.hardware.camera2.params.ColorSpaceTransform t = r.get(CaptureResult.COLOR_CORRECTION_TRANSFORM);
+                if (g != null) gainsAe = g;
+                if (t != null) ccmAe = t;
+            } catch (Throwable ignored) { }
+            ok &= aw != null && (aw == CaptureResult.CONTROL_AWB_STATE_CONVERGED || aw == CaptureResult.CONTROL_AWB_STATE_LOCKED);
+        }
         inRow = ok ? inRow + 1 : 0;
         if (frames >= 4 && inRow >= 3 && isoAe > 0) finish(true);
     }
@@ -144,6 +163,8 @@ class AutoIso {
                     .put("ae_size", String.valueOf(size)).put("ae_fps_range", String.valueOf(fps))
                     .put("ae_phase", "separate session, own YUV reader, frames discarded (not recorded / not fed)")
                     .put("error", error == null ? "none" : error);
+            if (awb) j.put("awb_wait", true).put("awb_state_at_lock", awbStateAtLock).put("cc_mode_ae", ccModeAe)
+                    .put("awb_gains_rggb_ae", HsRecorder.gainsStr(gainsAe)).put("ccm_rowmajor_ae", HsRecorder.ccmStr(ccmAe));
         } catch (Exception ignored) { }
         return j;
     }

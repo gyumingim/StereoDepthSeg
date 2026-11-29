@@ -241,6 +241,11 @@ public class MainActivity extends Activity {
                 hs.expUs = getIntent().getIntExtra("exp_us", hs.isStd() && hs.autoIso ? 2000 : 0);   // std: manual exposure (AE off) in microseconds
                 hs.iso = getIntent().getIntExtra("iso", 0);                    // std: manual ISO (AE off)
                 hs.evComp = getIntent().getIntExtra("ev", 0);
+                // 0.6.43 awblock (opt-in, default off = unchanged): color_lock 1 = AE+AWB converge in the AutoIso phase, then
+                // white balance frozen + fixed tone curve (tonemap: srgb default with color_lock, else not set)
+                hs.colorLock = getIntent().getIntExtra("color_lock", 0) != 0;
+                String tmx = getIntent().getStringExtra("tonemap");
+                hs.tonemap = tmx != null ? tmx : hs.colorLock ? "srgb" : "default";
                 hs.wantKbps = getIntent().getIntExtra("kbps", 160_000);
                 hs.focusDpt = getIntent().getFloatExtra("focus_dpt", 0.5f);
                 hs.afRegion = getIntent().getStringExtra("af_region");      // "full" | "center:0.3" (with af_mode)

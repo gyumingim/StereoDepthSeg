@@ -27,12 +27,18 @@ import java.util.Locale;
  * Stop = HsRecorder.stop() (the same as MainActivity.onPause): meta.json stop_reason "user (button)".
  * Leaving the screen (home, screen off, another app) also stops and saves (stop_reason "user (left app)").
  * Own task affinity: the icon never re-delivers an old PC intent of MainActivity (mode hs/ov from history).
+ * 0.6.43 (hs-20261129-awblock): white balance + tone curve frozen too (COLOR_LOCK); "노출·색 고정됨" once a capture
+ * result confirms it; frames_cam5.csv has per-frame ISO / AWB gains / colour matrix columns at the end.
  */
 public class RecActivity extends Activity {
     static final int FPS = 30;
     static final float FOCUS_DPT = 0.5f;
     static final int EXP_US = 2000;
     static final int KBPS = 160_000;
+    // AE + AWB converge in the metering phase before frame 0, then exposure, ISO, white balance (gains + colour matrix)
+    // and the tone curve stay fixed for the whole recording (HsRecorder.colorLock)
+    static final boolean COLOR_LOCK = true;
+    static final String TONEMAP = "srgb";
 
     private enum St { IDLE, STARTING, RECORDING, STOPPING }
     private St st = St.IDLE;
@@ -125,11 +131,13 @@ public class RecActivity extends Activity {
         r.focusDpt = FOCUS_DPT;
         r.maxBatteryTenthC = 460;
         r.recUi = "button";
+        r.colorLock = COLOR_LOCK;
+        r.tonemap = TONEMAP;
         r.previewSurface = null;
         r.onFinished = () -> { if (closing == r) closing = null; ui.post(() -> finishedRec(r)); };
         st = St.STARTING; hs = r;
         t0Ms = SystemClock.elapsedRealtime(); lastFrames = 0; lastFrameMs = t0Ms; fps = 0;
-        lastMsg = "카메라 준비 중 (밝기 측정 약 1.5 초)";
+        lastMsg = "카메라 준비 중 (밝기·색 측정 약 2 초)";
         render();
         try {
             r.start();
@@ -210,6 +218,11 @@ public class RecActivity extends Activity {
             long e = (SystemClock.elapsedRealtime() - t0Ms) / 1000;
             HsRecorder r = hs;
             s.append(String.format(Locale.US, "%d:%02d   프레임 %d   %.1f fps\n", e / 60, e % 60, r == null ? 0 : r.frames(), fps));
+            if (r != null && COLOR_LOCK) {
+                if (r.colorLockConfirmed()) s.append("노출·색 고정됨\n");
+                else if (e >= 4) s.append("색 고정 확인 안 됨 (").append(r.colorLockMethod()).append(")\n");
+                else s.append("노출·색 고정 중...\n");
+            }
         }
         s.append(String.format(Locale.US, "배터리 %.1f °C   SKIN %s °C", batteryC(), skin));
         info.setText(s);

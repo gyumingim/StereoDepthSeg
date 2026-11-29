@@ -59,7 +59,26 @@ class HsRecorder implements SensorEventListener {
     interface Status { void show(String s); }
     // hs-20261128-button: recording code unchanged from hs-20261024-autoiso; adds RecActivity (icon start/stop button),
     // onFinished callback, read-only getters and meta "rec_ui" (button | intent)
-    static final String VERSION = "hs-20261128-button";         // written to meta.json app_version + status line (nroff: NR/edge OFF requested; ae: AE/ISO/AWB/colour logged)
+    // hs-20261129-awblock: (1) frames_cam5.csv gets per-frame camera settings as NEW columns at the end (all sessions):
+    // iso, ae_state, awb_mode, awb_state, wb_gain_r/gr/gb/b, ccm_00..ccm_22 (row-major), frame_duration_ns, focus_dpt,
+    // tonemap_mode, color_locked, res_matched. (2) opt-in colorLock (RecActivity always; intent color_lock 1): the AutoIso
+    // phase also waits for AWB, then the recording runs with white balance frozen at the converged gains + colour matrix
+    // (AWB off + COLOR_CORRECTION_MODE TRANSFORM_MATRIX if MANUAL_POST_PROCESSING, else CONTROL_AWB_LOCK) and a fixed
+    // tone curve (tonemap: srgb preset > gamma 2.2 > fast). Without colorLock the requests are exactly as before.
+    static final String VERSION = "hs-20261129-awblock";        // written to meta.json app_version + status line (nroff: NR/edge OFF requested; ae: AE/ISO/AWB/colour logged)
+    boolean colorLock = false;                   // intent color_lock (default 0) / RecActivity: freeze AWB + tone curve (std + auto ISO)
+    String tonemap = "default";                  // intent tonemap: default (not set = template) | srgb | gamma | fast | hq
+    private final JSONObject lockInfo = new JSONObject();   // meta.json color_lock
+    private volatile String lockMethod = "none";            // manual_wb | awb_lock | none
+    private volatile long lockConfirmNs, lockConfirmElapsed;
+    private volatile long lockFrameNumber = -1;
+    private volatile android.hardware.camera2.params.RggbChannelVector lastGains;
+    private volatile android.hardware.camera2.params.ColorSpaceTransform lastCcm;
+    private final ConcurrentHashMap<Long, String> resCols = new ConcurrentHashMap<>();   // sensor ts -> frames_cam5.csv end columns
+    private String lastResCols;
+    /** true once a capture result shows the frozen exposure + white balance (RecActivity shows "노출·색 고정됨"). */
+    boolean colorLockConfirmed() { return lockConfirmNs != 0; }
+    String colorLockMethod() { return lockMethod; }
     String recUi = "intent";                     // meta.json rec_ui: "button" when started from RecActivity
     volatile Runnable onFinished;                // called once at the end of finish() (files closed, meta.json written)
     int frames() { return nFrames; }
@@ -233,6 +252,184 @@ class HsRecorder implements SensorEventListener {
         return er != null ? er.clamp(e) : e;
     }
 
+    // ---------------- awblock: frozen white balance + tone curve; per-frame settings for frames_cam5.csv ----------------
+    static final String FRAME_EXTRA_COLS = "iso,ae_state,awb_mode,awb_state,wb_gain_r,wb_gain_gr,wb_gain_gb,wb_gain_b"
+            + ",ccm_00,ccm_01,ccm_02,ccm_10,ccm_11,ccm_12,ccm_20,ccm_21,ccm_22,frame_duration_ns,focus_dpt,tonemap_mode,color_locked,res_matched";
+    // the 21 values before res_matched when no capture result was ever matched (ints -1, floats nan)
+    static final String FRAME_EXTRA_NONE = "-1,-1,-1,-1,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-1,nan,-1,0";
+    private boolean colorKeysSet, colorLockFailed;
+    private Object[] colorKeys0;                 // template values of the keys colour lock changes (restored if the request fails)
+
+    static String gainsStr(android.hardware.camera2.params.RggbChannelVector g) {
+        return g == null ? "null" : g.getRed() + " " + g.getGreenEven() + " " + g.getGreenOdd() + " " + g.getBlue();
+    }
+
+    static String ccmStr(android.hardware.camera2.params.ColorSpaceTransform t) {
+        if (t == null) return "null";
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) s.append(i + j > 0 ? " " : "").append(t.getElement(j, i).floatValue());   // row i, column j
+        return s.toString();
+    }
+
+    private static String intOr(Integer v) { return v == null ? "-1" : String.valueOf(v); }
+
+    /** The 21 per-frame values (FRAME_EXTRA_COLS without res_matched) of one capture result. */
+    private static String frameCols(CaptureResult r, boolean locked) {
+        StringBuilder s = new StringBuilder();
+        s.append(intOr(r.get(CaptureResult.SENSOR_SENSITIVITY))).append(',').append(intOr(r.get(CaptureResult.CONTROL_AE_STATE)))
+                .append(',').append(intOr(r.get(CaptureResult.CONTROL_AWB_MODE))).append(',').append(intOr(r.get(CaptureResult.CONTROL_AWB_STATE)));
+        android.hardware.camera2.params.RggbChannelVector g = null;
+        android.hardware.camera2.params.ColorSpaceTransform t = null;
+        try { g = r.get(CaptureResult.COLOR_CORRECTION_GAINS); } catch (Throwable ignored) { }
+        try { t = r.get(CaptureResult.COLOR_CORRECTION_TRANSFORM); } catch (Throwable ignored) { }
+        if (g != null) s.append(',').append(g.getRed()).append(',').append(g.getGreenEven()).append(',').append(g.getGreenOdd()).append(',').append(g.getBlue());
+        else s.append(",nan,nan,nan,nan");
+        for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+            s.append(',').append(t == null ? "nan" : String.valueOf(t.getElement(j, i).floatValue()));
+        Long fdur = r.get(CaptureResult.SENSOR_FRAME_DURATION);
+        Float fd = r.get(CaptureResult.LENS_FOCUS_DISTANCE);
+        s.append(',').append(fdur == null ? "-1" : String.valueOf(fdur)).append(',').append(fd == null ? "nan" : String.valueOf(fd))
+                .append(',').append(intOr(r.get(CaptureResult.TONEMAP_MODE))).append(',').append(locked ? 1 : 0);
+        return s.toString();
+    }
+
+    /** This result has manual exposure AND the frozen white balance of the chosen method. */
+    private boolean isColorLocked(CaptureResult r) {
+        if (!colorLock) return false;
+        Integer aem = r.get(CaptureResult.CONTROL_AE_MODE), awm = r.get(CaptureResult.CONTROL_AWB_MODE), aws = r.get(CaptureResult.CONTROL_AWB_STATE);
+        if (aem == null || aem != CaptureResult.CONTROL_AE_MODE_OFF) return false;
+        String m = lockMethod;
+        if ("manual_wb".equals(m)) return awm != null && awm == CaptureResult.CONTROL_AWB_MODE_OFF;
+        if ("awb_lock".equals(m)) return aws != null && aws == CaptureResult.CONTROL_AWB_STATE_LOCKED;
+        return false;
+    }
+
+    private void lockPut(String k, Object v) { try { lockInfo.put(k, v); } catch (Exception ignored) { } }
+
+    /** colorLock at session start: fixed tone curve + (if the AE phase gave gains/matrix) frozen white balance. true = WB frozen now. */
+    private boolean applyColorLock(CaptureRequest.Builder rb, android.hardware.camera2.params.RggbChannelVector g,
+                                   android.hardware.camera2.params.ColorSpaceTransform t) {
+        colorKeys0 = new Object[]{rb.get(CaptureRequest.CONTROL_AWB_MODE), rb.get(CaptureRequest.CONTROL_AWB_LOCK),
+                rb.get(CaptureRequest.COLOR_CORRECTION_MODE), rb.get(CaptureRequest.COLOR_CORRECTION_GAINS),
+                rb.get(CaptureRequest.COLOR_CORRECTION_TRANSFORM), rb.get(CaptureRequest.TONEMAP_MODE),
+                rb.get(CaptureRequest.TONEMAP_PRESET_CURVE), rb.get(CaptureRequest.TONEMAP_GAMMA)};
+        lockPut("requested", true);
+        lockPut("ae", "off: exposure_ns " + expNsUsed + ", iso " + isoUsed + " (chosen once by AutoIso, frozen)");
+        lockPut("exposure_ns", expNsUsed);
+        lockPut("iso", isoUsed);
+        lockPut("template_awb_mode", String.valueOf(colorKeys0[0]));
+        lockPut("template_cc_mode", String.valueOf(colorKeys0[2]));
+        lockPut("template_tonemap_mode", String.valueOf(colorKeys0[5]));
+        setTonemap(rb);
+        if (g == null || t == null) { lockPut("wb_source", "pending: no AE-phase gains -> frozen from recording results at 1.5 s"); return false; }
+        return setWb(rb, g, t, "AE/AWB phase (AutoIso, before frame 0)");
+    }
+
+    /** intent tonemap: srgb (PRESET_CURVE sRGB > GAMMA 2.2 > FAST) | gamma (GAMMA 2.2 > FAST) | fast | hq (HIGH_QUALITY > FAST) | default. */
+    private void setTonemap(CaptureRequest.Builder rb) {
+        int[] tm = chars.get(CameraCharacteristics.TONEMAP_AVAILABLE_TONE_MAP_MODES);
+        lockPut("tonemap_request", tonemap);
+        lockPut("tonemap_modes_available", tm == null ? "none" : Arrays.toString(tm));
+        String w = tonemap == null ? "default" : tonemap, applied = "not set (template default)";
+        if ("srgb".equals(w) && has(tm, CaptureRequest.TONEMAP_MODE_PRESET_CURVE)) {
+            rb.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_PRESET_CURVE);
+            rb.set(CaptureRequest.TONEMAP_PRESET_CURVE, CaptureRequest.TONEMAP_PRESET_CURVE_SRGB);
+            applied = "PRESET_CURVE sRGB";
+        } else if (("srgb".equals(w) || "gamma".equals(w)) && has(tm, CaptureRequest.TONEMAP_MODE_GAMMA_VALUE)) {
+            rb.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_GAMMA_VALUE);
+            rb.set(CaptureRequest.TONEMAP_GAMMA, 2.2f);
+            applied = "GAMMA_VALUE 2.2";
+        } else if ("hq".equals(w) && has(tm, CaptureRequest.TONEMAP_MODE_HIGH_QUALITY)) {
+            rb.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_HIGH_QUALITY);
+            applied = "HIGH_QUALITY";
+        } else if (!"default".equals(w) && has(tm, CaptureRequest.TONEMAP_MODE_FAST)) {
+            rb.set(CaptureRequest.TONEMAP_MODE, CaptureRequest.TONEMAP_MODE_FAST);
+            applied = "FAST (mode fixed; the curve itself is the HAL's)";
+        }
+        if (!applied.startsWith("not set")) colorKeysSet = true;
+        lockPut("tonemap_applied", applied);
+    }
+
+    /** Freeze white balance at gains g + matrix t: manual (AWB off + TRANSFORM_MATRIX) if MANUAL_POST_PROCESSING, else AWB lock. */
+    private boolean setWb(CaptureRequest.Builder rb, android.hardware.camera2.params.RggbChannelVector g,
+                          android.hardware.camera2.params.ColorSpaceTransform t, String src) {
+        int[] caps = chars.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES);
+        int[] awbModes = chars.get(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES);
+        Boolean la = chars.get(CameraCharacteristics.CONTROL_AWB_LOCK_AVAILABLE);
+        boolean mpp = has(caps, CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_POST_PROCESSING);
+        boolean awbOff = has(awbModes, CaptureRequest.CONTROL_AWB_MODE_OFF);
+        lockPut("manual_post_processing", mpp);
+        lockPut("awb_modes_available", awbModes == null ? "none" : Arrays.toString(awbModes));
+        lockPut("awb_lock_available", String.valueOf(la));
+        if (mpp && awbOff && g != null && t != null) {
+            rb.set(CaptureRequest.CONTROL_AWB_MODE, CaptureRequest.CONTROL_AWB_MODE_OFF);
+            rb.set(CaptureRequest.COLOR_CORRECTION_MODE, CaptureRequest.COLOR_CORRECTION_MODE_TRANSFORM_MATRIX);
+            rb.set(CaptureRequest.COLOR_CORRECTION_GAINS, g);
+            rb.set(CaptureRequest.COLOR_CORRECTION_TRANSFORM, t);
+            lockMethod = "manual_wb";
+        } else if (la != null && la) {
+            rb.set(CaptureRequest.CONTROL_AWB_MODE, CaptureRequest.CONTROL_AWB_MODE_AUTO);
+            rb.set(CaptureRequest.CONTROL_AWB_LOCK, true);
+            lockMethod = "awb_lock";
+        } else {
+            lockMethod = "none";
+            lockPut("wb", "not frozen: no MANUAL_POST_PROCESSING / AWB OFF and no AWB lock");
+            return false;
+        }
+        colorKeysSet = true;
+        lockPut("method", lockMethod);
+        lockPut("wb_source", src);
+        lockPut("awb_gains_rggb", gainsStr(g));
+        lockPut("ccm_rowmajor", ccmStr(t));
+        lockPut("lock_request_elapsed_ns", SystemClock.elapsedRealtimeNanos());
+        return true;
+    }
+
+    /** meta.json color_lock: what was requested / applied, the frozen values and when the first result confirmed them. */
+    private JSONObject colorLockJson() {
+        try {
+            if (!colorLock) return new JSONObject().put("requested", false);
+            lockInfo.put("requested", true).put("method", lockMethod).put("confirmed", lockConfirmNs != 0)
+                    .put("lock_sensor_ts_ns", lockConfirmNs).put("lock_confirm_elapsed_ns", lockConfirmElapsed)
+                    .put("lock_frame_number", lockFrameNumber)
+                    .put("lock_after_start_s", lockConfirmNs != 0 ? (lockConfirmNs - t0Elapsed) / 1e9 : -1)
+                    .put("note", "lock_sensor_ts_ns = SENSOR_TIMESTAMP of the first capture result with AE off + frozen WB (same clock as frames_cam5.csv physical_ts_ns); per frame: frames_cam5.csv color_locked");
+            if (!lockInfo.has("method_why") && !isStd()) lockInfo.put("method_why", "hs session: colour lock is std only");
+            else if (!lockInfo.has("method_why") && expNsUsed <= 0) lockInfo.put("method_why", "AE on (no manual exposure): colour lock needs exp_us > 0");
+        } catch (Exception ignored) { }
+        return lockInfo;
+    }
+
+    /** Request failed with the colour-lock keys: back to the template values (= the request before awblock). */
+    private void clearColorLock(CaptureRequest.Builder rb, String why) {
+        Object[] k0 = colorKeys0;
+        if (k0 != null) {
+            rb.set(CaptureRequest.CONTROL_AWB_MODE, (Integer) k0[0]);
+            rb.set(CaptureRequest.CONTROL_AWB_LOCK, (Boolean) k0[1]);
+            rb.set(CaptureRequest.COLOR_CORRECTION_MODE, (Integer) k0[2]);
+            rb.set(CaptureRequest.COLOR_CORRECTION_GAINS, (android.hardware.camera2.params.RggbChannelVector) k0[3]);
+            rb.set(CaptureRequest.COLOR_CORRECTION_TRANSFORM, (android.hardware.camera2.params.ColorSpaceTransform) k0[4]);
+            rb.set(CaptureRequest.TONEMAP_MODE, (Integer) k0[5]);
+            rb.set(CaptureRequest.TONEMAP_PRESET_CURVE, (Integer) k0[6]);
+            rb.set(CaptureRequest.TONEMAP_GAMMA, (Float) k0[7]);
+        }
+        colorKeysSet = false; colorLockFailed = true; lockMethod = "none";
+        lockPut("method", "none");
+        lockPut("error", why);
+    }
+
+    /** No AE-phase gains: freeze white balance where AWB is 1.5 s into the recording (results so far keep color_locked 0). */
+    private void lockColorLate(CaptureRequest.Builder rb, CameraCaptureSession.CaptureCallback cb) {
+        if (!running || sess == null || colorLockFailed) return;
+        if (!setWb(rb, lastGains, lastCcm, "recording results at 1.5 s")) return;
+        try { submit(rb, cb); }
+        catch (Exception e) {
+            android.util.Log.w("arlat", "late colour lock failed", e);
+            clearColorLock(rb, "late lock submit failed: " + e);
+            try { submit(rb, cb); } catch (Exception ignored) { }
+        }
+    }
+
     /** SCALER_CROP_REGION of a result as "left top width height" (null if not reported). */
     static String cropRegion(CaptureResult r) {
         try {
@@ -258,7 +455,8 @@ class HsRecorder implements SensorEventListener {
                 + ",ois_mode,eis_mode,nr_mode,edge_mode,readout_ts_ns,distortion_mode,samsung_ldc_mode"
                 + ",ae_mode,ae_state,ae_comp,iso,post_raw_boost,frame_duration_ns,awb_mode,awb_state,cc_mode,awb_gains_rggb,ccm_rowmajor,tonemap_mode,scene_mode,effect_mode"
                 + ",lens_intrinsics,lens_distortion,lens_state,p5_intrinsics,p5_distortion,p5_focus_dpt,af_state,af_regions,crop_region\n");
-        frW.write("frame_idx,t_mid_ns,physical_ts_ns,logical_ts_ns,exposure_ns,rolling_shutter_skew_ns,pts_us\n");
+        // hs-20261129-awblock: per-frame settings appended after pts_us (old readers go by name or by the first 7 positions)
+        frW.write("frame_idx,t_mid_ns,physical_ts_ns,logical_ts_ns,exposure_ns,rolling_shutter_skew_ns,pts_us," + FRAME_EXTRA_COLS + "\n");
         t0Elapsed = SystemClock.elapsedRealtimeNanos(); t0Wall = System.currentTimeMillis();
         clockOffset = SystemClock.elapsedRealtimeNanos() - System.nanoTime();
         startTemps();
@@ -308,7 +506,12 @@ class HsRecorder implements SensorEventListener {
                         if (m != null) { ts = m[2]; lastDelta = m[2] - guess; lastExp = m[0]; lastSkew = m[1]; }
                         else { ts = guess + lastDelta; nUnmatched++; }   // result not here yet: same pts->sensor shift as the last match
                         long exp = m == null ? lastExp : m[0], skew = m == null ? lastSkew : m[1];
-                        frW.write(nFrames + "," + (ts + exp / 2 + skew / 2) + "," + ts + "," + ts + "," + exp + "," + skew + "," + info.presentationTimeUs + "\n");
+                        // end columns: the matched result's settings; unmatched -> the last known ones, res_matched 0
+                        String rc = m == null ? null : resCols.remove(m[2]);
+                        if (rc != null) lastResCols = rc;
+                        String extra = (rc != null ? rc : lastResCols != null ? lastResCols : FRAME_EXTRA_NONE) + "," + (rc != null ? 1 : 0);
+                        frW.write(nFrames + "," + (ts + exp / 2 + skew / 2) + "," + ts + "," + ts + "," + exp + "," + skew + "," + info.presentationTimeUs
+                                + "," + extra + "\n");
                         nFrames++;
                         if (nFrames % 120 == 0) status.show(String.format(Locale.US, "%s %s@%d recording\nframes %d imu %d\n%s",
                                 isStd() ? "STD" : "HS", size, wantFps, nFrames, nImu, dir.getName()));
@@ -335,6 +538,7 @@ class HsRecorder implements SensorEventListener {
                     status.show("STD auto ISO: AE metering...");
                     AutoIso a = new AutoIso();
                     a.size = size; a.fps = range; a.focusDpt = focusDpt; a.evComp = evComp; a.expNs = manualExpNs(); a.scale = isoScale;
+                    if (colorLock) { a.awb = true; a.timeoutMs = 2000; }   // awblock: AE + AWB converge (<= 2 s), then frozen
                     autoRes = a;
                     a.run(d, chars, h, x -> { if (running) openSession(d); });
                 } else openSession(d);
@@ -370,6 +574,8 @@ class HsRecorder implements SensorEventListener {
                                     rb.set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_OFF);
                                 if (evComp != 0) rb.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, evComp);   // darker = shorter exposure, if AE obeys
                                 manualExposure(rb);         // std + exp_us/iso only (no-op for hs)
+                                final boolean lockNow = colorLock && isStd() && expNsUsed > 0
+                                        && applyColorLock(rb, autoRes == null ? null : autoRes.gainsAe, autoRes == null ? null : autoRes.ccmAe);
                                 sweepDpt = parseSweep(focusSweep);
                                 if (sweepDpt != null) {     // focus sweep test: AF off, LENS_FOCUS_DISTANCE stepped every 2 s
                                     rb.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF);
@@ -399,22 +605,45 @@ class HsRecorder implements SensorEventListener {
                                             Float zr = android.os.Build.VERSION.SDK_INT >= 30 ? r.get(CaptureResult.CONTROL_ZOOM_RATIO) : null;
                                             capInfo.put("first_crop_region", cropRegion(r)).put("first_zoom_ratio", String.valueOf(zr));
                                         } catch (Throwable ignored) { }
+                                        boolean locked = isColorLocked(r);
+                                        if (locked && lockConfirmNs == 0 && ts != null) {
+                                            lockConfirmElapsed = SystemClock.elapsedRealtimeNanos(); lockFrameNumber = r.getFrameNumber();
+                                            lockConfirmNs = ts;
+                                            android.util.Log.i("arlat", "hs colour lock confirmed (" + lockMethod + ") at ts " + ts);
+                                        }
+                                        try {
+                                            android.hardware.camera2.params.RggbChannelVector g = r.get(CaptureResult.COLOR_CORRECTION_GAINS);
+                                            android.hardware.camera2.params.ColorSpaceTransform t = r.get(CaptureResult.COLOR_CORRECTION_TRANSFORM);
+                                            if (g != null) lastGains = g;
+                                            if (t != null) lastCcm = t;
+                                        } catch (Throwable ignored) { }
+                                        if (ts != null) resCols.put(ts, frameCols(r, locked));   // before meta: the encoder looks up meta first
                                         if (ts != null) meta.put(ts, new long[]{e == null ? 0 : e, sk == null ? 0 : sk, ts});
                                         if (++nRes <= 3) android.util.Log.i("arlat", "hs result ts " + ts + " exp " + e + " skew " + sk);
                                         // drop only stale entries (> 1 s old); clearing the whole map lost pending matches (525 frames per 134 s)
                                         if (ts != null && meta.size() > 2000) meta.keySet().removeIf(k -> k < ts - 1_000_000_000L);
+                                        if (ts != null && resCols.size() > 2000) resCols.keySet().removeIf(k -> k < ts - 1_000_000_000L);
                                         if (fd != null) lastFocus = fd;
                                     }
                                 };
                                 try { submit(rb, cb); }
                                 catch (Exception be) {      // never lose the recording to the vendor tag: retry without it
-                                    if (ldcReqKey == null) throw be;
-                                    android.util.Log.w("arlat", "hs burst with " + LDC_TAG + " failed, retry without", be);
-                                    rb.set((CaptureRequest.Key<Object>) ldcReqKey, null);
-                                    ldcReqKey = null;
-                                    try { capInfo.put("samsung_ldc_request", "set but burst failed (" + be + ") -> removed"); } catch (Exception ignored) { }
-                                    submit(rb, cb);
+                                    if (colorKeysSet) {     // awblock: first drop the colour-lock keys (back to the old request)
+                                        android.util.Log.w("arlat", "hs request with colour lock failed, retry without", be);
+                                        clearColorLock(rb, "submit failed: " + be);
+                                        try { submit(rb, cb); be = null; } catch (Exception be2) { be = be2; }
+                                    }
+                                    if (be != null) {
+                                        if (ldcReqKey == null) throw be;
+                                        android.util.Log.w("arlat", "hs burst with " + LDC_TAG + " failed, retry without", be);
+                                        rb.set((CaptureRequest.Key<Object>) ldcReqKey, null);
+                                        ldcReqKey = null;
+                                        try { capInfo.put("samsung_ldc_request", "set but burst failed (" + be + ") -> removed"); } catch (Exception ignored) { }
+                                        submit(rb, cb);
+                                    }
                                 }
+                                // awblock without AE-phase gains (e.g. explicit iso): AWB runs 1.5 s in the recording, then frozen there
+                                if (colorLock && isStd() && expNsUsed > 0 && !lockNow && !colorLockFailed) h.postDelayed(() -> lockColorLate(rb, cb), 1500);
                                 if (sweepDpt != null) h.postDelayed(() -> sweepStep(rb, cb), SWEEP_HOLD_MS);
                                 else if (afMode < 0 && focusDpt == -2) h.postDelayed(() -> lockFocus(rb, cb), 1500);   // autofocus 1.5 s, then hold it
                                 h.postDelayed(heatCheck, 2000);
@@ -879,6 +1108,8 @@ class HsRecorder implements SensorEventListener {
                     .put("exp_us_request", expUs).put("iso_request", iso)
                     .put("ae", expNsUsed > 0 ? "off (manual)" : "auto").put("exposure_ns_set", expNsUsed)
                     .put("iso_set", isoUsed).put("frame_duration_ns_set", frameDurNsUsed)
+                    .put("frames_extra_cols", FRAME_EXTRA_COLS)
+                    .put("color_lock", colorLockJson())
                     .put("auto_iso", autoRes != null ? autoRes.json() : new JSONObject().put("auto_iso", false)
                             .put("why", !isStd() ? "hs session" : !autoIso ? "auto_iso=0" : iso > 0 ? "explicit iso" : "exp_us=0 (AE)"));
             try (FileWriter w = new FileWriter(new File(dir, "meta.json"))) { w.write(m.toString(1)); }
