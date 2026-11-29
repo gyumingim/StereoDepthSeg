@@ -85,6 +85,8 @@ def main():
     ap.add_argument("--seam-target", default="mean", choices=["mean", "w", "wr"], help="W9 (4): mean (W8); w = view-score weighted; wr = weighted + robust")
     ap.add_argument("--seam-fill", type=int, default=0, help="W9 (3): neighbour-filled faces take the levelled border colour")
     ap.add_argument("--cap", type=int, default=0)
+    ap.add_argument("--img-gain", default="", help="appear R4 (off by default): dir of KF.npz with key G = smooth per-keyframe gain map (BGR), "
+                    "multiplied into each keyframe photo before baking")
     a = ap.parse_args()
     import open3d as o3d, xatlas
     assert not Path(a.out).exists(), "never overwrite an existing result"
@@ -96,6 +98,11 @@ def main():
     nf = len(F); tm["holes"] = time.time() - t0
     c = np.load(Path(a.dump) / "cams.npz"); kf, T = c["kf"], c["T"]
     imgs, Kr1, valid1 = load_frames(Path(a.dump), Path(a.rec), kf, a.gt); nv_ = len(kf)
+    if a.img_gain:   # appear_20261129 R4 (off by default): per-keyframe smooth gain map G (BGR, any size) multiplied into the photo before baking
+        for j_, k_ in enumerate(kf):
+            G_ = np.load(Path(a.img_gain) / f"{int(k_):05d}.npz")["G"].astype(np.float32)
+            G_ = cv2.resize(G_, (imgs[j_].shape[1], imgs[j_].shape[0]), interpolation=cv2.INTER_LINEAR)
+            imgs[j_] = np.clip(imgs[j_].astype(np.float32) * G_ + 0.5, 0, 255).astype(np.uint8)
     tm["decode"] = time.time() - t0
     P0, P1, P2 = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
     cen = (P0 + P1 + P2) / 3

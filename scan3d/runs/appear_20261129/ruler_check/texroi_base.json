@@ -1,0 +1,79 @@
+{
+ "made": "2026-11-29 18:18:47",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/appear/a2_texroi.py",
+ "rules": "appear_20261129 a2 (CPU): texture-space ROI rulers of textured maps on the fixed ROI points of a1 (roi/rois.npz).\nPer map (GLB): each ROI point takes the closest surface point of THAT map's mesh (<= 3 cm, else 'missing'), texture colour bilinear.\n  W_tex (wall blotch)   = mean over white-wall patches of the std of luminance after removing a least-squares plane a + b u + c v\n                          (patch coordinates in m; removes smooth lighting gradients, keeps blotches / seam steps / noise).\n  wall_mean_lum         = mean luminance over all wall points (for the 'brightness change' check).\n  bright_share          = share of dark-ROI points with luminance > Tb (rois.json; Tb = photo median + 2 x 1.4826 MAD), also desk_top only.\n  dark_mean_lum         = mean luminance over the dark ROI.\nPhoto reference (same points, no map): W_photo_kfmed = W of the per-point photo median (keyframes), I_kf = mean over patches of the\n  std across keyframes of the patch-mean luminance / its mean (exposure inconsistency of the inputs), and the photo bright_share.\n  python a2_texroi.py OUT.json name=GLB [name=GLB ...]\n",
+ "inputs": {
+  "rois": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/appear_20261129/roi/rois.npz",
+  "maps": {
+   "base_s0": "../runs/gsmap_20261125_121801_v2/w9/f2/tex_121801_ffsonly2_w9.glb",
+   "base_s1": "../runs/noise_floor_20261128/seed1/tex_121801_ffsonly2_s1_w9.glb"
+  }
+ },
+ "Tb": 61.82857138671875,
+ "maps": {
+  "base_s0": {
+   "W_tex": 11.238780347031318,
+   "W_tex_patches": 16,
+   "W_tex_per_patch": [
+    2.671,
+    2.181,
+    6.129,
+    11.247,
+    8.767,
+    5.514,
+    8.966,
+    7.475,
+    9.917,
+    8.166,
+    20.776,
+    16.645,
+    16.783,
+    13.283,
+    23.801,
+    17.499
+   ],
+   "wall_mean_lum": 163.21691562143673,
+   "wall_missing": 0.0,
+   "bright_share": 0.1305374882697473,
+   "bright_share_desk": 0.4259317256498591,
+   "dark_mean_lum": 33.82119515904605,
+   "dark_missing": 0.0
+  },
+  "base_s1": {
+   "W_tex": 11.31861439484461,
+   "W_tex_patches": 15,
+   "W_tex_per_patch": [
+    3.109,
+    2.846,
+    10.396,
+    9.064,
+    5.58,
+    9.858,
+    6.54,
+    18.181,
+    9.824,
+    16.716,
+    15.042,
+    12.388,
+    11.462,
+    23.743,
+    15.029
+   ],
+   "wall_mean_lum": 164.42141535526943,
+   "wall_missing": 0.04355758266818699,
+   "bright_share": 0.15667062213934566,
+   "bright_share_desk": 0.43833439287984743,
+   "dark_mean_lum": 36.31804851669774,
+   "dark_missing": 0.045561919554735764
+  }
+ },
+ "photo": {
+  "W_photo_kfmed": 5.37005812450275,
+  "I_kf": 0.04558633307359673,
+  "I_kf_patches": 16,
+  "wall_mean_lum": 175.16949007040827,
+  "bright_share": 0.11455198524415106,
+  "bright_share_desk": 0.281866583150642,
+  "dark_mean_lum": 31.736160729933072
+ }
+}

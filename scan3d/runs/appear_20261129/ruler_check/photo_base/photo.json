@@ -1,0 +1,207 @@
+{
+ "made": "2026-11-29 18:20:01",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/appear/a3_photo.py",
+ "rules": "appear_20261129 a3 (CPU): photo ruler for textured meshes = gsm_rjudge.py cmd_photo rule (copied: same frames - every 4th keyframe\nfrom 2 + every 6th partner frame present in bap/ba2/ba3 -, ray-cast at 960x540 from the ba2 pose, nearest texel, area-downsampled to\n480x270, valid-area mask, common = pixels hit by ALL maps of this call, colourfit = per-image 3x3 + bias, SSIM grey 11 px on the eroded\ncommon mask) plus:\n  grad_ratio   = mean |Sobel(render grey)| / mean |Sobel(photo grey)| on the eroded common mask, per frame (1 = as much detail as the\n                 photo; mean-colour fill or smoothing lowers it; PSNR alone tolerates blur).\n  psnr_seen    = PSNR on common pixels whose texel is 'seen' in every map that provides a seen-mask PNG (UV space, white = seen);\n                 maps without a mask count as seen everywhere. Same pixel set for every map.\n  psnr_rgrad   = PSNR of the Sobel-x/y images (render vs photo) on the eroded common mask (detail agreement, not only amount).\nPaired per-frame differences vs the FIRST map, se over frames. kf frames are texture sources (not held out); partner frames are held out.\n  python a3_photo.py OUTDIR [--save f1,f2,...] name=GLB[:SEEN.png] [...]\n",
+ "inputs": {
+  "maps": {
+   "base_s0": {
+    "glb": "../runs/gsmap_20261125_121801_v2/w9/f2/tex_121801_ffsonly2_w9.glb",
+    "seen": null
+   },
+   "base_s1": {
+    "glb": "../runs/noise_floor_20261128/seed1/tex_121801_ffsonly2_s1_w9.glb",
+    "seen": null
+   }
+  },
+  "images": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w1/ba3/cache/rec/kflist1847_248_3465_s0.5_vio_lensonly_L602eadd1",
+  "poses": "ba2"
+ },
+ "n_frames": {
+  "kf": 123,
+  "partner": 161
+ },
+ "table": {
+  "kf": {
+   "base_s0": {
+    "hit_share": 0.9227,
+    "psnr_hit": 19.8916,
+    "psnr_common": 19.9521,
+    "psnr_common_colourfit": 20.6044,
+    "ssim_common": 0.704,
+    "common_share": 0.9039,
+    "grad_ratio": 1.1275,
+    "psnr_seen": 19.9521,
+    "seen_share": 0.9039,
+    "psnr_rgrad": 23.548
+   },
+   "base_s1": {
+    "hit_share": 0.923,
+    "psnr_hit": 19.8873,
+    "psnr_common": 19.9391,
+    "psnr_common_colourfit": 20.6082,
+    "ssim_common": 0.7043,
+    "common_share": 0.9039,
+    "grad_ratio": 1.1292,
+    "psnr_seen": 19.9391,
+    "seen_share": 0.9039,
+    "psnr_rgrad": 23.5817
+   }
+  },
+  "partner": {
+   "base_s0": {
+    "hit_share": 0.9264,
+    "psnr_hit": 19.8188,
+    "psnr_common": 19.8809,
+    "psnr_common_colourfit": 20.5871,
+    "ssim_common": 0.7057,
+    "common_share": 0.9075,
+    "grad_ratio": 1.1331,
+    "psnr_seen": 19.8809,
+    "seen_share": 0.9075,
+    "psnr_rgrad": 23.5116
+   },
+   "base_s1": {
+    "hit_share": 0.9266,
+    "psnr_hit": 19.7718,
+    "psnr_common": 19.8209,
+    "psnr_common_colourfit": 20.5507,
+    "ssim_common": 0.7046,
+    "common_share": 0.9075,
+    "grad_ratio": 1.1379,
+    "psnr_seen": 19.8209,
+    "seen_share": 0.9075,
+    "psnr_rgrad": 23.5133
+   }
+  }
+ },
+ "diffs": {
+  "kf": {
+   "base_s1-base_s0": {
+    "hit_share": {
+     "diff": 0.0003,
+     "se": 0.0007,
+     "z": 0.43,
+     "n": 123
+    },
+    "psnr_hit": {
+     "diff": -0.0043,
+     "se": 0.0266,
+     "z": -0.16,
+     "n": 123
+    },
+    "psnr_common": {
+     "diff": -0.013,
+     "se": 0.0278,
+     "z": -0.47,
+     "n": 123
+    },
+    "psnr_common_colourfit": {
+     "diff": 0.0038,
+     "se": 0.0236,
+     "z": 0.16,
+     "n": 123
+    },
+    "ssim_common": {
+     "diff": 0.0003,
+     "se": 0.0007,
+     "z": 0.41,
+     "n": 123
+    },
+    "common_share": {
+     "diff": 0.0,
+     "se": 0.0,
+     "z": null,
+     "n": 123
+    },
+    "grad_ratio": {
+     "diff": 0.0017,
+     "se": 0.0022,
+     "z": 0.79,
+     "n": 123
+    },
+    "psnr_seen": {
+     "diff": -0.013,
+     "se": 0.0278,
+     "z": -0.47,
+     "n": 123
+    },
+    "seen_share": {
+     "diff": 0.0,
+     "se": 0.0,
+     "z": null,
+     "n": 123
+    },
+    "psnr_rgrad": {
+     "diff": 0.0337,
+     "se": 0.02,
+     "z": 1.69,
+     "n": 123
+    }
+   }
+  },
+  "partner": {
+   "base_s1-base_s0": {
+    "hit_share": {
+     "diff": 0.0003,
+     "se": 0.0006,
+     "z": 0.45,
+     "n": 161
+    },
+    "psnr_hit": {
+     "diff": -0.047,
+     "se": 0.0256,
+     "z": -1.84,
+     "n": 161
+    },
+    "psnr_common": {
+     "diff": -0.06,
+     "se": 0.0266,
+     "z": -2.26,
+     "n": 161
+    },
+    "psnr_common_colourfit": {
+     "diff": -0.0364,
+     "se": 0.0222,
+     "z": -1.64,
+     "n": 161
+    },
+    "ssim_common": {
+     "diff": -0.0011,
+     "se": 0.0006,
+     "z": -1.83,
+     "n": 161
+    },
+    "common_share": {
+     "diff": 0.0,
+     "se": 0.0,
+     "z": null,
+     "n": 161
+    },
+    "grad_ratio": {
+     "diff": 0.0048,
+     "se": 0.002,
+     "z": 2.4,
+     "n": 161
+    },
+    "psnr_seen": {
+     "diff": -0.06,
+     "se": 0.0266,
+     "z": -2.26,
+     "n": 161
+    },
+    "seen_share": {
+     "diff": 0.0,
+     "se": 0.0,
+     "z": null,
+     "n": 161
+    },
+    "psnr_rgrad": {
+     "diff": 0.0017,
+     "se": 0.017,
+     "z": 0.1,
+     "n": 161
+    }
+   }
+  }
+ }
+}

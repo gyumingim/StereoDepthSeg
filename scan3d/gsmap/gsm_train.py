@@ -93,6 +93,9 @@ def main():
     ap.add_argument("--surfel", type=int, default=0, help="1 = 2DGS (gsplat rasterization_2dgs) surfels + normal/distortion losses")
     ap.add_argument("--max-scale", type=float, default=0, help=">0: clamp every axis scale to <= this (m) after each step")
     ap.add_argument("--mask-border", type=int, default=1, help="1 = ignore the black undistortion border (photo, depth, init, eval)")
+    ap.add_argument("--isp", default="", choices=["", "ppisp", "bilagrid"],
+                    help="appear_20261129 E1 (off by default): per-image appearance correction (gsm_isp.py) on the training render; "
+                         "state saved in gaussians.pt['isp']; eval reports psnr (no per-frame correction) and psnr_isp (corrected)")
     a = ap.parse_args()
     import torch
     from gsplat import rasterization
@@ -179,6 +182,10 @@ def main():
     zt = [torch.from_numpy(np.nan_to_num(z, nan=0.0)).half().to(dev) for z in Zf]   # half: big runs
     expo = torch.nn.Parameter(torch.zeros(n, 6, device=dev)) if a.exposure else None
     expo_opt = torch.optim.Adam([expo], lr=1e-3) if a.exposure else None
+    isp = None
+    if a.isp:
+        import gsm_isp
+        isp = gsm_isp.make(a.isp, n, W, H, a.steps, dev)
     nrm_t = None
     if a.normals:   # MoGe normals -> world frame, kept where the fused depth exists (edge-cut pixels)
         nrm_t = []
@@ -246,6 +253,8 @@ def main():
         gc = gtf(slice(c, c + 1))
         if expo is not None:
             rgb = rgb * (1 + expo[c, :3]) + expo[c, 3:]
+        if isp is not None:
+            rgb = isp.apply(rgb[0], c)[None]
         rgb = rgb * mt + gc * (1 - mt)   # invalid border pixels: no photo gradient
         l1 = (rgb - gc).abs().mean()
         ss = 1 - ssim(rgb.permute(0, 3, 1, 2), gc.permute(0, 3, 1, 2))
@@ -269,6 +278,8 @@ def main():
             loss = loss + a.aniso_w * anl
         if expo is not None:
             loss = loss + 0.01 * (expo[c] ** 2).sum()
+        if isp is not None:
+            loss = loss + isp.reg()
         if nrm_t is not None and a.surfel and nrm_t[c] is not None and step >= 1000:
             nm_ = nrm_t[c].float(); vm_ = (nm_.abs().sum(-1) > 0).float()
             nl_ = (1 - (extra["rn"][0] * nm_).sum(-1).abs()) * vm_ * ra[0, ..., 0].detach()
@@ -284,6 +295,8 @@ def main():
             o.step(); o.zero_grad(set_to_none=True)
         if expo_opt is not None:
             expo_opt.step(); expo_opt.zero_grad(set_to_none=True)
+        if isp is not None:
+            isp.step()
         sched.step()
         if a.max_scale > 0:
             with torch.no_grad():
@@ -296,7 +309,10 @@ def main():
 
     # ---- save (before eval so a crash in eval keeps the map)
     pc = {k: v.detach().cpu() for k, v in params.items()}
-    torch.save(dict(params=pc, sh_degree=sh_deg, T=T, Kr=Kr, size=(W, H), kf=kf, test=test, args=vars(a)), out / "gaussians.pt")
+    sv = dict(params=pc, sh_degree=sh_deg, T=T, Kr=Kr, size=(W, H), kf=kf, test=test, args=vars(a))
+    if isp is not None:   # appear E1: per-frame / per-camera correction state (gsm_isp.load)
+        sv["isp"] = dict(kind=a.isp, state={k: v.detach().cpu() for k, v in isp.state_dict().items()}, summary=isp.summary())
+    torch.save(sv, out / "gaussians.pt")
     if a.surfel:   # 3DGS-compatible export: surfel normal = 3rd rotation axis -> flat 3rd scale
         pe = dict(pc); sc = pe["scales"].clone(); sc[:, 2] = math.log(1e-4); pe["scales"] = sc
         write_ply(out / "splat.ply", pe)
@@ -318,6 +334,11 @@ def main():
             mse = (m0 * (rgb - g) ** 2).sum() / (m0.sum() * 3)   # = mse_full when mask_border 0
             e = dict(c=int(c), kf=int(kf[c]), test=bool(c in test), psnr=float(-10 * torch.log10(mse)),
                      psnr_full=float(-10 * torch.log10(mse_full)))
+            if isp is not None:   # psnr above = novel-view rendering (per-camera effects only); psnr_isp = with this frame's correction
+                rq = isp.apply(rc[0, ..., :3], None).clamp(0, 1)
+                e["psnr"] = float(-10 * torch.log10((m0 * (rq - g) ** 2).sum() / (m0.sum() * 3)))
+                rgb_i = isp.apply(rc[0, ..., :3], int(c)).clamp(0, 1)
+                e["psnr_isp"] = float(-10 * torch.log10((m0 * (rgb_i - g) ** 2).sum() / (m0.sum() * 3)))
             if c in test:
                 x, y = rgb.permute(2, 0, 1)[None], g.permute(2, 0, 1)[None]
                 e["ssim_full"] = float(ssim(x, y)); e["lpips_full"] = float(lp(x * 2 - 1, y * 2 - 1))
@@ -368,6 +389,8 @@ def main():
                 train_s=round(t_train, 1), runtime_s=round(time.time() - t0, 1),
                 gpu_max_alloc_gb=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2),
                 gpu_max_reserved_gb=round(torch.cuda.max_memory_reserved() / 2 ** 30, 2), per_view=ev, depth_views=depth_ev, hist=hist)
+    if isp is not None:
+        summ["train_psnr_isp"] = float(np.mean([e["psnr_isp"] for e in tr])); summ["isp"] = isp.summary()
     np.save(out / "floater_mask.npy", np.flatnonzero(sel)[floater])
     (out / "summary.json").write_text(json.dumps(summ, indent=1))
     print(json.dumps({k: v for k, v in summ.items() if k not in ("hist", "per_view", "depth_views")}), flush=True)

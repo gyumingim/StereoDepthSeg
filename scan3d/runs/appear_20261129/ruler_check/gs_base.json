@@ -1,0 +1,70 @@
+{
+ "made": "2026-11-29 18:21:21",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/appear/a4_gsjudge.py",
+ "rules": "appear_20261129 a4 (GPU, light): the 2DGS splat itself as a product, at the 161 held-out partner frames (gsm_rjudge photo list,\nba2 poses). Rendering = gsm_train render (rasterization_2dgs, SH 3, near 0.02, far 20) at 960x540, then the novel-view correction of\nthe map's ISP if any (ppisp: per-camera vignetting + CRF, identity per-frame; bilagrid / baseline: none), clamp 0..1.\n  psnr_common / psnr_common_colourfit / grad_ratio / psnr_rgrad: as a3_photo, area-downsampled to 480x270, common = valid image area\n     AND alpha > 0.99 in every map of the call.\n  W_gs  (wall blotch of the splat render) = mean over (patch, frame) pairs of the detrended luminance std (a2 rule) of the render sampled\n     bilinearly at the white-wall ROI points visible in that frame. Visibility is FIXED for every map: first ray hit of the baseline\n     mesh (w9 GLB) within 2 cm, cos >= 0.3, inside the valid area with 10 px margin; pairs need >= 100 points.\n  W_photo_partner = the same on the real partner photos (reference level: real shading + photo noise).\n  W_gs_x (cross-view) = mean over patches of the std across frames of the patch-mean luminance / its mean (view-to-view flicker).\n  python a4_gsjudge.py OUT.json name=gaussians.pt [...]\n",
+ "inputs": {
+  "maps": {
+   "base_s0": "../runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+   "base_s1": "../runs/noise_floor_20261128/seed1/gs/gaussians.pt"
+  },
+  "rois": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/appear_20261129/roi/rois.npz",
+  "images": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w1/ba3/cache/rec/kflist1847_248_3465_s0.5_vio_lensonly_L602eadd1",
+  "poses": "ba2",
+  "visibility_mesh": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w9/f2/tex_121801_ffsonly2_w9.glb"
+ },
+ "n_frames": 161,
+ "table": {
+  "base_s0": {
+   "psnr_common": 28.1256,
+   "psnr_common_colourfit": 29.6042,
+   "grad_ratio": 0.9183,
+   "psnr_rgrad": 32.5644,
+   "W_gs": 6.7621,
+   "W_pairs": 174,
+   "W_gs_x": 0.0262
+  },
+  "base_s1": {
+   "psnr_common": 28.0705,
+   "psnr_common_colourfit": 29.6088,
+   "grad_ratio": 0.9242,
+   "psnr_rgrad": 32.5721,
+   "W_gs": 6.7522,
+   "W_pairs": 174,
+   "W_gs_x": 0.0278
+  },
+  "photo": {
+   "W_gs": 7.0592,
+   "W_pairs": 174,
+   "W_gs_x": 0.03389
+  }
+ },
+ "diffs": {
+  "base_s1-base_s0": {
+   "psnr_common": {
+    "diff": -0.055,
+    "se": 0.0674,
+    "n": 161
+   },
+   "psnr_common_colourfit": {
+    "diff": 0.0046,
+    "se": 0.0631,
+    "n": 161
+   },
+   "grad_ratio": {
+    "diff": 0.006,
+    "se": 0.0013,
+    "n": 161
+   },
+   "psnr_rgrad": {
+    "diff": 0.0077,
+    "se": 0.0489,
+    "n": 161
+   },
+   "W_gs": {
+    "diff": -0.01,
+    "se": 0.0552,
+    "n": 174
+   }
+  }
+ }
+}
