@@ -84,3 +84,13 @@ TRELLIS v1 training voxels are the **surface shell only** (`dataset_toolkits/vox
 `VoxelGrid.create_from_triangle_mesh_within_bounds`, voxel 1/64, index = grid_index; `sparse_structure.py`:
 coords = (position + 0.5) * 64). M3 therefore uses exactly that voxelisation of the placed M1 hull (shell only, no interior),
 replacing "surface shell + interior" above. Nothing else changes.
+
+## v3 — amendment after M1 v1 was built AND scored (2026-11-29). Stated honestly: the v1 G2 numbers were already seen.
+M1 v1 result (kept and reported as is): 0/8 accepted. Diagnosis on **construction data only** (fused points + seg2 masks, not gold):
+the v1 hull does not contain its own input points — spool_desk fused→hull median 8.1 cm (thin flanges vanish under the sigma-1
+blur, the largest component is a spurious blob); projector: 39 % of its fused points carved because seg2 masks are empty/partial
+in kf 2539–2583 (any 2 bad masks carve real object). Change (rule only, no threshold touched): **M1 v2** = carve only when carve
+votes >= 2 AND carve votes > views that see the voxel inside the dilated mask (majority), blur sigma 0.5 voxel. Everything else
+identical. v2 is scored once on the unchanged ruler; no further M1 change after that. M2 and M3 use M1 v2 as their input
+(initial box / voxel shell); M1 v1 stays in the tables as "M1 v1 (gate rule)". A construction check (fused→mesh median,
+NOT held out) is reported for both.
