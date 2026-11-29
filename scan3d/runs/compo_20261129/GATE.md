@@ -32,6 +32,42 @@ accept generated mesh ⇔ held-out median ≤ 1.0 cm AND held-out p90 ≤ 3.0 cm
 scan piece (faces of the baseline mesh within 2 cm of the object's points, original w9 texture).
 Generated textures are always discarded; accepted meshes and planes are re-textured only from real keyframe photos.
 
+## v2 — revisions after the independent Fable review (2026-11-29 15:55, still BEFORE any run). These OVERRIDE the table above.
+- Desk window = **24** keyframes 2539…2652 (not 22); IDs written to `region.json`.
+- **Frozen object list = denominator** (`clicks.json`, 10 objects): chair_black, cable, gas_can_a, suitcase, printer_left,
+  printer_right, power_strip, spool_desk, carton, projector. Hard set = exactly {chair_black, cable}. No object is dropped or
+  swapped later; an object that fails any step counts as a fail / "keep scan piece".
+- **G1 (replaces the self-defined visibility):** clicks by eye in 6 spread keyframes (2539, 2558, 2580, 2599, 2620, 2647), made
+  before segmentation. The segmenter gets only the click of `prompt_kf`; G1 scores the other clicks: tracked = the mask with the
+  object's ID contains the click (±3 px) and no other ID owns it. Per object ratio = hits / scored clicks. Pass: ≥ 80 % of the 10
+  objects have ratio ≥ 70 %. The click-free coverage (mask present in kf) is reported too.
+- **G2 held-out = independent depth:** fit on fused FFS (`ffsonly_ba2/fused`, which is multi-view fused across neighbouring
+  keyframes, so even/odd is NOT independent); evaluate on `eval2/ref/gold_ffs.npz` (old-run FFS on VIO-anchored pairs, in nobody's
+  training set; 480×270) lifted with ba2 poses, inside the object mask (eroded 3 px). Report gold→fused distance on the same pixels
+  as the depth-noise floor.
+  Two-way: (a) gold point → mesh median ≤ 1.0 cm and p90 ≤ 3.0 cm, (b) visible mesh samples (faces visible from desk kfs) →
+  nearest gold/fused point median ≤ 1.0 cm, (c) free space: share of object-mask pixels where the fitted mesh's depth is > 2 cm
+  in front of gold depth ≤ 5 %. **Size error (measured extents) is consistency only, reported, NOT pass/fail** (scale is fitted to
+  the same depth; no tape measure; depth axis one-sided). G2 pass: ≥ 60 % of the 8 non-hard objects accepted.
+  Robust ICP fixed now: isotropic scale, init = PCA/bbox alignment over 24 axis permutations/flips + yaw sweep, trimmed (keep the
+  80 % closest), max 60 iterations; scoring uses untrimmed held-out points.
+- **G3:** all desk-window partner frames (src == "ba", not keyframes, no subsampling) and all 24 keyframes. K / valid mask from
+  ba2 `dump_ba/cams.npz`; photos from `w1/ba3/cache/rec/*.jpg` (same images the ruler uses); poses = ba2 `poses_all.npz`.
+  Gates: (i) psnr_common paired diff ≥ −0.5 dB (user threshold) AND ≥ −2·se, (ii) hit_share inside projected R compo ≥ baseline −
+  1 %, (iii) psnr on the union hit mask with misses counted black ≥ baseline − 0.5 dB. Per-object-mask PSNR reported.
+  The 0.068 dB floor is a whole-recording 2DGS seed swing and does NOT transfer; the per-frame paired se of this window is the
+  noise to read against. Confound stated: baseline texture = w9 f2 (all kf), compo re-texture = new code on desk keyframes, so a
+  difference mixes geometry and texturer; a second baseline (baseline geometry re-textured with the compo texturer) is made if time allows.
+- **G4 (replaces self-scoring):** plane fitted on fused points of even keyframes; scored on gold points (independent) inside the
+  plane footprint: RMS point→surface for BOTH baseline mesh and compo plane on the same points. Pass: compo ≤ baseline. < 2000
+  gold points in a footprint → "not measurable".
+- **Region R:** world frame of ba2 cams; box = 2–98 percentile of fused points of the 24 desk kf with Z ≤ 4 m, + 10 cm margin.
+  Compo GLB inside R = accepted objects + planes + the baseline remainder (all other baseline faces in R with their w9 texture).
+- **Seed repeat:** generation run with seed 0 and seed 1; accept/reject flips reported.
+- **Saved artifacts:** masks (png per kf/object), per-object fused/gold points (npz), scan piece (ply), raw generated mesh (glb),
+  fitted Sim3 (json), per-object metrics json with inputs + time, both GLBs, renders. Share of compo surface in R never seen by a
+  desk kf reported. Eye checks: fixed views, done by a second agent where possible.
+
 ## Not done / known limits (stated before running)
 - No tape-measure ground truth → G2 size is consistency with our own depth, not absolute truth.
 - Unseen faces (backs, undersides) are invented by the generator; they are not judged by any ruler here.
