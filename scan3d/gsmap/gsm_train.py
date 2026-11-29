@@ -102,6 +102,9 @@ def main():
     ap.add_argument("--antialiased", type=int, default=0, help="realism_20261129: 1 = rasterize_mode 'antialiased' (3DGS only, Mip-Splatting 2D filter)")
     ap.add_argument("--extra-views", default="", help="realism_20261129 (off by default): npz with frames, T (cam->world, same Kr), imgdir "
                     "(undistorted <frame>.jpg at the dump size): photo-only extra training views (no depth loss, no init)")
+    ap.add_argument("--hold-frames", default="", help="realism ruler v2 (off by default): text file of keyframe frame ids to hold out (G2 twin)")
+    ap.add_argument("--ckpt-every", type=int, default=0, help="realism_20261129 power safety (off by default): save the full training state to "
+                    "OUT/ckpt.pt every N steps and resume from it when OUT/ckpt.pt exists (resumed runs are not bit-identical)")
     a = ap.parse_args()
     if a.surfel and (a.strategy == "mcmc" or a.antialiased):
         ap.error("--strategy mcmc / --antialiased are 3DGS only (use --surfel 0)")
@@ -117,6 +120,10 @@ def main():
     W, H = [int(v) for v in cams["size"]]
     n = len(kf)
     test = np.arange(n)[np.arange(n) % a.hold == 0] if a.hold > 0 else np.array([], int); train = np.setdiff1d(np.arange(n), test)   # hold 0 = E8 final (all views)
+    if a.hold_frames:   # realism ruler v2 G2 twin: hold out exactly these keyframe frame ids (no photo, no depth, no init)
+        hf = set(int(x) for x in Path(a.hold_frames).read_text().split())
+        test = np.array([c for c in range(n) if int(kf[c]) in hf], int); train = np.setdiff1d(np.arange(n), test)
+        print(f"hold-frames {a.hold_frames}: {len(test)} keyframes held out", flush=True)
     imgs = [cv2.imread(str(dump / "img" / f"{i:05d}.png")) for i in kf]
     fz = [np.load(fused / f"{i:05d}.npz") for i in kf]
     Zf = [d["Z"] for d in fz]; Ff = [d["F"] for d in fz]
@@ -264,8 +271,38 @@ def main():
                              sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0, packed=False,
                              rasterize_mode="antialiased" if a.antialiased else "classic")
 
-    log = open(out / "train.log", "w"); hist = []; stopped = False; capped_at = None
-    for step in range(a.steps):
+    hist = []; stopped = False; capped_at = None; step0 = 0
+    ckp = out / "ckpt.pt"
+    if a.ckpt_every > 0 and ckp.exists():   # realism_20261129 power-safety resume (state saved every --ckpt-every steps)
+        S = torch.load(ckp, map_location="cpu", weights_only=False)
+        for k in params.keys():
+            params[k] = torch.nn.Parameter(S["params"][k].to(dev))
+            opts[k] = torch.optim.Adam([{"params": params[k], "lr": lrs[k], "name": k}], eps=1e-15); opts[k].load_state_dict(S["opts"][k])
+        sched = torch.optim.lr_scheduler.ExponentialLR(opts["means"], gamma=0.01 ** (1.0 / a.steps)); sched.load_state_dict(S["sched"])
+        sstate.clear(); sstate.update({k: (v.to(dev) if torch.is_tensor(v) else v) for k, v in S["sstate"].items()})
+        if expo is not None:
+            with torch.no_grad():
+                expo.copy_(S["expo"].to(dev))
+            expo_opt.load_state_dict(S["expo_opt"])
+        if isp is not None:
+            isp.load_state_dict(S["isp"]); isp.opt.load_state_dict(S["isp_opt"]); isp.sch.load_state_dict(S["isp_sch"])
+        if not mcmc and S.get("grow_grad2d") is not None:
+            strat.grow_grad2d = S["grow_grad2d"]
+        rng.bit_generator.state = S["np_rng"]; torch.set_rng_state(S["torch_rng"]); torch.cuda.set_rng_state(S["cuda_rng"])
+        hist, capped_at, step0 = S["hist"], S["capped_at"], S["step"] + 1
+        print(f"RESUMED from {ckp} at step {step0} ({len(params['means'])} Gaussians)", flush=True)
+    log = open(out / "train.log", "a" if step0 else "w")
+
+    def save_ckpt(step):
+        S = dict(step=step, params={k: v.detach().cpu() for k, v in params.items()}, opts={k: o.state_dict() for k, o in opts.items()},
+                 sched=sched.state_dict(), sstate={k: (v.detach().cpu() if torch.is_tensor(v) else v) for k, v in sstate.items()},
+                 expo=expo.detach().cpu() if expo is not None else None, expo_opt=expo_opt.state_dict() if expo_opt is not None else None,
+                 isp=isp.state_dict() if isp is not None else None, isp_opt=isp.opt.state_dict() if isp is not None else None,
+                 isp_sch=isp.sch.state_dict() if isp is not None else None, grow_grad2d=None if mcmc else strat.grow_grad2d,
+                 np_rng=rng.bit_generator.state, torch_rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state(), hist=hist, capped_at=capped_at)
+        torch.save(S, out / "ckpt.tmp"); import os; os.replace(out / "ckpt.tmp", ckp)
+
+    for step in range(step0, a.steps):
         deg = min(sh_deg, step // 1000)
         c = int(train[rng.integers(len(train))])
         rc, ra, info = render(torch.tensor([c], device=dev), deg, distloss=a.surfel and step >= 3000)
@@ -331,6 +368,8 @@ def main():
             s_ = dict(step=step, n=len(params["means"]), l1=round(float(l1), 4), dssim=round(float(ss), 4), depth=round(float(dpl), 4), aniso=round(float(anl), 4),
                       gpu_gb=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2), t=round(time.time() - t0, 1))
             hist.append(s_); print(json.dumps(s_), flush=True); log.write(json.dumps(s_) + "\n"); log.flush()
+        if a.ckpt_every > 0 and step > 0 and step % a.ckpt_every == 0 and step < a.steps - 1:
+            save_ckpt(step)
     t_train = time.time() - t0
 
     # ---- save (before eval so a crash in eval keeps the map)

@@ -24,3 +24,13 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   (https://huggingface.co/nvidia/Fixer); code Apache-2.0 (https://github.com/nv-tlabs/Fixer). Inference runs inside the Cosmos docker
   container (nvcr.io/nvidia/cosmos/cosmos-predict2-container:1.2); VRAM not stated; tested on H100/A100/H20/L40 only. Docker is not
   available inside WSL Ubuntu-22.04 (Docker Desktop on Windows, not integrated). -> decide at c06.
+
+## 2026-11-30 resume
+- 11-29 ~20:21-20:23 power loss (Kernel-Power 41 at the 00:00 boot); nothing ran 20:23-07:27. appear agent died at bilagrid_s0 tex
+  (started 20:20:26, no output). Checked: bilagrid_s0 gaussians.pt / summary.json load, v3fix / carve / e3c ply load with full
+  vertex/face counts (trimesh); ppisp_s0 chain complete (.done markers). Incomplete = bilagrid_s0 tex onward, ppisp_s1, bilagrid_s1, judges, E2.
+- Power safety: gsm_train --ckpt-every (full state, atomic replace, resume) used every 2500 steps by run_c.sh and appear run_e1.sh.
+- c00 G1 (old R1 = new G1) 07:28: base_s0 LPIPS 0.15299 / PSNR 27.038; base_s1 0.15504 / 26.962; ppisp_s0 0.14776 / 27.745;
+  bilagrid_s0 0.15335 / 26.015 (c00/heldout.json). Mixed variable: base = exposure 1 (per-image gain), ppisp/bilagrid = exposure 0 + ISP.
+- **DECISION 07:50: ruler v2 adopted before any scored cycle, reason: R1 held-out frames are 1.2 cm from training keyframes; side-view
+  flaws were unmeasured; z<=-2 is passed by seed noise alone (-0.068/0.027 = -2.5).** See RULER_v2.md, ORDER_v2.md.

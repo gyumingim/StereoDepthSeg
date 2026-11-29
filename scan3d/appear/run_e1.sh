@@ -39,9 +39,9 @@ steps="$*"; [ -z "$steps" ] && steps="train mesh v3fix carve prune e3c tex eval 
 source $HOME/scanner/gsplat_env/env.sh
 for st in $steps; do
   case $st in
-    train) [ -e $R/logs/$TAG.train.done ] || rm -rf $S/gs
+    train) # realism c00: no rm, gsm_train resumes from $S/gs/ckpt.pt (power safety)
            run_step train $GS scan3d/gsmap/gsm_train.py $NEWDUMP --fused $O0/fused --out $S/gs --surfel 1 --mask-border 1 --fill-w 0.1 --aniso-max 5 --aniso-w 1.0 \
-             --max-scale 0.05 --voxel 0.025 --max-gs 2500000 --steps 30000 --exposure 0 --isp $ARM --depth-sigma fused --hold 0 --seed $SEED ;;
+             --max-scale 0.05 --voxel 0.025 --max-gs 2500000 --steps 30000 --exposure 0 --isp $ARM --depth-sigma fused --hold 0 --seed $SEED --ckpt-every 2500 ;;
     mesh) run_step mesh env GSMAP_RUN=$N GSMAP_WELD=1 GSMAP_TRUNC=0.04 GSMAP_ZMAX=5.0 GSMAP_ZSIG=1 $GS scan3d/gsmap/gsm_mesh2d.py $S/gs $S/gs/mesh.ply ;;
     v3fix) run_step v3fix env GSMAP_RUN=$E2 $GS scan3d/gsmap/gsm_v3fix.py $S/gs/mesh.ply $S/v3fix.ply ;;
     carve) run_step carve env GSMAP_RUN=$E2 $GS scan3d/gsmap/gsm_carve.py $S/v3fix.ply $S/carve.ply --min-viol 5 --island-area 0 --min-tri 0 ;;

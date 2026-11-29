@@ -35,9 +35,9 @@ steps="$*"; [ -z "$steps" ] && steps="train heldout views export"
 source $HOME/scanner/gsplat_env/env.sh
 for st in $steps; do
   case $st in
-    train) [ -e $C/logs/train.done ] || rm -rf $C/gs
+    train) # no rm: gsm_train resumes from $C/gs/ckpt.pt after a power loss
            echo "$BASE $OV" > $C/train_args.txt
-           run_step train $PY gsmap/gsm_train.py $BASE --out $C/gs $OV ;;
+           run_step train $PY gsmap/gsm_train.py $BASE --out $C/gs --ckpt-every 2500 $OV ;;
     heldout) run_step heldout $PY realism/r_heldout.py $C/heldout.json base_s0=$G0 base_s1=$G1 $CN=$C/gs/gaussians.pt ;;
     views) run_step views $PY realism/r_views.py $C/views $C/gs/gaussians.pt ;;
     export) run_step export $PY realism/r_export.py $C/gs/gaussians.pt /mnt/c/Users/a3162/scan3d_handoff/site/walk2/$CN ;;

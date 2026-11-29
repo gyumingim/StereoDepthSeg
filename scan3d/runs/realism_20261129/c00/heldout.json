@@ -1,0 +1,148 @@
+{
+ "made": "2026-11-30 07:28:10",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_heldout.py",
+ "rules": "realism_20261129 fixed held-out ruler (written before any loop cycle ran; never changed during the loop).\n\nRenders each display splat (gaussians.pt from gsm_train.py: 2DGS when args.surfel, else 3DGS; rasterize_mode 'antialiased' when\nargs.antialiased) at the 161 held-out partner frames of 121801 (appear/common.partner_frames 'partner' list = gsm_rjudge photo rule,\nba2 poses, never used in training: the training views are the 494 keyframes), 960x540, SH 3, near 0.02, far 20. A map with a\nper-image ISP (gsm_isp ppisp/bilagrid) is rendered as a novel view: isp.apply(rgb, None) (per-camera effects only). Per-image RGB\ngain (--exposure) is train-only and never applied here.\nMetrics per frame, on the valid undistorted image area (vmask, eroded 3 px; outside = photo, as gsm_train eval):\n  lpips   LPIPS(alex) on the full 960x540 image, invalid border replaced by the photo (primary realism number, lower = better)\n  psnr    PSNR on valid pixels (blank = black counts against the map)\n  ssim    SSIM (gsm_train ssim) on the same border-filled image\n  psnr_common  PSNR on pixels with alpha > 0.99 in EVERY map of the call (like-for-like)\nDiffs vs the FIRST map: mean over frames, paired se, z = diff / se. Per-frame values saved to OUT.npz.\n  python r_heldout.py OUT.json name=path/gaussians.pt [name=...]\n",
+ "inputs": {
+  "maps": {
+   "base_s0": "runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+   "base_s1": "runs/noise_floor_20261128/seed1/gs/gaussians.pt",
+   "ppisp_s0": "runs/appear_20261129/e1/ppisp_s0/gs/gaussians.pt",
+   "bilagrid_s0": "runs/appear_20261129/e1/bilagrid_s0/gs/gaussians.pt"
+  },
+  "images": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w1/ba3/cache/rec/kflist1847_248_3465_s0.5_vio_lensonly_L602eadd1",
+  "poses": "ba2 partner"
+ },
+ "n_frames": 161,
+ "info": {
+  "base_s0": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1839941
+  },
+  "base_s1": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1884508
+  },
+  "ppisp_s0": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": "ppisp",
+   "n_gauss": 1860504
+  },
+  "bilagrid_s0": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": "bilagrid",
+   "n_gauss": 1850556
+  }
+ },
+ "table": {
+  "base_s0": {
+   "lpips": 0.15299,
+   "psnr": 27.03825,
+   "ssim": 0.8776,
+   "psnr_common": 27.60748
+  },
+  "base_s1": {
+   "lpips": 0.15504,
+   "psnr": 26.96171,
+   "ssim": 0.87718,
+   "psnr_common": 27.56825
+  },
+  "ppisp_s0": {
+   "lpips": 0.14776,
+   "psnr": 27.74504,
+   "ssim": 0.89542,
+   "psnr_common": 28.36629
+  },
+  "bilagrid_s0": {
+   "lpips": 0.15335,
+   "psnr": 26.01527,
+   "ssim": 0.87185,
+   "psnr_common": 26.40535
+  }
+ },
+ "diffs": {
+  "base_s1-base_s0": {
+   "lpips": {
+    "diff": 0.00205,
+    "se": 0.00057,
+    "z": 3.59,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.07654,
+    "se": 0.05907,
+    "z": -1.3,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00041,
+    "se": 0.00063,
+    "z": -0.66,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.03923,
+    "se": 0.06,
+    "z": -0.65,
+    "n": 161
+   }
+  },
+  "ppisp_s0-base_s0": {
+   "lpips": {
+    "diff": -0.00523,
+    "se": 0.0003,
+    "z": -17.3,
+    "n": 161
+   },
+   "psnr": {
+    "diff": 0.70679,
+    "se": 0.07974,
+    "z": 8.86,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.01782,
+    "se": 0.00251,
+    "z": 7.09,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": 0.75881,
+    "se": 0.08351,
+    "z": 9.09,
+    "n": 161
+   }
+  },
+  "bilagrid_s0-base_s0": {
+   "lpips": {
+    "diff": 0.00036,
+    "se": 0.00038,
+    "z": 0.93,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -1.02298,
+    "se": 0.07612,
+    "z": -13.44,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00575,
+    "se": 0.00099,
+    "z": -5.81,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -1.20213,
+    "se": 0.08405,
+    "z": -14.3,
+    "n": 161
+   }
+  }
+ }
+}
