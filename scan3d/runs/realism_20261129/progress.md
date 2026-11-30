@@ -183,3 +183,9 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   poses are G1 frames (1-2 cm from training photos) - this is G1 seen through the viewer, not off-path quality; 1 capture per map.
   -> GV is adopted as a ruler; morning stills are Spark captures. c05b stays the user's pick (not promoted by rule).
   META for c22/c25/c28 not run: usage-saving mode ordered by the coordinator (limit 82 %+); to be done by the next orchestrator after reset.
+- 2026-11-30 21:53:12 VERDICT c26 (ORCH v6, rule in c26/GATE.md, number check; reproduces the v2 'behind' values exactly): the 'behind' rise of the c05b
+  family is REAL see-through, not fog removal. New-behind pixels classified by the base render: on-mesh (S) 93.8 % / 93.3 %, base floater
+  (F, "fog removed") 5.0 % / 5.0 %, base hole 1.2 % / 1.7 % (seed 0 / seed 1 pairs); mean depth excess of S pixels 18-19 cm behind the mesh.
+  Half as many pixels move the other way (churn). The earlier "maybe fog removal" reading from 3 pictures (c05s1 report) is withdrawn.
+  -> rule: S >= 1/3 in both pairs -> c05c runs as gated. DECISION: c05c (fuse + 2 twins + score) released to queue.txt before c27.
+2026-11-30 21:53:12 ORCH alive (v6): queue = v12 checks -> morning pick (Spark) -> c05c fuse/twins/score -> c27 twins/score
