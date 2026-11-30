@@ -164,3 +164,6 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   2.4-3.3 px. Rule (>= 10 %) -> a correction cycle is opened (c28, gate to be written before any run). Mostly yaw (40.7 % > 1 px).
   Caveat: FFS depth here is temporal stereo from the same rolling-shutter frames, so depth is affected too (not measured).
 2026-11-30 21:20:39 ORCH alive (v6): c25 done (RS real); queue = twin2 -> g2 noise -> c26 -> c22 export/capture -> c27 twins
+2026-11-30 21:20:51 ORCH alive (v6): c22 capture running
+2026-11-30 21:21:30 ORCH alive (v6): c22 capture running; viewer track V1+V2 gate written, worker building walk2_dev
+2026-11-30 21:28:12 ORCH alive (v6): c22 capture running; walk2_dev (V1+V2) built, checks queued after c22

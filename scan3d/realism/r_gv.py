@@ -2,7 +2,9 @@
 """realism 11-30 c22: GV = the real-viewer ruler (runs/realism_20261129/c22/GATE.md). Spark (walk2.html) captures of one exported .spz at
 the FIXED pose list c22/poses.json (r_gv_poses.py: 24 G1 held-out photo poses h00..h23 + 12 view_compare poses v01..v12).
 
-  python r_gv.py capture NAME SPZ OUTDIR [--set=all|photo|views]
+  python r_gv.py capture NAME SPZ OUTDIR [--set=all|photo|views] [--page=walk2_dev.html] [--query=k=v&k2=v2]
+        (v12, optional) --page = another viewer page directly under site/ (default walk2.html), --query = extra URL params appended
+        after the fixed ones; both recorded in capture.json (keys page / query) only when given. Without them nothing changes.
         SPZ = a file directly under site/walk2/ (WSL path) or 'walk2/<file>.spz'. Runs in WSL; starts Windows python (Playwright,
         installed Edge, HEADLESS, never a window; same machinery as gsmap/gsm_walk2_shots.py: its INIT script with window.__setCV /
         __cvLock, launch() flags, watch()). Page = walk2.html?cmp=1&q=full&fade=0&file=walk2/<file> (= the 'spark' variant of
@@ -23,6 +25,8 @@ the FIXED pose list c22/poses.json (r_gv_poses.py: 24 G1 held-out photo poses h0
         -> OUTDIR/gv_NAME.json (per pose, means, min, made, inputs).
   python r_gv.py pairpsnr DIR_A DIR_B      per-pose full-frame PSNR of two capture sets on their common pose ids (100 = identical images),
                                            min -> DIR_A/../pair_A__B.json (controls K1, K2)
+        [--bgmask=T]  (v12, optional) PSNR only over pixels where DIR_A's image has max channel > T (8-bit), i.e. DIR_A's black
+                      background (cmp=1 pages) left out; adds the kept fraction per pose; -> pair_A__B_bgmaskT.json
   python r_gv.py rawsame SPZ_A SPZ_B       1 if the gunzipped bytes are identical (gzip headers carry a time stamp), else 0 -> stdout
   python r_gv.py summary                   all c22/**/gv_*.json + pair_*.json: table, SD_GV over base_s0..s4 (ddof 1) of the 24-pose means,
                                            diffs c05b-base_s0 and c05s1-base_s1 in units of SD_GV. Numbers only. Also c22/summary.json.
@@ -66,7 +70,9 @@ def winpath(p):
 
 
 # ---------------------------------------------------------------- capture (WSL side)
-def capture(name, spz, outdir, which):
+def capture(name, spz, outdir, which, page=None, query=None):
+    assert page is None or re.match(r"^[\w.-]+\.html$", page), page
+    assert query is None or re.match(r"^[\w=&.%-]+$", query), query
     out = Path(outdir).resolve(); out.mkdir(parents=True, exist_ok=True)
     if (out / "capture.json").exists():
         print("skip, exists:", out / "capture.json", flush=True); return
@@ -81,7 +87,8 @@ def capture(name, spz, outdir, which):
     sel = {"all": lambda k: True, "photo": lambda k: k == "photo", "views": lambda k: k.startswith("view")}[which]
     poses = [p for p in P["poses"] if sel(p["kind"])]
     meta_f = f.with_suffix(".json"); meta = json.load(open(meta_f)) if meta_f.exists() else None
-    job = dict(name=name, url=f"walk2.html?{URLQ}&file={rel}", rel=rel, out=winpath(out), W=P["W"], H=P["H"], K=P["K"],
+    if page: assert (SITE / page).exists(), SITE / page
+    job = dict(name=name, url=f"{page or 'walk2.html'}?{URLQ}&file={rel}" + (f"&{query}" if query else ""), rel=rel, out=winpath(out), W=P["W"], H=P["H"], K=P["K"],
                poses=[dict(id=p["id"], T=p["T"]) for p in poses], settle_thr=SETTLE_THR, settle_max=SETTLE_MAX)
     wjson(out / "job.json", job)
     t0 = time.time()
@@ -100,6 +107,8 @@ def capture(name, spz, outdir, which):
                              browser="Windows python + Playwright + installed Edge (channel msedge), headless, args " + " ".join(win.get("args", [])),
                              settle=f"first wait 6 s, then 3.5 s; re-shot every 1.5 s until mean|diff| <= {SETTLE_THR} (max {SETTLE_MAX} re-shots), last kept"),
                win=win)
+    if page: cap["page"] = page
+    if query: cap["query"] = query
     wjson(out / "capture.json", cap)
     print("captured", name, len(poses), "poses", round(time.time() - t0, 1), "s; unsettled:",
           [r["id"] for r in win["rows"] if not r["settled"]], "errors:", win["errors_js"], win["page_errors"][:3], flush=True)
@@ -211,18 +220,26 @@ def score(name, outdir):
 
 
 # ---------------------------------------------------------------- controls
-def pairpsnr(da, db):
+def pairpsnr(da, db, bgmask=None):
     import cv2, numpy as np
     da, db = Path(da).resolve(), Path(db).resolve()
     ia, ib = json.load(open(da / "capture.json"))["pose_ids"], json.load(open(db / "capture.json"))["pose_ids"]
     ids = [i for i in ia if i in ib]; assert ids, "no common poses"
-    rows = {}
+    rows, kept = {}, {}
     for i in ids:
         a = cv2.imread(str(da / f"{i}.png")).astype(np.float64) / 255; b = cv2.imread(str(db / f"{i}.png")).astype(np.float64) / 255
-        mse = float(((a - b) ** 2).mean()); rows[i] = 100.0 if mse <= 0 else round(min(100.0, -10 * float(np.log10(mse))), 4)
+        if bgmask is None:
+            mse = float(((a - b) ** 2).mean())
+        else:
+            m = a.max(-1) > int(bgmask) / 255 + 1e-9; kept[i] = round(float(m.mean()), 5)
+            mse = float(((a - b) ** 2).mean(-1)[m].mean()) if m.any() else 0.0
+        rows[i] = 100.0 if mse <= 0 else round(min(100.0, -10 * float(np.log10(mse))), 4)
     res = dict(made=time.strftime("%F %T"), a=str(da), b=str(db), n=len(ids), per_pose=rows, min=min(rows.values()),
                mean=round(float(np.mean(list(rows.values()))), 4), rule="full-frame PSNR of the 8-bit captures, 100 = identical")
-    wjson(da.parent / f"pair_{da.name}__{db.name}.json", res); print(json.dumps(res), flush=True)
+    if bgmask is not None:
+        res.update(bgmask=int(bgmask), kept_frac=kept, rule=f"PSNR of the 8-bit captures over pixels where A max channel > {int(bgmask)} (A background left out), 100 = identical")
+    wjson(da.parent / (f"pair_{da.name}__{db.name}.json" if bgmask is None else f"pair_{da.name}__{db.name}_bgmask{int(bgmask)}.json"), res)
+    print(json.dumps(res), flush=True)
 
 
 def rawsame(a, b):
@@ -266,10 +283,10 @@ def summary():
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
-    if a[0] == "capture": capture(a[1], a[2], a[3], opt("set", "all"))
+    if a[0] == "capture": capture(a[1], a[2], a[3], opt("set", "all"), opt("page"), opt("query"))
     elif a[0] == "_wincap": wincap(a[1])
     elif a[0] == "score": score(a[1], a[2])
-    elif a[0] == "pairpsnr": pairpsnr(a[1], a[2])
+    elif a[0] == "pairpsnr": pairpsnr(a[1], a[2], opt("bgmask"))
     elif a[0] == "rawsame": rawsame(a[1], a[2])
     elif a[0] == "summary": summary()
     else: sys.exit(__doc__)
