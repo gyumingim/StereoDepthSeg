@@ -123,3 +123,9 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 2026-11-30 20:23:50 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 20:23:46 c19b START train try 1; [gpu_guard] torch memory cap 0
 2026-11-30 20:26:29 ORCH alive (v5): c05bnl: G2 mean holds (lpips -0.013/-0.017) but s0 3/6 chunks < 4 -> c05b NOT promoted by rule; top candidate for the user's morning pick. c19b training
 2026-11-30 20:31:57 ORCH alive (v5): morning pick page (base_s0 vs c05b) built, renders queued after c19b; c19b training
+2026-11-30 20:42:34 ORCH alive (v5): waiting for cmd_score_c19b; last: 2026-11-30 20:23:46 c19b START train try 1; {"step": 20500, "n": 1868048, 
+- 2026-11-30 20:45:20 ORCH v5 corrections (main-session audit): (a) my 19:35 eye check of 'c05s1' was rendered from c05b seed 0 vs base_s0
+  (cmd_c05b_poses), NOT c05s1 -> cmd_c05s1_poses queued (c05s1 vs base_s1 at poses 199/104/102/169/147/150/112). (b) R/c05s1/GATE.md is a
+  verbatim copy of the c05bt gate; the rule that governs c05s1 is the c05bt0/GATE.md amendment (written before c05s1 ran): "c05s1 G1
+  lpips/psnr better than base_s1 by > 3 SD and G3 (hole+floater+needle) not worse". (c) cmd_morning_pick held (controls, hidden captions,
+  random scenes, licence note to add before rendering).
