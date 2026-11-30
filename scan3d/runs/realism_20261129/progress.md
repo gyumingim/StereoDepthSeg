@@ -311,3 +311,4 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   demoted to a reading (note appended to c33/GATE.md before its run) and c35 (Spark x gsplat matrix incl. gs=3d and near/far arms,
   gate c35/GATE.md) is the deciding step. Page boxes that called my own number check "independent" are relabelled.
 2026-12-01 02:19:55 ORCH alive (v7): META c24/c31 applied; c33 demoted to a reading, c35 gate written; twin0r training
+2026-12-01 02:27:05 ORCH alive (v7): c35 script written (untested: captures + GPU scoring), queued after cmd_score_twin0r; page corrections for c24/c31 done
