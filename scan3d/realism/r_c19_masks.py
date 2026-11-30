@@ -16,7 +16,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "appear"))
 R = HERE.parent / "runs/realism_20261129"
-SCORE, AREA, DIL = 0.5, 0.005, 0.10
+SCORE, AREA, DIL = (float(__import__("os").environ.get(k, d)) for k, d in (("MASK_SCORE", 0.5), ("MASK_AREA", 0.005), ("MASK_DIL", 0.10)))  # c19b: env override
 
 
 def main():
