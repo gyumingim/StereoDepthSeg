@@ -1,0 +1,689 @@
+{
+ "made": "2026-12-01 02:10:11",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c31_gap.py",
+ "gate": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c31/GATE.md",
+ "rules": "realism c31: where does the viewer lose quality? Spec (fixed before this script): runs/realism_20261129/c31/GATE.md.\n\nbase_s0, the 24 photo poses (kind == \"photo\", h00..h23) of c22/poses.json, mask / metrics exactly as r_gv.py score:\n  vs photo: LPIPS alex on the full 960x540 image with the invalid border (appear/common.vmask) replaced by the photo, PSNR on valid px.\n  image to image: PSNR full frame (all pixels).  R_NO_ISP=1 (viewer look; base_s0 has no ISP anyway).\n  A = gsplat render (r_v2.Map, the r_gv / r_heldout call: 2DGS, SH 3, near 0.02, far 20, black) of the trained parameters.\n      Asserted: 24-pose mean vs photo == stored c22 gsplat_vs_photo (gv_base_s0.json) within 0.02 dB / 0.0005 LPIPS, else exit 1.\n  B = the same rasterizer call on the parameters DECODED from the exported viewer file that c22 captured (capture.json spz,\n      sha256 checked). Decoder = exact mirror of gsmap/gsm_walk2_export.write_spz (version 3):\n        gzip -> 16 B header <IIIBBBB (magic 0x5053474E, version 3, n, sh degree, frac bits, flags, reserved)\n        positions n x 3 x 24-bit little-endian two's complement / 2^frac_bits\n        alpha u8 -> opacity = u8 / 255                     (encoder: u8 = clip(sigmoid(op) * 255 + 0.5) truncated)\n        colour u8 -> sh0 = (u8 - 127.5) / (0.15 * 255)\n        scales u8 -> log s = u8 / 16 - 10 (3rd scale u8 0 -> exp(-10); the 2DGS rasterizer reads scales[:, :2] only)\n        rotation uint32 LE: bits 30-31 = index (x,y,z,w order) of the largest |component| (stored positive), then the other three in\n          index order, first one in the highest 10-bit slot: bit 9 sign, bits 0-8 magnitude m -> m / 511 * sqrt(0.5); largest =\n          sqrt(1 - sum of squares); quaternion wxyz, normalised (as r_v2.Map does)\n        SH rest n x k x 3 u8 (coefficient-major, channel-minor) -> (u8 - 128) / 128\n      The exported set = trained Gaussians with u8 alpha >= 1 (alpha cut), in the original order.\n  C = the stored Spark captures c22/cap/base_s0/<id>.png (8-bit). Asserted: their 24-pose mean vs photo == stored c22 spark_vs_photo\n      within the same tolerances, else exit 1.\n  Decoder bound check (part of control K): on the real file every decoded group is within its quantisation half-step of the original\n      (positions 2^-frac/2; alpha, colour, scale, SH: half-step unless clipped by the encoder - clipped counts recorded; rotation:\n      component error <= ROT_TOL after sign alignment), and the decoded count == export meta n. Fail -> void.\n  K = the decoded set with EVERY group restored to the original values (and the alpha-cut points put back) must equal A at >= 60 dB\n      (image to image, float renders, min over the 24 poses), else void, exit 1.\n  One-at-a-time variants = B with ONE group restored to the original float values: positions, scales (axes 1, 2), scale3 (3rd axis,\n      the \"3rd scale 0\" rule), alpha, sh0, shN, rotation, alphacut (the cut Gaussians added back, original values, original order).\n  Image-to-image PSNR: A-B and variants vs A on float renders; anything vs C on 8-bit (both rounded as r_gv: x * 255 + 0.5).\nDECISION RULE (GATE.md, fixed before this script):\n  quant_db = PSNR(A) - PSNR(B), quant_lpips = LPIPS(B) - LPIPS(A); renderer_db = PSNR(B) - PSNR(C), renderer_lpips = LPIPS(C) - LPIPS(B)\n  (all vs photo, 24-pose means; positive = loss).\n  open_export_cycle iff quant_db >= 0.28 OR quant_lpips >= 0.002 (target groups = variants ranked by recovered dB, no cut-off chosen here);\n  otherwise: closed_mixed iff quant_db < 0.15 AND renderer_db < 0.15; else open_renderer_cycle.\n  python r_c31_gap.py [out=DIR] [gs=PT] [cap=DIR]\n",
+ "void": false,
+ "void_reason": null,
+ "constants": {
+  "STORED_TOL_DB": 0.02,
+  "STORED_TOL_LPIPS": 0.0005,
+  "K_MIN_DB": 60.0,
+  "DEC_QUANT_DB": 0.28,
+  "DEC_QUANT_LPIPS": 0.002,
+  "MIXED_DB": 0.15,
+  "ROT_TOL": 0.004,
+  "GROUPS": [
+   "positions",
+   "scales",
+   "scale3",
+   "alpha",
+   "sh0",
+   "shN",
+   "rotation",
+   "alphacut"
+  ]
+ },
+ "inputs": {
+  "gaussians": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+  "spz": "/mnt/c/Users/a3162/scan3d_handoff/site/walk2/gv_base_s0_sh3.spz",
+  "spz_sha256": "0c42af27df65c9268fa4855de5ac85163e432f7fbbe872602cd77aa6885e0126",
+  "spz_bytes": 70887875,
+  "spz_meta": {
+   "made": "2026-11-30 21:18:28",
+   "gaussians": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+   "surfel": true,
+   "sh_degree": 3,
+   "n_in": 1839941,
+   "n_alpha_cut": 4415,
+   "encoder": "gsmap/gsm_walk2_export.write_spz defaults (version 3 rotation, 8-bit SH, 3rd scale 0) + alpha cut u8 alpha 0",
+   "isp": null,
+   "note": "",
+   "full": {
+    "file": "gv_base_s0_sh3.spz",
+    "n": 1835526,
+    "sh": 3,
+    "raw_bytes": 119309206,
+    "bytes": 70887875
+   },
+   "runtime_s": 9.5
+  },
+  "captures": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/cap/base_s0",
+  "capture_made": "2026-11-30 21:23:27",
+  "stored_gv": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/cap/base_s0/gv_base_s0.json",
+  "stored_gv_made": "2026-11-30 21:51:24",
+  "poses": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/poses.json",
+  "poses_sha256": "96c4c8d0e395cea42b618325ff0218e60d45d55be7604f39899d46193a00df2a",
+  "pose_ids": [
+   "h00",
+   "h01",
+   "h02",
+   "h03",
+   "h04",
+   "h05",
+   "h06",
+   "h07",
+   "h08",
+   "h09",
+   "h10",
+   "h11",
+   "h12",
+   "h13",
+   "h14",
+   "h15",
+   "h16",
+   "h17",
+   "h18",
+   "h19",
+   "h20",
+   "h21",
+   "h22",
+   "h23"
+  ]
+ },
+ "stored": {
+  "gsplat_vs_photo_lpips": 0.15396,
+  "gsplat_vs_photo_psnr": 26.88386,
+  "spark_vs_photo_lpips": 0.15797,
+  "spark_vs_photo_psnr": 26.31061,
+  "spark_vs_gsplat_psnr_photo": 36.49467
+ },
+ "decoder_check": {
+  "ok": true,
+  "n_decoded": 1835526,
+  "n_trained": 1839941,
+  "n_alpha_cut": 4415,
+  "groups": {
+   "positions": {
+    "max_err": 0.0001220703125,
+    "bound": 0.0001220703125,
+    "ok": true
+   },
+   "alpha": {
+    "max_err": 0.001960870840030826,
+    "bound": 0.00196078431372549,
+    "ok": true
+   },
+   "sh0": {
+    "max_err": 0.013072114754346442,
+    "bound": 0.013071895424836602,
+    "n_clipped": 11257,
+    "ok": true
+   },
+   "scales": {
+    "max_err_log": 0.0312502384185791,
+    "bound_log": 0.03125,
+    "n_clipped": 0,
+    "ok": true
+   },
+   "scale3": {
+    "all_u8_zero": true,
+    "ok": true
+   },
+   "rotation": {
+    "max_err": 0.0017836477974217946,
+    "bound": 0.004,
+    "ok": true
+   },
+   "shN": {
+    "max_err": 0.00390625,
+    "bound": 0.00390625,
+    "n_clipped": 0,
+    "ok": true
+   }
+  },
+  "raw_bytes": 119309206
+ },
+ "map_info": {
+  "surfel": true,
+  "rasterize_mode": "classic",
+  "isp": null,
+  "n_gauss": 1839941,
+  "needle_share": 0.0005081684794276953,
+  "lite": 0
+ },
+ "A": {
+  "mean": {
+   "lpips": 0.1539635763814052,
+   "psnr": 26.883841577498043
+  },
+  "per_pose": {
+   "h00": {
+    "lpips": 0.184820294380188,
+    "psnr": 21.131898647462066
+   },
+   "h01": {
+    "lpips": 0.11255992949008942,
+    "psnr": 27.345995141007688
+   },
+   "h02": {
+    "lpips": 0.16321849822998047,
+    "psnr": 27.152897238509567
+   },
+   "h03": {
+    "lpips": 0.15026788413524628,
+    "psnr": 29.01255608422865
+   },
+   "h04": {
+    "lpips": 0.07655896246433258,
+    "psnr": 31.36297026616717
+   },
+   "h05": {
+    "lpips": 0.09170085191726685,
+    "psnr": 27.780775924449102
+   },
+   "h06": {
+    "lpips": 0.09842377156019211,
+    "psnr": 28.4755218058825
+   },
+   "h07": {
+    "lpips": 0.08195279538631439,
+    "psnr": 26.06388725281809
+   },
+   "h08": {
+    "lpips": 0.07026132941246033,
+    "psnr": 30.38349858929994
+   },
+   "h09": {
+    "lpips": 0.13322922587394714,
+    "psnr": 26.4764985837466
+   },
+   "h10": {
+    "lpips": 0.1348465383052826,
+    "psnr": 27.2007830567539
+   },
+   "h11": {
+    "lpips": 0.11701364815235138,
+    "psnr": 27.061766545065442
+   },
+   "h12": {
+    "lpips": 0.17772158980369568,
+    "psnr": 24.703251489153907
+   },
+   "h13": {
+    "lpips": 0.11860933154821396,
+    "psnr": 31.86355986321525
+   },
+   "h14": {
+    "lpips": 0.23261068761348724,
+    "psnr": 31.155318955712687
+   },
+   "h15": {
+    "lpips": 0.16343170404434204,
+    "psnr": 23.43128859224982
+   },
+   "h16": {
+    "lpips": 0.18106615543365479,
+    "psnr": 22.18971071595633
+   },
+   "h17": {
+    "lpips": 0.19587892293930054,
+    "psnr": 22.48185906722675
+   },
+   "h18": {
+    "lpips": 0.1949814260005951,
+    "psnr": 23.504073044898853
+   },
+   "h19": {
+    "lpips": 0.260810911655426,
+    "psnr": 22.214854157290652
+   },
+   "h20": {
+    "lpips": 0.2231118083000183,
+    "psnr": 25.902457746731375
+   },
+   "h21": {
+    "lpips": 0.15741300582885742,
+    "psnr": 30.246756718678057
+   },
+   "h22": {
+    "lpips": 0.17986169457435608,
+    "psnr": 28.272714270273276
+   },
+   "h23": {
+    "lpips": 0.19477486610412598,
+    "psnr": 29.79730410317533
+   }
+  }
+ },
+ "C": {
+  "mean": {
+   "lpips": 0.1579665755853057,
+   "psnr": 26.31059998255104
+  },
+  "per_pose": {
+   "h00": {
+    "lpips": 0.18947458267211914,
+    "psnr": 21.195590435472266
+   },
+   "h01": {
+    "lpips": 0.11641203612089157,
+    "psnr": 26.940472473133624
+   },
+   "h02": {
+    "lpips": 0.16343122720718384,
+    "psnr": 26.847421762549928
+   },
+   "h03": {
+    "lpips": 0.1493481546640396,
+    "psnr": 28.45661692993849
+   },
+   "h04": {
+    "lpips": 0.07972795516252518,
+    "psnr": 30.36180345281688
+   },
+   "h05": {
+    "lpips": 0.09781955182552338,
+    "psnr": 26.978721793968216
+   },
+   "h06": {
+    "lpips": 0.1016007661819458,
+    "psnr": 27.74878460845422
+   },
+   "h07": {
+    "lpips": 0.08791974931955338,
+    "psnr": 25.5429537103651
+   },
+   "h08": {
+    "lpips": 0.07192789018154144,
+    "psnr": 29.887666534589435
+   },
+   "h09": {
+    "lpips": 0.1356484442949295,
+    "psnr": 26.166707214722123
+   },
+   "h10": {
+    "lpips": 0.13978806138038635,
+    "psnr": 26.735613489290987
+   },
+   "h11": {
+    "lpips": 0.12628337740898132,
+    "psnr": 26.07847545976995
+   },
+   "h12": {
+    "lpips": 0.1832886040210724,
+    "psnr": 24.12903839341429
+   },
+   "h13": {
+    "lpips": 0.11605484783649445,
+    "psnr": 31.783187102614356
+   },
+   "h14": {
+    "lpips": 0.22490204870700836,
+    "psnr": 30.966163781974775
+   },
+   "h15": {
+    "lpips": 0.17389240860939026,
+    "psnr": 22.3866655166091
+   },
+   "h16": {
+    "lpips": 0.19341152906417847,
+    "psnr": 21.202825610545567
+   },
+   "h17": {
+    "lpips": 0.20679184794425964,
+    "psnr": 22.004257238142166
+   },
+   "h18": {
+    "lpips": 0.2039484828710556,
+    "psnr": 23.033789048393203
+   },
+   "h19": {
+    "lpips": 0.26843398809432983,
+    "psnr": 21.224008037180617
+   },
+   "h20": {
+    "lpips": 0.2273259460926056,
+    "psnr": 25.483574191990932
+   },
+   "h21": {
+    "lpips": 0.16273266077041626,
+    "psnr": 29.602212911827912
+   },
+   "h22": {
+    "lpips": 0.1780267059803009,
+    "psnr": 28.358369015111755
+   },
+   "h23": {
+    "lpips": 0.1930069476366043,
+    "psnr": 28.339480868349057
+   }
+  }
+ },
+ "control_K": {
+  "min_psnr_db": 100.0,
+  "mean_psnr_db": 100.0,
+  "pass": true,
+  "rule": "min over the 24 poses >= 60.0 dB (float renders, full frame)"
+ },
+ "B": {
+  "mean": {
+   "lpips": 0.15456980746239424,
+   "psnr": 26.871094768563996
+  },
+  "per_pose": {
+   "h00": {
+    "lpips": 0.18541944026947021,
+    "psnr": 21.128676449017828
+   },
+   "h01": {
+    "lpips": 0.1129382848739624,
+    "psnr": 27.331100695441126
+   },
+   "h02": {
+    "lpips": 0.16460400819778442,
+    "psnr": 27.143480222753894
+   },
+   "h03": {
+    "lpips": 0.15127354860305786,
+    "psnr": 28.997729117607378
+   },
+   "h04": {
+    "lpips": 0.07651256024837494,
+    "psnr": 31.323036729284222
+   },
+   "h05": {
+    "lpips": 0.09194807708263397,
+    "psnr": 27.76492079049438
+   },
+   "h06": {
+    "lpips": 0.09912200272083282,
+    "psnr": 28.43946358224464
+   },
+   "h07": {
+    "lpips": 0.0825468897819519,
+    "psnr": 26.051384541634825
+   },
+   "h08": {
+    "lpips": 0.07061704993247986,
+    "psnr": 30.338042685091082
+   },
+   "h09": {
+    "lpips": 0.13399720191955566,
+    "psnr": 26.482546811101088
+   },
+   "h10": {
+    "lpips": 0.1361847072839737,
+    "psnr": 27.19012272053126
+   },
+   "h11": {
+    "lpips": 0.11799068748950958,
+    "psnr": 27.00798891066029
+   },
+   "h12": {
+    "lpips": 0.17901107668876648,
+    "psnr": 24.687384142956745
+   },
+   "h13": {
+    "lpips": 0.11876305192708969,
+    "psnr": 31.907393743860844
+   },
+   "h14": {
+    "lpips": 0.23329976201057434,
+    "psnr": 31.18008581542563
+   },
+   "h15": {
+    "lpips": 0.16396616399288177,
+    "psnr": 23.43337602181377
+   },
+   "h16": {
+    "lpips": 0.18238356709480286,
+    "psnr": 22.1613010265842
+   },
+   "h17": {
+    "lpips": 0.1968477964401245,
+    "psnr": 22.469602556999195
+   },
+   "h18": {
+    "lpips": 0.1957133561372757,
+    "psnr": 23.495559069055112
+   },
+   "h19": {
+    "lpips": 0.2612534463405609,
+    "psnr": 22.21336620343469
+   },
+   "h20": {
+    "lpips": 0.2233949452638626,
+    "psnr": 25.892092107548578
+   },
+   "h21": {
+    "lpips": 0.15695171058177948,
+    "psnr": 30.217341000094848
+   },
+   "h22": {
+    "lpips": 0.18032455444335938,
+    "psnr": 28.267629229666436
+   },
+   "h23": {
+    "lpips": 0.19461148977279663,
+    "psnr": 29.78265027223383
+   }
+  }
+ },
+ "image_to_image": {
+  "A_B": {
+   "mean": 48.895495396408954,
+   "min": 45.06343919208003,
+   "per_pose": {
+    "h00": 45.0634,
+    "h01": 46.9398,
+    "h02": 49.2358,
+    "h03": 50.0276,
+    "h04": 48.1991,
+    "h05": 48.3315,
+    "h06": 48.4402,
+    "h07": 49.3195,
+    "h08": 48.5616,
+    "h09": 46.6208,
+    "h10": 48.1341,
+    "h11": 47.9062,
+    "h12": 47.848,
+    "h13": 55.4781,
+    "h14": 53.6089,
+    "h15": 48.3092,
+    "h16": 49.5691,
+    "h17": 48.7415,
+    "h18": 48.5005,
+    "h19": 46.7885,
+    "h20": 48.3881,
+    "h21": 49.8832,
+    "h22": 52.2636,
+    "h23": 47.3337
+   }
+  },
+  "B_C": {
+   "mean": 36.852581745175236,
+   "min": 30.66724949553815,
+   "per_pose": {
+    "h00": 36.2267,
+    "h01": 36.208,
+    "h02": 39.5257,
+    "h03": 38.4712,
+    "h04": 36.6077,
+    "h05": 35.241,
+    "h06": 36.6952,
+    "h07": 35.1887,
+    "h08": 38.337,
+    "h09": 36.6297,
+    "h10": 36.8325,
+    "h11": 34.8155,
+    "h12": 35.313,
+    "h13": 47.0793,
+    "h14": 45.6121,
+    "h15": 30.6672,
+    "h16": 32.0919,
+    "h17": 32.7901,
+    "h18": 33.5949,
+    "h19": 31.8123,
+    "h20": 37.5521,
+    "h21": 39.9852,
+    "h22": 43.4584,
+    "h23": 33.7266
+   }
+  },
+  "A_C": {
+   "mean": 36.494670868145334,
+   "min": 30.583650713238697,
+   "per_pose": {
+    "h00": 35.8824,
+    "h01": 35.8388,
+    "h02": 39.1535,
+    "h03": 38.0492,
+    "h04": 36.2957,
+    "h05": 35.0291,
+    "h06": 36.3802,
+    "h07": 34.9822,
+    "h08": 37.874,
+    "h09": 36.3273,
+    "h10": 36.158,
+    "h11": 34.2232,
+    "h12": 35.0542,
+    "h13": 46.3755,
+    "h14": 44.8837,
+    "h15": 30.5837,
+    "h16": 31.9104,
+    "h17": 32.5717,
+    "h18": 33.3498,
+    "h19": 31.673,
+    "h20": 37.2088,
+    "h21": 39.4999,
+    "h22": 42.8035,
+    "h23": 33.7643
+   }
+  },
+  "rule": "full-frame PSNR; A-B float renders; anything vs C both 8-bit (r_gv rounding)",
+  "A_C_stored_spark_vs_gsplat_photo": 36.49467
+ },
+ "variants": {
+  "positions": {
+   "psnr": 26.87541065958939,
+   "lpips": 0.15455681147674719,
+   "d_psnr_vs_B": 0.004315891025395757,
+   "d_lpips_vs_B": -1.2995985647051844e-05,
+   "img_psnr_vs_A": 52.29566509165193,
+   "img_psnr_vs_B": 51.62608533681748
+  },
+  "scales": {
+   "psnr": 26.875672749062044,
+   "lpips": 0.1543952856833736,
+   "d_psnr_vs_B": 0.004577980498048362,
+   "d_lpips_vs_B": -0.0001745217790206366,
+   "img_psnr_vs_A": 50.08530342852549,
+   "img_psnr_vs_B": 55.13724296521966
+  },
+  "scale3": {
+   "psnr": 26.871094768563996,
+   "lpips": 0.15456980746239424,
+   "d_psnr_vs_B": 0.0,
+   "d_lpips_vs_B": 0.0,
+   "img_psnr_vs_A": 48.895495396408954,
+   "img_psnr_vs_B": 100.0
+  },
+  "alpha": {
+   "psnr": 26.871608385125466,
+   "lpips": 0.15463831337789694,
+   "d_psnr_vs_B": 0.0005136165614700872,
+   "d_lpips_vs_B": 6.850591550269791e-05,
+   "img_psnr_vs_A": 48.925938472185315,
+   "img_psnr_vs_B": 69.14119640673731
+  },
+  "sh0": {
+   "psnr": 26.87202609326876,
+   "lpips": 0.1542793714130918,
+   "d_psnr_vs_B": 0.0009313247047657569,
+   "d_lpips_vs_B": -0.0002904360493024283,
+   "img_psnr_vs_A": 49.52148168084659,
+   "img_psnr_vs_B": 58.78678804224007
+  },
+  "shN": {
+   "psnr": 26.87328888595377,
+   "lpips": 0.15435235978414616,
+   "d_psnr_vs_B": 0.0021941173897737087,
+   "d_lpips_vs_B": -0.0002174476782480783,
+   "img_psnr_vs_A": 49.292193398084656,
+   "img_psnr_vs_B": 59.9292632046139
+  },
+  "rotation": {
+   "psnr": 26.871138715822653,
+   "lpips": 0.15457027374456325,
+   "d_psnr_vs_B": 4.3947258657084376e-05,
+   "d_lpips_vs_B": 4.662821690148977e-07,
+   "img_psnr_vs_A": 48.91402595546365,
+   "img_psnr_vs_B": 69.98686589642828
+  },
+  "alphacut": {
+   "psnr": 26.871094768563996,
+   "lpips": 0.15456980746239424,
+   "d_psnr_vs_B": 0.0,
+   "d_lpips_vs_B": 0.0,
+   "img_psnr_vs_A": 48.895495396408954,
+   "img_psnr_vs_B": 100.0
+  }
+ },
+ "losses": {
+  "quant_db": 0.012746808934046783,
+  "quant_lpips": 0.0006062310809890337,
+  "renderer_db": 0.5604947860129563,
+  "renderer_lpips": 0.0033967681229114532,
+  "total_db": 0.5732415949470031,
+  "total_lpips": 0.004002999203900487,
+  "sign": "positive = loss (A better than B, B better than C)"
+ },
+ "decision": {
+  "open_export_cycle": false,
+  "open_renderer_cycle": true,
+  "closed_mixed": false,
+  "export_target_groups_ranked": null,
+  "groups_ranked_by_recovered_db": [
+   [
+    "scales",
+    0.0046,
+    -0.00017
+   ],
+   [
+    "positions",
+    0.0043,
+    -1e-05
+   ],
+   [
+    "shN",
+    0.0022,
+    -0.00022
+   ],
+   [
+    "sh0",
+    0.0009,
+    -0.00029
+   ],
+   [
+    "alpha",
+    0.0005,
+    7e-05
+   ],
+   [
+    "rotation",
+    0.0,
+    0.0
+   ],
+   [
+    "scale3",
+    0.0,
+    0.0
+   ],
+   [
+    "alphacut",
+    0.0,
+    0.0
+   ]
+  ],
+  "rule": "open_export_cycle iff quant_db >= 0.28 or quant_lpips >= 0.002; otherwise closed_mixed iff quant_db < 0.15 and renderer_db < 0.15, else open_renderer_cycle (exactly one is true)"
+ },
+ "runtime_s": 19.6,
+ "peak_gpu_mem_gb": 2.31,
+ "env": {
+  "torch": "2.11.0+cu128",
+  "gsplat": "1.5.3",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "R_NO_ISP": "1"
+ }
+}

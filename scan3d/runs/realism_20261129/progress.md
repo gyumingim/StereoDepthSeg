@@ -277,3 +277,23 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   (c05c predicted 50-90 % kept, got 3 %).
 2026-12-01 00:42:20 ORCH alive (v7): queue = c24 runs (3/10) -> twin0r control -> c02t -> c30; worker next: c30 script amendment + c31 viewer-gap script
 2026-12-01 00:49:58 ORCH alive (v7): c30 script amended to the gate amendment, c31 script written (both GPU-untested), cmd_c31 queued right after cmd_score_c24; morning page: new first question (on-path vs wandering) + ruler limits / broken rules block
+2026-12-01 01:00:27 ORCH alive (v7): c24 10k runs in progress (5/10 expected ~01:05); waiting
+2026-12-01 01:14:23 ORCH alive (v7): c24 10k runs in progress (6/10); waiting
+2026-12-01 01:28:21 ORCH alive (v7): c24 10k runs in progress (7/10); waiting
+2026-12-01 01:42:20 ORCH alive (v7): c24 10k runs in progress (8/10); waiting
+2026-12-01 01:56:07 ORCH alive (v7): c24 10k runs in progress (9/10); waiting
+2026-12-01 02:09:59 ORCH alive (v7): c24 scored; c31 running
+- 2026-12-01 02:11:04 VERDICT c24 (ORCH v7, rule c24/GATE.md as written, clear -> number check): screen NOT ADOPTED (S4 failed; "all must hold").
+  S1 true: c05bnl 10k -0.0160 / -0.0171, mean -0.0165 (30k -0.0151) -> advances. S2 true: c27 +0.0045 / +0.0019 (30k +0.0055), no advance.
+  S3 true: c05c -0.0009 (arms +0.0017 / -0.0036), c20 -0.0005 (arms +0.0025 / -0.0036), no advance. S5 true: SD10 0.00166 (5 df; 30k 0.00148).
+  S4 FALSE: c20's floater defect (30k +0.021) is invisible at 10k (+0.0057 / -0.0003): the 4M cap is never reached in 10k steps
+  (capped_at_step null) - the mixed variable named in the gate. Spearman of the 4 mean effects 0.8. Wall time 10 min per run (30k: 25).
+  Reading (no rule change): on G2 lpips the 10k runs classified 4/4 like 30k and kept the effect size, but guard-type / cap-type defects
+  do not show. DECISION: no candidate is rejected or advanced by a 10k run; every verdict stays at 30k T1. 10k numbers may only be used to
+  ORDER the queue. A re-validation would need a new gate (primary-only screen, with >= 1 small-gain case) - not opened now.
+- 2026-12-01 02:11:04 VERDICT c31 (ORCH v7, rule c31/GATE.md, clear -> number check; controls pass: decoder bound check, K 100 dB, A and C reproduce the
+  stored c22 numbers exactly): the viewer loss is in the RENDERER, not the file. base_s0, 24 GV poses, vs photo: A gsplat trained 26.884 dB
+  / lpips 0.15396; B gsplat on the decoded viewer file 26.871 / 0.15457 (quantisation loss 0.013 dB, +0.0006); C Spark capture 26.311 /
+  0.15797 (renderer loss 0.56 dB, +0.0034). Image to image: A-B 48.9 dB, B-C 36.9 dB. No single group matters (largest: scales +0.005 dB).
+  -> open_renderer_cycle. DECISION: before a blind Spark-settings sweep, c33 asks the cheaper question first: is the loss the 2DGS
+  (ray-plane surfel) vs flat-3DGS (what Spark draws) projection mismatch? (gate c33/GATE.md, written before its script).

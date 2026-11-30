@@ -1,0 +1,18 @@
+c31 viewer loss split (base_s0, 24 GV photo poses)  made 2026-12-01 02:10:11  runtime 19.6 s  (r_c31_gap.py)
+inputs: gv_base_s0_sh3.spz (sha 0c42af27df65, 1835526 of 1839941 Gaussians), captures /home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/cap/base_s0
+decoder bound check PASS; control K all-restored vs A min 100.00 dB (>= 60.0) PASS
+vs photo  A gsplat trained : LPIPS 0.15396 PSNR 26.8838  (stored 0.15396 / 26.88386)
+          B gsplat decoded : LPIPS 0.15457 PSNR 26.8711
+          C Spark capture  : LPIPS 0.15797 PSNR 26.3106  (stored 0.15797 / 26.31061)
+quantisation loss (A->B): +0.0127 dB, +0.00061 lpips | renderer loss (B->C): +0.5605 dB, +0.00340 lpips
+image to image PSNR: A-B 48.90 (min 45.06), B-C 36.85, A-C 36.49 dB
+variant (one group restored)  PSNR      dPSNR vs B  LPIPS     dLPIPS vs B  img vs A
+  scales                      26.8757  +0.0046     0.15440  -0.00017     50.09
+  positions                   26.8754  +0.0043     0.15456  -0.00001     52.30
+  shN                         26.8733  +0.0022     0.15435  -0.00022     49.29
+  sh0                         26.8720  +0.0009     0.15428  -0.00029     49.52
+  alpha                       26.8716  +0.0005     0.15464  +0.00007     48.93
+  rotation                    26.8711  +0.0000     0.15457  +0.00000     48.91
+  scale3                      26.8711  +0.0000     0.15457  +0.00000     48.90
+  alphacut                    26.8711  +0.0000     0.15457  +0.00000     48.90
+DECISION: open_export_cycle=False open_renderer_cycle=True closed_mixed=False (quant >= 0.28 dB or >= 0.002 lpips -> export; both < 0.15 dB -> mixed)
