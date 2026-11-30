@@ -34,3 +34,16 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   bilagrid_s0 0.15335 / 26.015 (c00/heldout.json). Mixed variable: base = exposure 1 (per-image gain), ppisp/bilagrid = exposure 0 + ISP.
 - **DECISION 07:50: ruler v2 adopted before any scored cycle, reason: R1 held-out frames are 1.2 cm from training keyframes; side-view
   flaws were unmeasured; z<=-2 is passed by seed noise alone (-0.068/0.027 = -2.5).** See RULER_v2.md, ORDER_v2.md.
+
+## 2026-11-30 10:20 new orchestrator (previous one stalled after two power-offs; second power-off ~08:05, back 09:39)
+- 07:57 failures: cmd_build_v2 = open3d 0.20 has no RaycastingScene.compute_squared_distance (-> compute_distance); cmd_score_a = only
+  because SHA256.json did not exist (build had failed); after the build a 2nd bug: gsplat 1.5.3 rasterization_2dgs wants plain colours as
+  [C, N, D] (needle render) -> colors[None]. Old logs/markers kept as *.0757 / *.1024 (queue/hist).
+- Truncation check of 07:4x-08:05 artefacts: seed2 gaussians.pt (1 875 453 G, no NaN), splat.ply (same count), summary.json, train.done
+  OK; seed3 ckpt.pt loads (step 5000, 2 488 032 G, no NaN) -> resumed (resumed run is not bit-identical; still a valid seed sample);
+  ruler_v2/ffs_mesh.ply was rewritten by the 10:24 build; appear bilagrid_s0 tex had written no output file (dir has no glb).
+- ruler v2 built 10:24:31 (459 624 v mesh, 300 side poses 0 skipped, open 200 / lock 100), frozen in ruler_v2/SHA256.json.
+- Auto-resume: realism/queue_boot.sh (flock, exits if a queue runs) + Windows task scan3d_realism_queue (at logon + every 15 min,
+  wscript hidden launcher site_tools/realism_queue_hidden.vbs). gsm_train --ckpt-every was already in 1e3a66ff (every 2500 steps).
+- Queue order now: seed2 build score_a seed3 seed4 score_b appear_c00 score_c00 viewer_contrib twin0 twin1 g2_twins.
+- 11-30 10:26 alive: fixes applied, seed3 training (resumed at 5000)

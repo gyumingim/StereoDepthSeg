@@ -77,7 +77,7 @@ def build():
         return float(r["t_hit"].numpy()[0])
 
     def mindist(p):
-        return float(np.sqrt(sc.compute_squared_distance(o3d.core.Tensor(p[None].astype(np.float32))).numpy()[0]))
+        return float(sc.compute_distance(o3d.core.Tensor(p[None].astype(np.float32))).numpy()[0])   # open3d 0.20: unsigned distance (compute_squared_distance absent)
 
     def yaw(R, a):
         c, s = np.cos(a), np.sin(a); Ry = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]); return Ry @ R
@@ -195,6 +195,8 @@ class Map:
         from gsplat import rasterization, rasterization_2dgs
         vm = torch.from_numpy(Tcw_inv).float().cuda()[None]; Kt = torch.from_numpy(K).float().cuda()[None]
         col = self.sh if colors is None else colors; deg = self.deg if colors is None else None
+        if colors is not None and self.surfel:   # gsplat 1.5.3 rasterization_2dgs: plain colours need the camera dim [C, N, D]
+            col = colors[None]
         mode = ("RGB+ED" if ed else "RGB")
         if self.surfel:
             r = rasterization_2dgs(self.m, self.q, self.s, self.o, col, vm, Kt, self.W, self.H, sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0)

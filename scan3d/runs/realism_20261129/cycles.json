@@ -1,12 +1,41 @@
-{"updated": "2026-11-29 19:55",
- "summary_ko": "준비 중. 먼저 돌던 두 작업(사진별 노출 보정 시험 appear, Spark 뷰어)이 끝나길 기다린다. 끝나면 보기용 스플랫 다시 학습 사다리(2DGS→3DGS → +MCMC·계단방지 → +PPISP)를 한 번에 하나씩 돌린다.",
+{
+ "updated": "2026-11-30 10:25",
+ "summary_ko": "11-30 10:20 새 오케스트레이터가 이어받음. 07:57 자 v2 만들기·채점 실패 원인 2 개(open3d 함수 이름, 2DGS 색 모양)를 고쳤고 자 v2 를 10:24 에 만들어 얼렸다(SHA256). 씨앗 3 학습을 5000 단계 체크포인트에서 이어 돌리는 중. 정전 뒤 자동 재개(Windows 작업 + flock) 설치. 아직 채점된 주기 0 개.",
  "baseline_ko": "ffsonly2 2DGS (ffsonly_ba2/b/gs, 씨앗 0)",
- "noise_ko": "PSNR 0.068 dB (11-28 씨앗 2 개). LPIPS 잡음 바닥은 c00 자 측정 뒤 기록.",
+ "noise_ko": "씨앗 5 개(s0–s4)로 SD 를 잰 뒤 '좋아짐/나빠짐 = 차이 > 3×SD'. 지금 s0·s1·s2 완료, s3 진행, s4 대기.",
  "cycles": [
-  {"id": "c00", "change_ko": "appear: 2DGS 에 사진별 보정(PPISP/양방향 격자) + 다시 칠하기 확인 (다른 에이전트)", "decision": "진행 중"},
-  {"id": "c01", "change_ko": "Spark 뷰어 (walk2 / view_compare, 다른 에이전트)", "decision": "진행 중"},
-  {"id": "c02", "change_ko": "사다리 1: 2DGS → 3DGS", "gate_ko": "LPIPS 가 잡음 2 배 넘게 좋아짐(z≤-2) 또는 PSNR +0.3 dB, PSNR 이 잡음 2 배 넘게 나빠지지 않음, 옆 시점 6 개 중 5 개 이상 나빠지지 않음", "decision": "대기"},
-  {"id": "c03", "change_ko": "사다리 2: + MCMC + 계단 방지(antialiased)", "decision": "대기"},
-  {"id": "c04", "change_ko": "사다리 3: + PPISP 사진별 노출", "decision": "대기"}
+  {
+   "id": "c00",
+   "change_ko": "appear: 2DGS 에 사진별 보정(PPISP/양방향 격자) + 다시 칠하기 확인 (다른 에이전트)",
+   "decision": "대기 (씨앗 끝난 뒤 appear 이어 돌리기: bilagrid_s0 tex 부터, ppisp_s1·bilagrid_s1, 판정, E2)"
+  },
+  {
+   "id": "c01",
+   "change_ko": "Spark 뷰어 (walk2 / view_compare, 다른 에이전트)",
+   "decision": "진행 중"
+  },
+  {
+   "id": "c02",
+   "change_ko": "사다리 1: 2DGS → 3DGS",
+   "gate_ko": "LPIPS 가 잡음 2 배 넘게 좋아짐(z≤-2) 또는 PSNR +0.3 dB, PSNR 이 잡음 2 배 넘게 나빠지지 않음, 옆 시점 6 개 중 5 개 이상 나빠지지 않음",
+   "decision": "대기"
+  },
+  {
+   "id": "c03",
+   "change_ko": "사다리 2: + MCMC + 계단 방지(antialiased)",
+   "decision": "대기"
+  },
+  {
+   "id": "c04",
+   "change_ko": "사다리 3: + PPISP 사진별 노출",
+   "decision": "대기"
+  }
  ],
- "next_ko": ["appear·Spark 끝나면 c00/c01 정리", "c02 학습 (약 35 분, 추정)", "c05 AI 깊이(MoGe-2, MIT)로 빈 곳만 약하게 붙들기", "c06 NVIDIA Fixer (라이선스 상업 가능 확인, Docker 필요 — 그때 판단)"]}
+ "next_ko": [
+  "씨앗 3·4 학습 → 자 v2 채점(G3 옆 시점 모양, G4 기록, G1)",
+  "c00 appear E1/E2 이어서",
+  "B03 약한 점 지우기 → B02 SH 낮추기 → B17 바늘 억제",
+  "B06·B05·B16 옆 시점 후보",
+  "사다리 c02→c03a→c03b→c04 (통과한 기준 위에만)"
+ ]
+}
