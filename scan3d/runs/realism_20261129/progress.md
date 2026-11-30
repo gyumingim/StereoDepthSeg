@@ -168,3 +168,11 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 2026-11-30 21:21:30 ORCH alive (v6): c22 capture running; viewer track V1+V2 gate written, worker building walk2_dev
 2026-11-30 21:28:12 ORCH alive (v6): c22 capture running; walk2_dev (V1+V2) built, checks queued after c22
 2026-11-30 21:34:39 ORCH alive (v6): c22 capture/score; morning pick Spark backend built (cmd_morning_pick2), to queue after v12 checks
+2026-11-30 21:43:52 ORCH alive (v6): waiting for c22 capture
+- 2026-11-30 21:48:28 VERDICT c28 stage A (ORCH v6, rule in c28/GATE.md, number check): FAIL A -> no training. Fast set (n=12 pairs with top+bottom patches of
+  40; FFS depth covers ~10 % of a view): top-minus-bottom x residual U 0.093 px, C1 0.208 (x2.2), C0.75 0.142 (x1.5), wrong-sign N 0.372 (x4.0).
+  The rolling-shutter signature is real (corr of yaw-rate difference vs residual -0.82 under U, -0.97 under N) but its fitted size is
+  -1.56 px per rad/s = 37 % of the model's 4.21: both s=1.0 and s=0.75 over-correct. Cause unknown (BA poses / temporal-stereo depth made
+  from the same frames may have absorbed part; readout may cover fewer rows) - estimate. Not re-tuned after the fact; a follow-up would be a
+  NEW cycle with s fitted on one half of the pairs and tested on the other (low priority, small n).
+2026-11-30 21:48:28 ORCH alive (v6): usage-saving mode (limit near); c22 capture finishing; c28 stage A FAIL logged
