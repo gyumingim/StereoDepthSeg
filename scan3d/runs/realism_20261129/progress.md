@@ -329,3 +329,21 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   (D-vs-C 33.6 dB classic, 35.6 antialiased, 37.8 with eps2d 0; B-vs-C is 36.9). Useful side fact: the default 0.3 px dilation costs the
   flat render a lot (lpips 0.170 -> 0.159 without it). c35 (Spark x gsplat matrix) is running.
 2026-12-01 02:38:49 ORCH alive (v7): twin0r verdict logged (run-to-run noise, not code drift); c35 captures running; c02t next
+2026-12-01 02:48:00 ORCH alive (v7): c35 captures running
+- 2026-12-01 02:57:07 VERDICT c35 (ORCH v7, rule c35/GATE.md; controls pass: S0 re-capture identical to the stored one, B = c31 B): no Spark setting
+  recovers the loss (S1 flat-3DGS mode -0.15 dB / +0.019 lpips = worse; S2 near/far: captures byte-identical to S0; S3 max std-dev 4:
+  -0.003 dB), no gsplat arm reproduces Spark at 42 dB (best 36.9) -> rule (3): independent Fable look at the stored images. Its findings:
+  76 % of the gap is plain deviation from the renderer the map was fitted to; top 1 % of differing pixels = 45 % of the gap; luminance not
+  colour (88 %); Spark darker on bright detail (-19/255 there), same in Spark 2D and 3D modes, absent in both gsplat rasterizers
+  (table-sheen crop h16: Spark 0.465 / 0.466, gsplat 0.510 / 0.509, photo 0.708) -> colour path. Ranked: (1) per-splat colour clamped /
+  8-bit before blending (supported, not proven), (2) no screen-space low-pass in Spark's 2DGS path (supported; Spark slightly sharper).
+  Refuted: SH degree, max std-dev, dither. Caveat: S2's projection patch was not read back from the page (only byte-identical output).
+  Checker's judgement: barely visible (0.0034 lpips = 1.8 run-to-run SD) - one cheap test, no refit cycle. -> c36 gate written.
+- 2026-12-01 02:57:07 META twin0r/c33/c35 (same fresh Fable): gates all before runs (twin0r 00:42 < 02:10; c02t addendum 02:38:49 < c02t0 start 02:47:58;
+  c33 demoted 02:19:55 < run 02:36; c35 gate < script < run). Applied: (a) "not code drift" reworded: NO CODE DIFFERENCE FOUND, but one
+  re-run cannot separate drift from noise (twin0 started 13:58, before the 14:04 commit, so its exact code state is unpinned; libraries
+  not checked; log interval 500) -> a second same-seed run twin0r2 is queued to separate them. (b) the frozen SD is not shown to be too
+  small (0.00148 at 6 df vs 0.0019 at 3 df is within estimation error). (c) I did not follow my own twin0r rule literally (it said
+  "mark c05c / c27 UNCERTAIN"; I re-read them against the pooled baseline) - recorded: until twin0r2 is in, c05c and c27 carry the label
+  "FAIL, baseline under check"; against twin0r alone c05c would be -0.0043 (line -0.0044; still a fail, borderline).
+2026-12-01 02:57:07 ORCH alive (v7): c35 verdict + META logged; c36 gate; twin0r2 queued after c02t1; c02t0 training

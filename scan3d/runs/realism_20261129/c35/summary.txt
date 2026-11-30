@@ -1,0 +1,21 @@
+c35 Spark x gsplat matrix (base_s0, 24 GV photo poses)  made 2026-12-01 02:47:56  scoring runtime 14.5 s  (r_c35_matrix.py)
+inputs: gv_base_s0_sh3.spz (sha 0c42af27df65), page walk2.html (sha d5b0b3a09929, maxStdDev default 3.0)
+control K: S0 re-capture vs stored c22 capture min 100.0 dB mean 100.0 dB (>= 45.0) PASS; B vs c31 B +0.0000 dB; direct 2DGS call vs Map B min 100.00 dB
+arm       change                                                 PSNR      LPIPS    dPSNR vs S0  dLPIPS vs S0
+  S0      none (defaults)                                        26.3106  0.15797  +0.0000      +0.00000
+  S1      Spark flat 3DGS mode (?gs=3d)                          26.1560  0.17685  -0.1546      +0.01888
+  S2      near 0.02 / far 20 (capture INIT projection + cam.near 26.3106  0.15797  +0.0000      +0.00000
+  S3      maxStdDev 3 -> 4 (?std=4)                              26.3081  0.15892  -0.0025      +0.00095
+  C_storedstored c22 capture                                     26.3106  0.15797  +0.0000      +0.00000
+  B       2DGS r_v2.Map (rasterization_2dgs) near 0.02 far 20 =  26.8711  0.15457  +0.5605      -0.00340
+  Bf      rasterization_2dgs direct, near 0.03 far 80            26.8711  0.15457  +0.5605      -0.00340
+  D1      3DGS rasterization classic, 3rd scale 1e-06 m, near 0. 26.3544  0.16955  +0.0438      +0.01158
+image to image PSNR (8-bit, mean / min over 24 poses)               B              Bf              D1
+  S0                                                     36.85/ 30.67    36.85/ 30.67    33.61/ 29.20
+  S1                                                     35.48/ 30.96    35.48/ 30.96    35.92/ 31.93
+  S2                                                     36.85/ 30.67    36.85/ 30.67    33.61/ 29.20
+  S3                                                     36.91/ 30.78    36.91/ 30.78    34.07/ 29.57
+best pair S3 x B 36.91 dB: top 1 % pixels carry 0.561 of the squared error (per pose mean; min 0.432 max 0.717; pooled 0.625)
+worst poses (S0 vs B): h15 30.67 dB, h19 31.81 dB, h16 32.09 dB  -> /mnt/c/Users/a3162/scan3d_handoff/site/realism/c35
+DECISION: viewer_candidate=False (S*=None) open_c34=False (pair None) look_needed=True
+  recovery vs S0: S1 -0.1546 dB +0.01888 lpips; S2 +0.0000 dB +0.00000 lpips; S3 -0.0025 dB +0.00095 lpips
