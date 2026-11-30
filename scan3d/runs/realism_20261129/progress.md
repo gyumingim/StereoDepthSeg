@@ -214,3 +214,43 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 2026-12-01 00:13:42 ORCH alive (v7): resumed after usage pause; queue empty, GPU idle; reading c05c/c27 verdict files (both pass_by_numbers=false)
 2026-12-01 00:19:57 ORCH alive (v7): c05c + c27 FAIL confirmed by fresh checker; META for c22/c25/c26/c28/v12 received; writing c24 gate to refill the queue
 - 2026-12-01 00:20:48 DECISION (ORCH v7): c24 gate written (c24/GATE.md), 10 x 10k-step runs + cmd_score_c24 queued (twin, c05bnl, c27, c05c, c20; seeds 0/1). Screen rule + S1-S5 fixed before the runs.
+- 2026-12-01 00:21:25 VERDICT c05c (ORCH v7, rule GATE_T1.md + c05cnl0/GATE.md, recomputed by a fresh Fable checker from the g2/v2/heldout json): FAIL on
+  the primary. G2 open mean d_lpips -0.0005 (limit -0.0044; arms -0.0013 / +0.0003), floater guard WORSE (+0.0040 / +0.0041 = 3.6 SD,
+  limit +0.0033), behind mean +0.0002 ok but arms disagree (-0.0004 / +0.0008). Fixed readings vs c05bnl: G2 gain -0.0151 -> -0.0005
+  (about 3 % kept; the gate predicted 50-90 % = prediction missed), fill share 0.142 -> 0.072, init points twin 300,655 / c05bnl 665,293 /
+  c05c 350,919, G1 lpips -0.0148 -> -0.0014. What can be said: the c05b gain comes from the fill that no other view confirms; the confirmed
+  half duplicates surfaces FFS already had and adds almost nothing. NOT shown: that gain pixels and see-through pixels are the same or
+  inseparable (the two-sided rule also drops surfaces that are legitimately occluded in the neighbour view; dropped behind-distance median
+  0.25 m). Floater vs c05bnl (+0.0020, ~1.8 SD) not established. -> by the gate text the c05 branch STOPS until the user's pick on c05b.
+- 2026-12-01 00:21:25 VERDICT c27 (ORCH v7, rule GATE_T1.md + c27t0/GATE.md, same checker): FAIL on the primary. G2 open mean d_lpips +0.0055 (arms +0.0061 /
+  +0.0050, both worse), chunks 0 and 6 worse than 3 SD_chunk in both arms (look moot after the primary fail; G2 saves no renders), guards ok.
+  G1 improves: psnr +0.91 dB, lpips -0.0033 - real (neither r_heldout nor r_v2 applies the exposure module, twins are scored as the viewer
+  shows them) but local: +1.07 / +1.01 dB on the 135 G1 frames next to training photos, +0.31 / +0.24 dB on the 26 inside held chunks; side
+  KID worse (0.363 vs 0.314-0.321, not a gate). Reading: better colour level near training photos, worse structure away from them (same
+  pattern as c14). The module explains only 1.3-1.7 dB of chunk 1's 5.7 dB raw-vs-aligned gap. -> no full map; --exposure 0 closed as-is.
+  Possible later cycle (new gate, low priority): keep the module but force zero-mean gain / bake the mean gain at export.
+- 2026-12-01 00:21:25 META c05c/c27 (fresh Fable, read-only): run integrity confirmed (own-seed twins, same 30 G2 frames, args differ only in the one
+  change, rc 0, 30000 steps, step-0 loss identical, gates 20:59-21:16 before runs 22:13/23:07). Applied: (1) c05c wording limited as above
+  (HIGH: "same pixels / inseparable" was over-claimed in my draft), (2) missed prediction disclosed, (3) c27 G1 gain reported with the
+  135/26 split, (4) plan-order slip disclosed: c23 (5-min no-training brightness test) was skipped and c27 (50 GPU-min) ran instead,
+  (5) LOW: candidates ran on gsm_train.py of 20:32, twins on the ~14:00 version (3 new flags default off, step 0 identical; no code diff done).
+- 2026-12-01 00:21:25 META c22/c25/c26/c28/v12 (overdue, one fresh Fable, read-only; gates all written before results, no threshold moved). Applied:
+  c22: verdict stands; "9 SD" is the seed SD of one map - as a paired test over the 24 poses the gain is 3.3 SE (c05b) / 3.7 SE (c05s1) and
+   LPIPS is better at 17/24 and 19/24 poses; user text must say "only at places right next to training photos".
+  c25: 6.54 ms is recorded by the phone per frame (rolling_shutter_skew_ns, constant). Assumption = it spans the 1080 output rows; if it
+   spans the sensor rows (x0.75) the share > 1 px is 33 % (13 % at x0.5). Gate (>= 10 %) holds unless the true scale < ~0.45.
+  c28: CORRECTION - "37 % of the model" was wrong: the denominator ignored that the top/bottom patches are 0.75 H apart; fitted scale is
+   about 0.5 (0.52-0.58), bootstrap 95 % range 0.16-0.90 with n = 12, and the test is confounded by fixed BA poses (they may have absorbed
+   shear as roll). Supported: s = 1.0 over-corrects; s = 0.75 is NOT excluded. FAIL by the gate as written stands. Not disclosed before:
+   frame selection = top-120 by shift (not chunk neighbourhoods), 12 of 40 pairs usable, U residual 0.09 px = noise floor.
+   Re-open only as a CPU test (>= 40 pairs, re-fit relative rotation per variant, split-half s); plausible gain small (estimate).
+  c26: verdict stands (>= 1/3). 93-94 % uses tol max(5 cm, 5 %); with the gate's literal 5 cm it is 74.6 % / 72.9 %. It is a depth measure
+   (net rise 1.74 -> 1.96 % of pixels; half of the gross is churn); the earlier eye check found 0 clear defects.
+   Rule slip: c05c (GPU) was released on this verdict before its META.
+  v12: CORRECTION of the V2 reason - pose v05 (28.4 dB) is NOT a clipped nearby object: on all 12 poses the differing pixels are brighter
+   and fit D = B + (1 - alpha) x background, i.e. the grey background shows through holes / thin smear; the mask (B > 8) misses
+   semi-transparent pixels. C3 stays "not met as written". lim=1 may be offered as an OPTION (not default) with caveats: keep-out /
+   corridor / pitch limits themselves untested (locked capture poses bypass them). "Stills identical" holds at pixel ratio 1 only (dev caps
+   desktop ratio at 1.5, walk2 at 2); "x2.8 fps" mixes two changes on a DPR-2 headless iGPU - on a DPR-1 monitor the gain is unmeasured.
+  Not sent to a second refuting agent (usage); every applied point only narrows a claim or replaces a number the checker recomputed.
+2026-12-01 00:21:25 ORCH alive (v7): c05c/c27 verdicts + 6 META logged; c24 10k runs in queue; next = pages + morning report via worker
