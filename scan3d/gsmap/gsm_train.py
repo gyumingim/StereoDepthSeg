@@ -136,6 +136,7 @@ def main():
     ap.add_argument("--side-w", type=float, default=0.1); ap.add_argument("--side-every", type=int, default=4)
     ap.add_argument("--ckpt-every", type=int, default=0, help="realism_20261129 power safety (off by default): save the full training state to "
                     "OUT/ckpt.pt every N steps and resume from it when OUT/ckpt.pt exists (resumed runs are not bit-identical)")
+    ap.add_argument("--grow-grad2d", type=float, default=0.0, help="realism c21 (off by default = gsplat DefaultStrategy 2e-4): densify gradient threshold; higher = slower growth")
     ap.add_argument("--img-masks", default="", help="realism c19 (off by default): dir of per-keyframe ignore masks <frame:05d>.png at the "
                     "training image size (255 = ignore, e.g. people; realism/r_c19_masks.py). Ignored pixels: no photo loss, no depth / fill "
                     "target, no init point, no normal loss (missing file = nothing ignored). Eval / test metrics unchanged.")
@@ -259,7 +260,8 @@ def main():
         strat = MCMCStrategy(cap_max=int(a.max_gs), refine_start_iter=500, refine_stop_iter=a.steps * 5 // 6, refine_every=100, verbose=False)
     else:
         strat = DefaultStrategy(verbose=False, refine_start_iter=500, refine_stop_iter=a.steps // 2, reset_every=3000, refine_every=100,
-                                **(dict(key_for_gradient="gradient_2dgs") if a.surfel else {}))
+                                **(dict(key_for_gradient="gradient_2dgs") if a.surfel else {}),
+                                **(dict(grow_grad2d=a.grow_grad2d) if a.grow_grad2d > 0 else {}))
     if a.surfel:
         from gsplat import rasterization_2dgs
     strat.check_sanity(params, opts); sstate = strat.initialize_state() if mcmc else strat.initialize_state(scene_scale=scene_scale)
