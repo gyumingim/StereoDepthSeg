@@ -104,3 +104,14 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 2026-11-30 17:58:56 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 17:22:11 c20t1 START train try 1; {"step": 29999, "n": 3134247, 
 2026-11-30 18:02:22 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 18:02:11 c05bt0 START train try 1; hold-frames /home/system/scann
 2026-11-30 18:04:30 ORCH alive (v5): c20 FAIL (G2 ~0, floater +0.025/+0.018 both twins; 4M cap hit at 6700). c05bt0 training
+2026-11-30 18:14:28 ORCH alive (v5): waiting for cmd_score_c05bt; last: 2026-11-30 18:02:11 c05bt0 START train try 1; {"step": 11500, "n": 2013292, 
+2026-11-30 18:24:34 ORCH alive (v5): waiting for cmd_score_c05bt; last: 2026-11-30 18:02:11 c05bt0 START train try 1; {"step": 24500, "n": 1836246, 
+2026-11-30 18:34:38 ORCH alive (v5): waiting for cmd_score_c05bt; last: 2026-11-30 18:28:57 c05bt1 START train try 1; {"step": 5000, "n": 2455539, "
+2026-11-30 18:44:35 ORCH alive (v5): waiting for cmd_score_c05bt; last: 2026-11-30 18:28:57 c05bt1 START train try 1; {"step": 16000, "n": 1817934, 
+2026-11-30 18:54:30 ORCH alive (v5): waiting for cmd_score_c05bt; last: 2026-11-30 18:28:57 c05bt1 START train try 1; {"step": 29000, "n": 1817934, 
+2026-11-30 18:58:15 ORCH alive (v5): waiting for cmd_score_c05bt; last: 2026-11-30 18:58:13 c05s1 START train try 1; 
+2026-11-30 19:01:06 ORCH alive (v5): c05bt holds on G2 (lpips -0.016/-0.017, psnr_al +0.48/+0.53; 2 of 6 chunks carry ~90 %); leak found (held kf used as fill testers) -> c05bnl leak-free twins queued after c05s1; c05s1 training
+2026-11-30 19:11:54 ORCH alive (v5): waiting for cmd_c05b_poses; last: 2026-11-30 18:58:13 c05s1 START train try 1; {"step": 12500, "n": 1923031, 
+2026-11-30 19:21:51 ORCH alive (v5): waiting for cmd_c05b_poses; last: 2026-11-30 18:58:13 c05s1 START train try 1; {"step": 25000, "n": 1804319, 
+2026-11-30 19:27:35 ORCH alive (v5): waiting for cmd_c05b_poses; last: 2026-11-30 19:27:26 QUEUE2 START cmd_c05bnl_fuse; {"made": "2026-11-30 19:25:47"
+2026-11-30 19:28:11 ORCH alive (v5): c05s1 repeats c05b (G1 lpips -0.0143 / +0.67 dB vs base_s1, G3 terms same, behind worse); worst poses 199/104/112/102 rendered, no visible see-through (orch eye); c05bnl next
