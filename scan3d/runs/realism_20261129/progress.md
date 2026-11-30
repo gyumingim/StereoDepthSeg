@@ -122,3 +122,4 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 2026-11-30 20:18:44 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 19:54:47 c05bnl1 START train try 1; {"step": 27500, "n": 1844172, 
 2026-11-30 20:23:50 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 20:23:46 c19b START train try 1; [gpu_guard] torch memory cap 0
 2026-11-30 20:26:29 ORCH alive (v5): c05bnl: G2 mean holds (lpips -0.013/-0.017) but s0 3/6 chunks < 4 -> c05b NOT promoted by rule; top candidate for the user's morning pick. c19b training
+2026-11-30 20:31:57 ORCH alive (v5): morning pick page (base_s0 vs c05b) built, renders queued after c19b; c19b training
