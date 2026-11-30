@@ -189,3 +189,17 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   Half as many pixels move the other way (churn). The earlier "maybe fog removal" reading from 3 pictures (c05s1 report) is withdrawn.
   -> rule: S >= 1/3 in both pairs -> c05c runs as gated. DECISION: c05c (fuse + 2 twins + score) released to queue.txt before c27.
 2026-11-30 21:53:12 ORCH alive (v6): queue = v12 checks -> morning pick (Spark) -> c05c fuse/twins/score -> c27 twins/score
+2026-11-30 21:56:23 ORCH alive (v6): v12 checks running; c05s1 page corrected with c26
+- 2026-11-30 21:58:38 v12 checks, partial (ORCH v6, rules in v12/GATE.md): C1 (dev mv=0&lim=0 vs walk2) and C2 (dev default at rest vs walk2) =
+  see pair files in v12/cap (identical captures expected = 100). C3 (lim=1 vs lim=0, on-path poses, masked): v01 40.6, v02 38.1, v03 44.7,
+  v04 36.9, v05 28.4, v06 35.6 dB -> v05 is below the 35 dB line -> C3 NOT met as written. walk2_dev lim=1 is NOT linked on the morning page
+  until an independent look at v05 (B vs D captures in v12/cap) says whether the 0.18 m near plane removes a real nearby object or only a
+  smear; no threshold change after the fact. V1 (mv default, prCap 1.5) waits for C4 fps (running).
+2026-11-30 22:08:45 ORCH alive (v6): v12 fps / morning pick render
+- 2026-11-30 22:10:42 VERDICT v12 (ORCH v6, rules in v12/GATE.md, number check): V1 PASS - C1 and C2 identical captures (100 dB = same pixels, 12 poses),
+  C4 fps on the headless iGPU 4.9 -> 13.6 mean (x2.8), 1 % low 1.5 -> 5.2 (2 reps each, 2560x1440 canvas). V2 (lim=1): C3 NOT met as written
+  (on-path v05 28.4 dB < 35; side poses 27-35 dB) -> not linked for the user until an independent look at the B/D captures.
+  DECISION: walk2.html itself is NOT switched tonight although the gate says V1 "becomes the default": mv=1 lowers quality while moving and
+  its cost on the user's RTX 5080 (where fps may already be fine) is unmeasured -> walk2_dev.html (V1 on) is offered next to walk2.html in
+  the morning report with one question; the blind live question keeps using walk2.html for both maps. (Deviation from the gate, conservative.)
+2026-11-30 22:10:42 ORCH alive (v6): morning pick (Spark) rendering; then c05c fuse/twins, c27 twins run unattended

@@ -1,0 +1,69 @@
+2026-11-30 21:52:27 v12 checks start
+d5b0b3a09929290e26be51863dcf4511c564ac0f6c965b699599bb84bf5296e7  /mnt/c/Users/a3162/scan3d_handoff/site/walk2.html
+87345075087fd616c4b83e07316f6f91a0d41cc1731bde681396d16308f6ed38  /mnt/c/Users/a3162/scan3d_handoff/site/walk2_dev.html
+A reused: runs/realism_20261129/c22/cap/k1_gs2d
+B_dev_mv0_lim0 v01 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v02 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v03 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v04 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v05 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v06 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v07 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v08 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v09 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v10 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v11 settle [0.0] canvas [960, 540]
+B_dev_mv0_lim0 v12 settle [0.0] canvas [960, 540]
+captured B_dev_mv0_lim0 12 poses 81.1 s; unsettled: [] errors: [] []
+C_dev_default v01 settle [0.0] canvas [960, 540]
+C_dev_default v02 settle [0.0] canvas [960, 540]
+C_dev_default v03 settle [0.0] canvas [960, 540]
+C_dev_default v04 settle [0.0] canvas [960, 540]
+C_dev_default v05 settle [0.0] canvas [960, 540]
+C_dev_default v06 settle [0.0] canvas [960, 540]
+C_dev_default v07 settle [0.0] canvas [960, 540]
+C_dev_default v08 settle [0.0] canvas [960, 540]
+C_dev_default v09 settle [0.0] canvas [960, 540]
+C_dev_default v10 settle [0.0] canvas [960, 540]
+C_dev_default v11 settle [0.0] canvas [960, 540]
+C_dev_default v12 settle [0.0] canvas [960, 540]
+captured C_dev_default 12 poses 81.2 s; unsettled: [] errors: [] []
+D_dev_lim1 v01 settle [0.0] canvas [960, 540]
+D_dev_lim1 v02 settle [0.0] canvas [960, 540]
+D_dev_lim1 v03 settle [0.0] canvas [960, 540]
+D_dev_lim1 v04 settle [0.0] canvas [960, 540]
+D_dev_lim1 v05 settle [0.0] canvas [960, 540]
+D_dev_lim1 v06 settle [0.0] canvas [960, 540]
+D_dev_lim1 v07 settle [0.0] canvas [960, 540]
+D_dev_lim1 v08 settle [0.0] canvas [960, 540]
+D_dev_lim1 v09 settle [0.0] canvas [960, 540]
+D_dev_lim1 v10 settle [0.0] canvas [960, 540]
+D_dev_lim1 v11 settle [0.0] canvas [960, 540]
+D_dev_lim1 v12 settle [0.0] canvas [960, 540]
+captured D_dev_lim1 12 poses 81.3 s; unsettled: [] errors: [] []
+== C1 walk2_dev mv=0&lim=0 vs walk2.html (full-frame PSNR per pose)
+{"made": "2026-11-30 21:56:31", "a": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/v12/cap/B_dev_mv0_lim0", "b": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/cap/k1_gs2d", "n": 12, "per_pose": {"v01": 100.0, "v02": 100.0, "v03": 100.0, "v04": 100.0, "v05": 100.0, "v06": 100.0, "v07": 100.0, "v08": 100.0, "v09": 100.0, "v10": 100.0, "v11": 100.0, "v12": 100.0}, "min": 100.0, "mean": 100.0, "rule": "full-frame PSNR of the 8-bit captures, 100 = identical"}
+== C2 walk2_dev default (mv=1, lim=0) still frames vs walk2.html
+{"made": "2026-11-30 21:56:31", "a": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/v12/cap/C_dev_default", "b": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/cap/k1_gs2d", "n": 12, "per_pose": {"v01": 100.0, "v02": 100.0, "v03": 100.0, "v04": 100.0, "v05": 100.0, "v06": 100.0, "v07": 100.0, "v08": 100.0, "v09": 100.0, "v10": 100.0, "v11": 100.0, "v12": 100.0}, "min": 100.0, "mean": 100.0, "rule": "full-frame PSNR of the 8-bit captures, 100 = identical"}
+== C3 walk2_dev lim=1 vs mv=0&lim=0: full frame (background colour and near plane differ by design)
+{"made": "2026-11-30 21:56:32", "a": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/v12/cap/B_dev_mv0_lim0", "b": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/v12/cap/D_dev_lim1", "n": 12, "per_pose": {"v01": 40.5632, "v02": 38.0665, "v03": 44.7643, "v04": 36.7361, "v05": 28.2477, "v06": 35.5458, "v07": 33.3346, "v08": 32.1809, "v09": 30.3591, "v10": 26.3275, "v11": 22.7181, "v12": 23.7981}, "min": 22.7181, "mean": 32.7202, "rule": "full-frame PSNR of the 8-bit captures, 100 = identical"}
+== C3 masked: only pixels where B (black background) has max channel > 8
+{"made": "2026-11-30 21:56:33", "a": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/v12/cap/B_dev_mv0_lim0", "b": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/v12/cap/D_dev_lim1", "n": 12, "per_pose": {"v01": 40.5775, "v02": 38.0628, "v03": 44.748, "v04": 36.8788, "v05": 28.3637, "v06": 35.5835, "v07": 34.3863, "v08": 32.5467, "v09": 34.7332, "v10": 28.4063, "v11": 27.2403, "v12": 27.894}, "min": 27.2403, "mean": 34.1184, "rule": "PSNR of the 8-bit captures over pixels where A max channel > 8 (A background left out), 100 = identical", "bgmask": 8, "kept_frac": {"v01": 0.99608, "v02": 0.99776, "v03": 0.9585, "v04": 0.92806, "v05": 0.95166, "v06": 0.99983, "v07": 0.9876, "v08": 0.99044, "v09": 0.98075, "v10": 0.88855, "v11": 0.95706, "v12": 0.98332}}
+== C3 render check: per pose, fraction of pixels whose max |pixel - modal colour of the image| > 8 (modal colour = background)
+B_dev_mv0_lim0 {"v01": {"scene_frac": 0.905, "modal_bgr": [210, 208, 205], "mean": 131.29}, "v02": {"scene_frac": 0.9885, "modal_bgr": [255, 255, 255], "mean": 110.9}, "v03": {"scene_frac": 0.9096, "modal_bgr": [55, 53, 47], "mean": 113.31}, "v04": {"scene_frac": 0.9253, "modal_bgr": [0, 1, 0], "mean": 83.76}, "v05": {"scene_frac": 0.9517, "modal_bgr": [0, 0, 0], "mean": 84.43}, "v06": {"scene_frac": 0.8516, "modal_bgr": [104, 108, 107], "mean": 109.32}, "v07": {"scene_frac": 0.9413, "modal_bgr": [212, 210, 206], "mean": 131.7}, "v08": {"scene_frac": 0.9904, "modal_bgr": [0, 0, 0], "mean": 93.74}, "v09": {"scene_frac": 0.9808, "modal_bgr": [0, 0, 0], "mean": 109.43}, "v10": {"scene_frac": 0.8886, "modal_bgr": [0, 0, 0], "mean": 82.6}, "v11": {"scene_frac": 0.9571, "modal_bgr": [0, 0, 0], "mean": 75.89}, "v12": {"scene_frac": 0.9833, "modal_bgr": [0, 0, 0], "mean": 105.1}}
+D_dev_lim1 {"v01": {"scene_frac": 0.9048, "modal_bgr": [210, 208, 205], "mean": 131.64}, "v02": {"scene_frac": 0.9883, "modal_bgr": [255, 255, 255], "mean": 111.46}, "v03": {"scene_frac": 0.9096, "modal_bgr": [55, 53, 47], "mean": 113.49}, "v04": {"scene_frac": 0.9266, "modal_bgr": [0, 1, 0], "mean": 84.15}, "v05": {"scene_frac": 0.9528, "modal_bgr": [0, 0, 0], "mean": 86.55}, "v06": {"scene_frac": 0.8516, "modal_bgr": [104, 108, 107], "mean": 110.51}, "v07": {"scene_frac": 0.9413, "modal_bgr": [212, 210, 206], "mean": 132.36}, "v08": {"scene_frac": 0.9899, "modal_bgr": [1, 1, 1], "mean": 94.92}, "v09": {"scene_frac": 0.9834, "modal_bgr": [100, 108, 108], "mean": 110.34}, "v10": {"scene_frac": 0.8961, "modal_bgr": [0, 1, 0], "mean": 84.94}, "v11": {"scene_frac": 0.9453, "modal_bgr": [100, 108, 108], "mean": 80.51}, "v12": {"scene_frac": 0.9168, "modal_bgr": [100, 108, 108], "mean": 109.37}}
+== D page info (bgLim, lim, near) from win.json
+{"splat_info": {"file": "walk2/gs2d_sh3.spz", "n": 1835526, "ext": true, "gs2d": true, "maxSh": 3, "lod": false, "lodre": false, "hasLod": false, "pr": 1, "cfg": {"pp": "default", "maxStdDev": 3, "minSortMs": 0, "prCap": 1.5, "moveLight": false, "moveSh": true, "uiOpaque": false}, "gl": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164E) Direct3D11 vs_5_0 ps_5_0, D3D11)", "lim": true, "bgLim": [0.4232, 0.4216, 0.3932]}, "errors_js": [], "page_errors": []}
+2026-11-30 21:56:41 v12 captures done, fps (C4)
+== C4 fps (gsm_viewer_perf.py fps, cycle v12; rows also appended to runs/realism_20261129/viewer/fps.jsonl)
+{"name": "walk2_base", "rep": 0, "frames": 479, "mean_fps": 4.92, "low1_fps": 1.51, "max_ms": 687.9, "warm_max_ms": 833, "switches": 0, "sw_max_ms": null, "n_over_50ms": 368, "canvas": [2560, 1440]}
+  gl ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164E) Direct3D11 vs_5_0 ps_5_0, D3D11) | gpu {'nvidia': '0 %, 46 MiB, 10.89 W', 'compute_apps': 2, 'cpu_pct': 4.6}
+{"name": "walk2_base", "rep": 1, "frames": 476, "mean_fps": 4.95, "low1_fps": 1.53, "max_ms": 729.3, "warm_max_ms": 674, "switches": 0, "sw_max_ms": null, "n_over_50ms": 371, "canvas": [2560, 1440]}
+  gl ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164E) Direct3D11 vs_5_0 ps_5_0, D3D11) | gpu {'nvidia': '0 %, 46 MiB, 10.95 W', 'compute_apps': 2, 'cpu_pct': 3.8}
+errors [] [] []
+{"name": "walk2_dev_default", "rep": 0, "frames": 485, "mean_fps": 13.89, "low1_fps": 5.37, "max_ms": 194.3, "warm_max_ms": 348, "switches": 3, "sw_max_ms": null, "n_over_50ms": 347, "canvas": [1280, 720]}
+  gl ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164E) Direct3D11 vs_5_0 ps_5_0, D3D11) | gpu {'nvidia': '0 %, 46 MiB, 10.60 W', 'compute_apps': 2, 'cpu_pct': 3.6}
+{"name": "walk2_dev_default", "rep": 1, "frames": 478, "mean_fps": 13.38, "low1_fps": 4.97, "max_ms": 208.4, "warm_max_ms": 223, "switches": 5, "sw_max_ms": null, "n_over_50ms": 346, "canvas": [1280, 720]}
+  gl ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164E) Direct3D11 vs_5_0 ps_5_0, D3D11) | gpu {'nvidia': '0 %, 46 MiB, 10.89 W', 'compute_apps': 2, 'cpu_pct': 5.5}
+errors [] [] []
+2026-11-30 22:05:58 v12 checks done
