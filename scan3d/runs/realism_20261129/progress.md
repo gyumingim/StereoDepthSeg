@@ -383,3 +383,4 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   < 0.21166) - it is redundant, not an extra hurdle; kept only as a reading. (4) "no drift detected" (a drift < ~0.003 cannot be
   excluded) instead of "no drift". (5) The T1 chunk-6 look for c02 was not done (moot after the floater-guard fail; said so).
 2026-12-01 03:55:59 ORCH alive (v7): c36 near miss + mechanism confirmed; META c02 applied; gates c37 (offer safety) + c02b (fair 3DGS); c30 running
+2026-12-01 04:06:25 ORCH alive (v7): usage-saving mode (coordinator: limit 88 %+). Queue to ~07:00 unattended: c30 -> c12t0/1 -> score -> c40t0/1 -> score -> c02bt0/1 -> score -> c37. --aniso-axes flag added to gsm_train.py (default off, CPU-checked equal).
