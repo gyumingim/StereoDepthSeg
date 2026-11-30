@@ -158,3 +158,9 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   Not acted on: none rejected. Note: gate header times typed by hand were 10-12 min ahead of the real clock (GATE_T1 "21:10" = 20:59 commit,
   c22 "21:00" = 20:48, c05cnl0 "21:15" = 21:05); git commit times are authoritative; from now on headers use date output.
 2026-11-30 21:16:11 ORCH alive (v6): twin2 training; queue = g2 noise -> c22 export/capture -> c27 twins; c25/c26 tooling being built
+- 2026-11-30 21:20:39 VERDICT c25 (ORCH v6, rule fixed in c25/GATE.md before the run; number check only): rolling shutter is NOT negligible. Gyro (499 Hz,
+  agrees with BA pose rates r=0.95): 48.0 % of the 494 keyframes have a first-to-last-row shift > 1 px at 960x540 (median 0.98, p90 2.2,
+  max 3.8 px; 33 % if the 6.54 ms skew covers the uncropped sensor height - assumption unverified). Rotation chunks: 100 % of frames, median
+  2.4-3.3 px. Rule (>= 10 %) -> a correction cycle is opened (c28, gate to be written before any run). Mostly yaw (40.7 % > 1 px).
+  Caveat: FFS depth here is temporal stereo from the same rolling-shutter frames, so depth is affected too (not measured).
+2026-11-30 21:20:39 ORCH alive (v6): c25 done (RS real); queue = twin2 -> g2 noise -> c26 -> c22 export/capture -> c27 twins
