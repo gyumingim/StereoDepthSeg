@@ -78,6 +78,8 @@ def build(out):
         ff = (F == 1) & np.isfinite(Z) & np.isfinite(Zm) & (Zm > 0.05) & (Z > 0.05)
         row = dict(kf=int(i), n_ffs_fit=int(ff.sum()), a=None, b=None, med_r_median_scale=None, med_r_fit=None,
                    n_cand=0, n_edge=0, n_viol=0, n_untestable=0, fill=0.0)
+        if TWO:
+            row.update(n_pre_clean=0, n_after_infront=0, n_twosided_drop=0, n_behind_confirmed_kept=0)
         if ff.sum() >= 2000:
             a, b, m0, m1 = robust_fit(Zm[ff], Z[ff]); row.update(a=a, b=b, med_r_median_scale=m0, med_r_fit=m1)
             if a > 0.2 and m1 <= 0.25:
@@ -91,6 +93,8 @@ def build(out):
                 if len(ys):
                     z = Zs[ys, xs]; Pw = backproject(ys, xs, z, T[ci], K)
                     viol = np.zeros(len(ys), bool); testable = np.zeros(len(ys), bool)
+                    if TWO:
+                        nbh = np.zeros(len(ys), np.int16); nag = np.zeros(len(ys), np.int16); dbh = np.full(len(ys), -np.inf)
                     for off in OFFS:
                         j = ci + off
                         if not 0 <= j < len(kf) or int(kf[j]) in EXCL:
@@ -98,7 +102,16 @@ def build(out):
                         Zb, Fb = ffs(kf[j]); zb, u, v, ok = project(Pw, T[j], K, W, H)
                         g = ok & (Fb[v, u] == 1) & np.isfinite(Zb[v, u]); zr = Zb[v, u]
                         testable |= g; viol |= g & (zb < zr - np.maximum(TOL_A, TOL_R * zr))
+                        if TWO:  # same tester g, same tolerance; behind = beyond the tester's FFS surface, agree = within tol
+                            tl = np.maximum(TOL_A, TOL_R * zr); bh = g & (zb > zr + tl)
+                            nbh += bh; nag += g & (np.abs(zb - zr) <= tl); dbh = np.where(bh, np.maximum(dbh, zb - zr), dbh)
                     drop = viol | ~testable; row["n_viol"] = int(viol.sum()); row["n_untestable"] = int((~testable).sum())
+                    if TWO:  # drop survivors that >= 1 tester sees from behind and no tester confirms
+                        k1 = ~drop; d2 = k1 & (nbh >= 1) & (nag == 0); cf = k1 & (nbh >= 1) & (nag >= 1)
+                        row.update(n_pre_clean=int(len(ys)), n_after_infront=int(k1.sum()), n_twosided_drop=int(d2.sum()),
+                                   n_behind_confirmed_kept=int(cf.sum()))
+                        TWO_D["drop"].append(dbh[d2].astype(np.float32)); TWO_D["keep_confirmed"].append(dbh[cf].astype(np.float32))
+                        drop |= d2
                     fill[ys[drop], xs[drop]] = False
                 Z = np.where(fill, Zs, Z).astype(np.float32); F = np.where(fill, 2, F).astype(np.uint8); row["fill"] = float(fill.mean())
         np.savez_compressed(out / f"{i:05d}.npz", Z=Z.astype(np.float32), F=F.astype(np.uint8), S=S_)
@@ -155,6 +168,28 @@ def measure(d, offs=OFFS, tol=(0.05, 0.05), mesh=True):
 # 11-30 ORCH v5 c05bnl: FUSE_EXCLUDE=<frames file> -> those keyframes are never used as free-space testers (leak-free twins)
 import os as _os
 EXCL = {int(x) for x in Path(_os.environ["FUSE_EXCLUDE"]).read_text().split()} if _os.environ.get("FUSE_EXCLUDE") else set()
+# 11-30 c05c: FUSE_TWOSIDED=1 -> after the in-front (free-space) drop, also drop a fill px when >= 1 tester (same testers g, same tol
+# max(TOL_A, TOL_R * Z_ffs_nb)) has it BEHIND its FFS depth (z_proj > Z_ffs_nb + tol) and NO tester agrees (|z_proj - Z_ffs_nb| <= tol).
+# Unset / != "1" -> code path, npz outputs and meta keys identical to before (docstring deliberately unchanged: meta["rules"] = __doc__).
+TWO = _os.environ.get("FUSE_TWOSIDED") == "1"
+TWO_D = {"drop": [], "keep_confirmed": []}  # per-px max behind distance (z_proj - Z_ffs_nb, m) over behind testers
+
+
+def twosided_meta(st):
+    c = np.load(DUMP / "cams.npz"); W, H = [int(v) for v in c["size"]]; npx = W * H
+    sh = lambda k: float(np.mean([x[k] / npx for x in st]))
+    dec = {}
+    for k, lst in TWO_D.items():
+        a = np.concatenate(lst) if lst else np.zeros(0, np.float32)
+        dec[k] = dict(n=int(len(a)), deciles_m=[float(q) for q in np.percentile(a, np.arange(0, 101, 10))] if len(a) else [])
+    return dict(tolerance="max(%g m, %g * Z_ffs_nb)" % (TOL_A, TOL_R), offsets=list(OFFS), excluded_testers=len(EXCL),
+                fill_share_before_cleaning=sh("n_pre_clean"), fill_share_after_infront=sh("n_after_infront"),
+                fill_share_after_twosided=float(np.mean([x["fill"] for x in st])),
+                n_twosided_drop_px=int(sum(x["n_twosided_drop"] for x in st)),
+                n_behind_confirmed_kept_px=int(sum(x["n_behind_confirmed_kept"] for x in st)),
+                behind_dist_m_deciles=dec,
+                note="before_cleaning = after z range + valid area + edge rule, before cross-view checks; shares = mean over all kf of "
+                     "px / (W*H) like fill_share; behind distance = max over behind testers of z_proj - Z_ffs_nb; deciles = p0,p10..p100")
 
 
 def main():
@@ -177,6 +212,8 @@ def main():
                 drop_counts_px=dict(candidates_after_z=int(cand), edge_rule=int(edge), freespace_violation=int(viol), no_testable_neighbour_only=int(unt),
                                     note="violation and untestable overlap = 0 by construction (violation needs a testable neighbour)"),
                 per_view=[dict(x, c05_scale=c05pv.get(x["kf"], {}).get("scale"), c05_fill=c05pv.get(x["kf"], {}).get("fill")) for x in st])
+    if TWO:
+        meta["twosided"] = twosided_meta(st); print("TWOSIDED", json.dumps(meta["twosided"]), flush=True)
     if "--no-measure" not in sys.argv:
         t0 = time.time(); mm = {}
         for nm, d in (("c05b", out), ("c05", C05)):

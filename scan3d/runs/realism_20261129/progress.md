@@ -137,3 +137,4 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   Executed now, amended: the training track shrinks to the c05 line (one more cycle c05c = two-sided fill check, aimed at the measured
   'behind' defect) + G2 noise (twin2) + a 10k-screen validation + the never-run ladder step c02; the viewer track (B11 limits, real-viewer
   morning pick) starts tonight. Full plan: scan3d_handoff/ideas/fable_lead_plan_20261130.md (gates for new cycles are written before runs).
+2026-11-30 20:57:55 ORCH alive (v6): c22 viewer tooling + c05c fuse option built by workers; writing plan; queue check
