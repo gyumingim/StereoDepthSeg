@@ -176,3 +176,10 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   from the same frames may have absorbed part; readout may cover fewer rows) - estimate. Not re-tuned after the fact; a follow-up would be a
   NEW cycle with s fitted on one half of the pairs and tested on the other (low priority, small n).
 2026-11-30 21:48:28 ORCH alive (v6): usage-saving mode (limit near); c22 capture finishing; c28 stage A FAIL logged
+- 2026-11-30 21:52:48 VERDICT c22 (ORCH v6, rule in c22/GATE.md, clear -> number check only): controls hold - K1 re-export = existing viewer file
+  (same raw bytes, captures identical), K2 repeat capture identical, K3 SD_GV (5 base seeds, 24 poses) lpips 0.00137 / psnr 0.092 dB.
+  c05b HOLDS IN THE VIEWER: Spark capture vs photo, c05b - base_s0 lpips -0.0127 (-9.2 SD), psnr +0.69 dB; c05s1 - base_s1 lpips -0.0134
+  (-9.8 SD), +0.59 dB. Spark itself costs every map about lpips +0.004 and -0.57 dB vs gsplat (36 dB Spark-vs-gsplat). Limits: the 24 photo
+  poses are G1 frames (1-2 cm from training photos) - this is G1 seen through the viewer, not off-path quality; 1 capture per map.
+  -> GV is adopted as a ruler; morning stills are Spark captures. c05b stays the user's pick (not promoted by rule).
+  META for c22/c25/c28 not run: usage-saving mode ordered by the coordinator (limit 82 %+); to be done by the next orchestrator after reset.

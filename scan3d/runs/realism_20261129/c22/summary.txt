@@ -1,0 +1,17 @@
+GV summary 2026-11-30 21:52:05 | files: 7
+name         n         spark_vs_photo_lpips          spark_vs_photo_psnr        gsplat_vs_photo_lpips         gsplat_vs_photo_psnr     spark_vs_gsplat_psnr_all spark_vs_gsplat_psnr_all_min
+base_s0     24                      0.15797                     26.31061                      0.15396                     26.88386                     36.16833                     30.58370
+base_s1     24                      0.15971                     26.29628                      0.15614                     26.86822                     36.16548                     30.94610
+base_s2     24                      0.16017                     26.18795                      0.15645                     26.73975                     36.12286                     30.81880
+base_s3     24                      0.16057                     26.28642                      0.15705                     26.82509                     36.25341                     30.84220
+base_s4     24                      0.15748                     26.44484                      0.15390                     26.99450                     36.15699                     29.28090
+c05b        24                      0.14529                     27.00272                      0.14066                     27.61897                     36.20150                     30.88280
+c05s1       24                      0.14628                     26.88915                      0.14211                     27.52105                     36.33920                     31.08260
+SD_GV over ['base_s0', 'base_s1', 'base_s2', 'base_s3', 'base_s4'] (ddof 1)
+  spark_vs_photo_lpips: SD_GV 0.001374  values [0.15797, 0.15971, 0.16017, 0.16057, 0.15748]
+  spark_vs_photo_psnr: SD_GV 0.091799  values [26.31061, 26.29628, 26.18795, 26.28642, 26.44484]
+  c05b-base_s0: {"spark_vs_photo_lpips": {"diff": -0.01268, "in_sd_gv": -9.229}, "spark_vs_photo_psnr": {"diff": 0.69211, "in_sd_gv": 7.539}, "gsplat_vs_photo_lpips": {"diff": -0.0133, "in_sd_gv": -9.68}, "gsplat_vs_photo_psnr": {"diff": 0.73511, "in_sd_gv": 8.008}}
+  c05s1-base_s1: {"spark_vs_photo_lpips": {"diff": -0.01343, "in_sd_gv": -9.774}, "spark_vs_photo_psnr": {"diff": 0.59287, "in_sd_gv": 6.458}, "gsplat_vs_photo_lpips": {"diff": -0.01403, "in_sd_gv": -10.211}, "gsplat_vs_photo_psnr": {"diff": 0.65283, "in_sd_gv": 7.112}}
+  pair_base_s0__base_s0_rep: n 36 min 100.0 mean 100.0
+  pair_k1_gs2d__base_s0: n 12 min 100.0 mean 100.0
+note: gsplat_* diffs are expressed in units of the Spark SD_GV of the same metric
