@@ -353,7 +353,10 @@ def score(outdir, maps, lock=False):
         del mp; torch.cuda.empty_cache()
 
 
-def g2(outdir, maps):
+def g2(outdir, maps, lock=False):
+    """G2 on the held chunk frames. 11-30 ORCH v5 (Fable c14 check): only the OPEN chunks unless lock=True (cmd g2lock, morning only);
+    adds psnr_al = PSNR after a per-frame per-channel affine colour fit render->photo on valid px (removes exposure / tint offsets,
+    record + c14t gate); per-chunk means in chunks_mean."""
     import torch
     import lpips
     check_frozen(); ch = json.loads((RV / "chunks.json").read_text()); _, TF = partner_frames(); PA = np.load(POSES_ALL)
@@ -362,17 +365,29 @@ def g2(outdir, maps):
     lp = lpips.LPIPS(net="alex", verbose=False).cuda(); outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
     for nm, p in maps.items():
         mp = Map(p); res = {}
-        for c in ch["chunks"]:
+        for ci, c in enumerate(ch["chunks"]):
+            if (c["box"] == "lock") != lock:
+                continue
             for f in c["test_frames"]:
                 rgb, _, _ = mp.render(np.linalg.inv(TF[f]), K, ed=False)
                 g = torch.from_numpy(cv2.cvtColor(cv2.imread(str(REC_IMG / f"{f:05d}.jpg")), cv2.COLOR_BGR2RGB)).float().div(255).cuda()
                 xm = rgb * mt + g * (1 - mt); x, y = xm.permute(2, 0, 1)[None], g.permute(2, 0, 1)[None]
                 se = (((rgb - g) ** 2).mean(-1) * mt[..., 0]).sum() / mt.sum()
-                res.setdefault(c["box"], []).append(dict(frame=f, kind=c["kind"], lpips=float(lp(x * 2 - 1, y * 2 - 1)), psnr=float(-10 * torch.log10(se))))
+                vv = mt[..., 0] > 0.5; A = rgb[vv]; B = g[vv]; ral = torch.empty_like(A)
+                for k in range(3):
+                    X = torch.stack([A[:, k], torch.ones_like(A[:, k])], 1); sol = torch.linalg.lstsq(X, B[:, k:k + 1]).solution
+                    ral[:, k] = (X @ sol)[:, 0]
+                sal = ((ral - B) ** 2).mean()
+                res.setdefault(c["box"], []).append(dict(frame=f, chunk=ci, kind=c["kind"], lpips=float(lp(x * 2 - 1, y * 2 - 1)),
+                                                         psnr=float(-10 * torch.log10(se)), psnr_al=float(-10 * torch.log10(sal))))
         o = dict(made=now(), map=p, name=nm, info=mp.info)
         for b, v in res.items():
-            o[b] = dict(lpips=float(np.mean([x["lpips"] for x in v])), psnr=float(np.mean([x["psnr"] for x in v])), n=len(v), per=v)
-        (outdir / f"{nm}_g2.json").write_text(json.dumps(o, indent=1)); print(nm, {b: {k: o[b][k] for k in ("lpips", "psnr", "n")} for b in res}, flush=True)
+            cm = {str(ci): {m: float(np.mean([x[m] for x in v if x["chunk"] == ci])) for m in ("lpips", "psnr", "psnr_al")}
+                  for ci in sorted({x["chunk"] for x in v})}
+            o[b] = dict(lpips=float(np.mean([x["lpips"] for x in v])), psnr=float(np.mean([x["psnr"] for x in v])),
+                        psnr_al=float(np.mean([x["psnr_al"] for x in v])), n=len(v), chunks_mean=cm, per=v)
+        (outdir / f"{nm}_g2{'_lock' if lock else ''}.json").write_text(json.dumps(o, indent=1))
+        print(nm, {b: {k: o[b][k] for k in ("lpips", "psnr", "psnr_al", "n")} for b in res}, flush=True)
         del mp; torch.cuda.empty_cache()
 
 
@@ -401,11 +416,11 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "build":
         build()
-    elif cmd in ("score", "lock", "g2"):
+    elif cmd in ("score", "lock", "g2", "g2lock"):
         maps = dict(s.split("=", 1) for s in sys.argv[3:])
         if cmd == "score":
             score(sys.argv[2], maps)
         elif cmd == "lock":
             score(sys.argv[2], maps, lock=True); lock_g1(sys.argv[2], maps)
         else:
-            g2(sys.argv[2], maps)
+            g2(sys.argv[2], maps, lock=(cmd == "g2lock"))
