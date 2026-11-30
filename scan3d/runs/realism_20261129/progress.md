@@ -312,3 +312,20 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   gate c35/GATE.md) is the deciding step. Page boxes that called my own number check "independent" are relabelled.
 2026-12-01 02:19:55 ORCH alive (v7): META c24/c31 applied; c33 demoted to a reading, c35 gate written; twin0r training
 2026-12-01 02:27:05 ORCH alive (v7): c35 script written (untested: captures + GPU scoring), queued after cmd_score_twin0r; page corrections for c24/c31 done
+2026-12-01 02:36:07 ORCH alive (v7): twin0r done?; c33/score/c35 next
+- 2026-12-01 02:38:48 VERDICT twin0r control (ORCH v7, rule twin0r/GATE.md as written): LINE EXCEEDED by a hair - twin0r vs twin0 (same seed, same args)
+  G2 open d_lpips +0.00453 (line 0.00444); chunks 1 / 4 +0.0128 / +0.0142; psnr_al +0.008 dB; G3 terms all inside 3 SD.
+  Cause looked up as the rule demands: NOT code drift - git diff 98a65bc5..HEAD of gsm_train.py is a no-op with the new flags off
+  (img-masks / grow-grad2d paths only), step-0 loss identical, losses differ from step 500 on = GPU run-to-run nondeterminism.
+  So "same seed" does not reproduce a run: a same-seed re-run differs as much as another seed (2.2 x the frozen SD of a difference).
+  The 4 baseline runs (twin s0, s1, s2, twin0r) G2 lpips 0.2149 / 0.2163 / 0.2163 / 0.2194: SD 0.0019 (frozen pooled SD 0.00148, 6 df).
+  My line in the twin0r gate was mis-scaled (a difference of two runs has sqrt(2) x SD; 3 x that = 0.0063) - disclosed, not re-judged.
+  Consequences: (1) c05c and c27 re-read against the pooled 4-run baseline: c05c -0.0016, c27 +0.0044, c05bnl -0.0162 -> both FAIL verdicts
+  stand (no gain), but c27 "clearly worse" is softened to "not better; worse by about the run-to-run noise" (2.3 SD of one run).
+  (2) seed pairing in T1 carries no information; the mean rule is unaffected. (3) forward-only, written into c02t0/GATE.md BEFORE c02t
+  starts: c02 must pass T1 as written AND the pooled-baseline reading (mean of arms - mean of the 4 baseline runs < -0.0047 =
+  3 x updated pooled SD 0.00179 x sqrt(1/2 + 1/4)). The frozen noise file is not edited.
+- 2026-12-01 02:38:48 READING c33 (demoted before its run, opens nothing): gsplat flat-3DGS of the viewer file does NOT reproduce the Spark capture
+  (D-vs-C 33.6 dB classic, 35.6 antialiased, 37.8 with eps2d 0; B-vs-C is 36.9). Useful side fact: the default 0.3 px dilation costs the
+  flat render a lot (lpips 0.170 -> 0.159 without it). c35 (Spark x gsplat matrix) is running.
+2026-12-01 02:38:49 ORCH alive (v7): twin0r verdict logged (run-to-run noise, not code drift); c35 captures running; c02t next

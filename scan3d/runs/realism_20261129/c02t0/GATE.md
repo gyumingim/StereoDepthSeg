@@ -21,3 +21,9 @@ rung is NOT closed on gsplat numbers alone: a 3DGS export + GV comparison (c02_s
 as its own gated step first. A clear loss (mean d_lpips > +0.0044) or a floater-guard failure closes the rung as written.
 Code-drift note: twins were trained on the ~14:00 gsm_train.py, this run uses the current file; control run twin0r (same args as twin0,
 current code) is queued before c02t and judged by twin0r/GATE.md.
+
+## ADDENDUM 2026-12-01 02:38:48 (ORCH v7, BEFORE c02t0 starts; from the twin0r control)
+A same-seed re-run (twin0r) differs from twin0 by +0.0045 lpips = GPU run-to-run noise; seeds do not pair runs. Forward-only extra condition,
+it can only make passing harder: c02 passes only if (i) T1 as written holds AND (ii) mean G2 open lpips of the two c02 arms minus the mean of
+the four baseline runs (twin_s0, twin_s1, twin_s2, twin0r) < -0.0047 (3 x pooled SD 0.00179 incl. twin0r x sqrt(1/2 + 1/4)).
+The tie rule uses the same pooled-baseline difference (|d| < 0.0047).

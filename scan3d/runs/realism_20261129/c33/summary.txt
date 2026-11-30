@@ -1,0 +1,10 @@
+c33 flat-3DGS check (base_s0, 24 GV photo poses)  made 2026-12-01 02:36:04  runtime 10.6 s  (r_c33_flat.py)
+inputs: gv_base_s0_sh3.spz (sha 0c42af27df65), captures /home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/cap/base_s0, c31 /home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c31/gap.json
+flat axis = 2 (all u8 0 in file), set to 1e-06 m; control K: D1 repeat min 100.00 dB (>= 80.0), B 26.8711 vs c31 26.8711 (+0.0000 dB, <= 0.01) PASS
+vs photo  B 2DGS decoded : LPIPS 0.15457 PSNR 26.8711
+          C Spark capture: LPIPS 0.15797 PSNR 26.3106   B-C image 36.85 dB (min 30.67)
+variant  mode          eps2d        PSNR      LPIPS    dPSNR vs C  D-C mean/min     D-B mean/min
+  D1     classic       default 0.3  26.3544  0.16955  +0.0438     33.61 / 29.20    36.90 / 33.49
+  D2     antialiased   default 0.3  26.4948  0.17885  +0.1842     35.61 / 30.98    37.95 / 31.55
+  D3     classic       0.0          26.5741  0.15867  +0.2635     37.79 / 31.04    40.48 / 30.84
+DECISION: case=c d_star=D3 D*-C 37.79 dB, D* - C vs photo +0.2635 dB (within 0.15: False) open_c34=False queue_c35=True
