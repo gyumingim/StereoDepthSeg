@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뷰어 끊김 작업</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f2;--fg:#1c1c1a;--mut:#66665f;--card:#fff;--line:#dcdcd5;--acc:#2f6fd6;--ok:#1f8a4c;--no:#c0452f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ececea;--mut:#a2a29b;--card:#1f1f1e;--line:#3a3a37;--acc:#82b2ff;--ok:#5cc98a;--no:#f08a73}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ececea;--mut:#a2a29b;--card:#1f1f1e;--line:#3a3a37;--acc:#82b2ff;--ok:#5cc98a;--no:#f08a73}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:28px 0 8px}
+.mut{color:var(--mut);font-size:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.concl li{margin:4px 0}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}.wrap{overflow-x:auto}.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+img{max-width:100%;border-radius:8px;border:1px solid var(--line)}code{font-size:12.5px}
+</style></head><body><main>
+<h1>뷰어(walk2) 끊김 · 폰 파일 작업</h1>
+<div class="mut">녹화 121801 · 갱신 <span id="upd">2026-11-30 12:00</span> · 모든 fps 는 <b>헤드리스 Edge + AMD 내장 GPU</b> 값 (RTX 5080 도, 폰도 아님)</div>
+
+<div class="card concl"><b>결론 (지금까지)</b><ul>
+<li><b>픽셀 비율 상한 2 → 1.5 채택.</b> 전체 파일(184만 점) 평균 5.0 → 7.4 fps, 가장 느린 1% 1.5 → 2.3 fps (내장 GPU). 기준 화면(12장)에는 영향 없음.</li>
+<li><b>maxStdDev √8 은 채택 안 함.</b> 12장 PSNR 이 0.26 dB 떨어짐 (규칙: 0.2 dB 미만). fps 이득도 없음.</li>
+<li>정렬 간격 33 ms, 불투명 UI(흐림 제거)는 내장 GPU 에서 차이가 안 보임 → 번갈아 재는 시험 진행 중.</li>
+<li>오전 E0 의 "76 fps" 는 <b>측정 오류</b>: vsync 끄는 옵션 때문에 헤드리스 화면이 GPU 를 안 기다림 (중간값 0.2 ms, 한 번 52초 멈춤). 실제는 약 5 fps.</li>
+<li>"움직일 때 가볍게"(mv=1) 가 멈추던 원인 찾음: Spark 2.4 에 없는 함수(<code>splat.setMaxSh</code>)를 불러 화면 루프가 죽음. 고쳤고 다시 재는 중.</li>
+<li>화면 아래 안내 칸에 그래픽 이름(GL_RENDERER)과 내장 GPU 경고가 보임 (헤드리스 화면에서 확인, 아래 그림).</li>
+</ul></div>
+
+<h2>주기별 결과</h2>
+<div class="mut">규칙: 12장 PSNR 하락 0.2 dB 미만 <b>그리고</b> fps 평균·1% 최저가 안 낮아짐. 잡음: 같은 설정 4번 반복 평균 4.98~5.30, 한 시간 뒤 4.85 (흔들림 약 ±0.2).</div>
+<div class="card wrap"><table>
+<tr><th>주기</th><th>바꾼 것</th><th>fps 평균 / 1% 최저</th><th>12장 PSNR (전체/경로/경로 밖)</th><th>판정</th></tr>
+<tr><td>V0</td><td>기준 (std 3, 정렬 0, 비율 2, 흐린 UI)</td><td class="num">5.2/1.6 · 5.0/1.6 · 4.9/1.4</td><td class="num">35.51 / 35.76 / 35.27</td><td>기준</td></tr>
+<tr><td>V1</td><td>maxStdDev 3 → √8</td><td class="num">5.2/1.5</td><td class="num">35.25 / 35.49 / 35.01</td><td class="no">안 씀 (−0.26 dB)</td></tr>
+<tr><td>V2</td><td>정렬 간격 0 → 33 ms</td><td class="num">4.9/1.4</td><td class="num">35.51 (같음)</td><td>보류 (차이 없음, A/B 중)</td></tr>
+<tr><td>V3</td><td>UI 흐림 제거</td><td class="num">4.9/1.5</td><td class="num">영향 없음</td><td>보류 (차이 없음, A/B 중)</td></tr>
+<tr><td>V4</td><td>픽셀 비율 상한 1.5</td><td class="num">7.4/2.3</td><td class="num">영향 없음*</td><td class="ok">채택</td></tr>
+<tr><td>V4b</td><td>픽셀 비율 상한 1.0</td><td class="num">11.9/4.7</td><td class="num">영향 없음*</td><td>기본 아님 (움직일 때만 쓰는 후보)</td></tr>
+<tr><td>V5</td><td>움직일 때 비율 1 + SH1</td><td colspan="3">버그 고친 뒤 재는 중</td></tr>
+</table>
+<div class="mut">* 12장 자는 960×540, 픽셀 비율 1 로 찍으므로 비율 상한의 화질 영향은 잴 수 없음. 고해상도 화면에서 아주 약간 흐려질 수 있음 (추정).</div></div>
+
+<h2>폰 파일</h2>
+<div class="card">기여도 계산(RTX 필요)은 학습 대기열 <code>cmd_viewer_contrib</code> 로 기다리는 중. 그 전에 지금 규칙 파일들(40만/80만/120만, SH 절단/SH3)의 12장 PSNR 을 재는 중.</div>
+
+<h2>그래픽 표시 (헤드리스 화면에서 확인)</h2>
+<img src="view_compare/perf/gpu_hint_V0.jpg" alt="안내 칸의 내장 GPU 경고와 GL_RENDERER">
+
+<h2>파일</h2>
+<div class="mut">뷰어 <code>walk2.html</code> · 원자료 <code>runs/realism_20261129/viewer/fps.jsonl</code>, <code>progress.md</code> · 12장 <code>view_compare/perf/&lt;주기&gt;/metrics.json</code></div>
+</main></body></html>

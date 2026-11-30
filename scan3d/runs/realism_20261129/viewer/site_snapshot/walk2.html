@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>둘러보기 121801 v2</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f4f1;--fg:#1c1c1a;--mut:#64645f;--card:rgba(255,255,255,.9);--line:#d6d6cf;--acc:#2f6fd6;--gen:#b98ad9;--pl:#e59a3c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121212;--fg:#ececea;--mut:#a3a39d;--card:rgba(28,28,28,.88);--line:#3a3a38;--acc:#82b2ff}}
+:root[data-theme="dark"]{--bg:#121212;--fg:#ececea;--mut:#a3a39d;--card:rgba(28,28,28,.88);--line:#3a3a38;--acc:#82b2ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;color:var(--fg);font:14px/1.45 system-ui,"Malgun Gothic",sans-serif;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#c{position:fixed;inset:0;touch-action:none}
+#c canvas{display:block;width:100%;height:100%}
+body.cmp .ui,body.cmp #joy{display:none!important}
+.ui{position:fixed;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.uiop .ui{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--cardop)}   /* opaque UI (no per-frame blur of the WebGL canvas) */
+:root{--cardop:#ffffff}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cardop:#1c1c1c}}:root[data-theme="dark"]{--cardop:#1c1c1c}
+#bar{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#bar b.t{font-size:14px;margin:0 6px 0 4px;white-space:nowrap}
+button{font:inherit;font-size:13px;padding:6px 11px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button.on{background:var(--acc);color:#fff}
+#gen.on{border-color:var(--gen);color:var(--gen)}
+#hint{left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));padding:6px 12px;font-size:12.5px;color:var(--mut);max-width:min(560px,calc(100vw - 24px));text-align:center}
+#hint b{color:var(--fg)}
+#q{display:inline-block;padding:0 7px;border-radius:9px;font-weight:600;color:#fff;margin-right:4px}
+#legend{display:none;font-size:12px;color:var(--mut);padding:2px 6px;width:100%}
+#legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 6px}
+#load{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;min-width:260px;text-align:center}
+#load .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+#load .bar div{height:100%;width:0;background:var(--acc);transition:width .2s}
+#map{right:max(8px,env(safe-area-inset-right));bottom:max(52px,calc(env(safe-area-inset-bottom) + 44px));padding:4px;cursor:pointer}
+#map canvas{display:block;width:190px;height:auto;border-radius:8px;touch-action:none}
+#map.big{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);cursor:crosshair}
+#map.big canvas{width:min(92vw,calc(86vh * var(--ar,1.19)));}
+#map .cap{font-size:11.5px;color:var(--mut);padding:2px 4px 0;text-align:center}
+#map.hide{display:none}
+#joy{position:fixed;z-index:6;left:max(18px,env(safe-area-inset-left));bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px));width:116px;height:116px;border-radius:50%;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);display:none;touch-action:none}
+#joy div{position:absolute;left:38px;top:38px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55)}
+body.touch #joy{display:block}
+#help{display:none;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;max-width:min(460px,calc(100vw - 32px));font-size:13.5px}
+#help h3{margin:0 0 6px;font-size:15px}#help ul{margin:4px 0 8px;padding-left:18px}#help li{margin:2px 0}
+#err{color:#e0624a}
+#gpu{font-size:11.5px;margin-top:2px}#gpu.warn{color:#e0624a;font-weight:600}
+@media (max-width:640px){#bar b.t{display:none}button{padding:6px 9px}#map canvas{width:130px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.js"}}</script>
+</head><body>
+<div id="c"></div>
+<div id="bar" class="ui">
+  <b class="t">둘러보기 · 121801 · v2</b>
+  <span class="seg"><button id="mSplat" class="on" title="T">사진처럼 (가우시안)</button><button id="mMesh" title="T">메시 (뼈대)</button></span>
+  <button id="gen" title="G">생성된 면</button>
+  <button id="fadeB" title="F">경로 밖 흐리게</button>
+  <button id="mapB" title="M">지도</button>
+  <button id="prev" title="P">◀ 지점</button><button id="next" title="N">지점 ▶</button>
+  <button id="qual" title="품질 바꾸면 다시 불러옴"></button>
+  <button id="helpB">?</button>
+  <div id="legend"><i style="background:var(--gen)"></i>보라 = 안 보인 벽을 방 구조로 메운 면 (측정 아님) <i style="background:var(--pl)"></i>주황 = 바닥·책상에 맞춘 평면 (책상 구역만)</div>
+</div>
+<div id="load" class="ui"><div id="lt">준비 중…</div><div class="bar"><div id="lb"></div></div><div id="err"></div></div>
+<div id="map" class="ui hide"><canvas id="mc"></canvas><div class="cap" id="mcap">지도: 누르면 크게 · 크게 본 상태에서 점 누르면 이동</div></div>
+<div id="joy"><div></div></div>
+<div id="hint" class="ui"><span id="q"></span><span id="ht">파란 점 = 휴대폰이 사진을 찍은 곳. 점을 누르면 그 자리·그 방향으로 이동합니다.</span><div id="gpu"></div></div>
+<div id="help" class="ui"><h3>조작</h3><ul>
+<li><b>컴퓨터</b>: 드래그 = 둘러보기 · W A S D / 화살표 = 걷기 · Shift = 빠르게 · 점 클릭 = 이동 · N / P = 다음/이전 지점 · T = 가우시안/메시 · G = 생성된 면 · F = 경로 밖 흐리게 · M = 지도</li>
+<li><b>휴대폰</b>: 왼쪽 아래 원 = 걷기 · 화면 드래그 = 둘러보기 · 점 탭 = 이동</li>
+<li>눈높이 1.5 m, 바닥을 따라 걷고 벽·가구는 대략 막습니다. 바닥·벽 막기와 지도는 메시에서 만든 5 cm 격자를 씁니다 (메시는 숨은 뼈대, "메시 (뼈대)" 를 누르면 보임).</li>
+<li>"경로 밖 흐리게" = 촬영 경로에서 3 m 넘게 떨어진 가우시안을 서서히 지움 (4 m 에서 0). 안 찍힌 곳의 얼룩을 줄입니다.</li>
+<li><b>촬영 지점 근처에서 원래 방향</b>을 볼 때 가장 사진 같습니다. 옆·뒤를 보거나 지점에서 멀어지면 흐려지거나 구멍·떠 있는 얼룩이 보일 수 있습니다 (왼쪽 위 표시: 좋음/보통/나쁨).</li>
+<li>보라색 "생성된 면"은 찍지 못한 벽을 방 구조로 메운 가짜 면입니다. 측정값이 아닙니다.</li></ul>
+<div style="color:var(--mut);font-size:12px" id="meta"></div><button id="helpX" style="margin-top:8px">닫기</button></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {SparkRenderer, SplatMesh} from '@sparkjsdev/spark';
+
+const $ = id => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+const BAKE = P.get('bake') === 'map';
+const CMP = P.has('cmp');                       // headless compare mode: no UI, no dots, black background, camera set by __cvLock
+if (CMP) document.body.classList.add('cmp');
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (isTouch) document.body.classList.add('touch');
+const lite = P.has('q') ? P.get('q') === 'lite' : (isTouch || Math.min(screen.width, screen.height) < 700);
+const GS2D = P.get('gs') !== '3d';               // Spark 2DGS surfel mode (default) or flat 3DGS (?gs=3d)
+const EXT = P.has('ext') ? P.get('ext') === '1' : !lite;   // float32 centres (desktop) or 16-bit packed (phone)
+const EYE = 1.5, SPEED = 1.1, RAD = 0.12;
+// ---------- viewer settings (defaults below; URL knobs are for the headless fps / quality measurements only)
+const CFG = {pp: 'default', maxStdDev: 3, minSortMs: 0, prCap: 2, moveLight: false, moveSh: true, uiOpaque: false};
+const num = (k, d) => P.has(k) ? +P.get(k) : d;
+if (P.has('ui')) CFG.uiOpaque = P.get('ui') === 'op'; if (CFG.uiOpaque) document.body.classList.add('uiop');   // ui=op opaque, ui=blur old
+if (P.has('pp')) CFG.pp = P.get('pp');
+CFG.maxStdDev = num('std', CFG.maxStdDev); CFG.minSortMs = num('msort', CFG.minSortMs); CFG.prCap = num('prcap', CFG.prCap);
+if (P.has('mv')) CFG.moveLight = P.get('mv') === '1'; if (P.has('mvsh')) CFG.moveSh = P.get('mvsh') === '1';
+const LOD = P.get('lod') === '1', LODRE = P.get('lodre') === '1';
+window.__walk = {ready: false, errors: [], cfg: CFG};
+addEventListener('error', e => window.__walk.errors.push(String(e.message)));
+
+// ---------- data
+let D;
+try { D = await (await fetch('walk/walk_data.json')).json(); }
+catch (e) { $('err').textContent = '자료를 못 읽음: walk/walk_data.json'; throw e; }
+const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const G = D.grid, code = b64(G.code_b64), floorMM = new Int16Array(b64(G.floor_y_mm_b64).buffer);
+const gi = (x, z) => { const ix = Math.floor((x - G.x0) / G.cell), iz = Math.floor((z - G.z0) / G.cell);
+  return (ix < 0 || iz < 0 || ix >= G.nx || iz >= G.nz) ? -1 : iz * G.nx + ix; };
+const codeAt = (x, z) => { const i = gi(x, z); return i < 0 ? 0 : code[i]; };
+function floorAt(x, z) { let s = 0, n = 0;        // 3x3 mean of cell floor heights (y down)
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const i = gi(x + dx * G.cell, z + dz * G.cell); if (i >= 0) { s += floorMM[i]; n++; } }
+  return n ? s / n / 1000 : D.floor_plane.y_at_origin; }
+const CAPS = D.captures;
+const MX0 = G.x0, MZ0 = G.z0, MX1 = G.x0 + G.nx * G.cell, MZ1 = G.z0 + G.nz * G.cell;
+
+// ---------- three
+const renderer = new THREE.WebGLRenderer({antialias: false, preserveDrawingBuffer: BAKE, powerPreference: CFG.pp});
+const PR0 = P.has('pr') ? +P.get('pr') : BAKE ? 1 : Math.min(devicePixelRatio, isTouch ? 1.5 : CFG.prCap);   // base pixel ratio
+renderer.setPixelRatio(PR0);
+const GLR = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info');
+  return String(e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); } catch (e) { return '?'; } })();
+const IGPU = /Radeon\(TM\) Graphics|Radeon Graphics|Intel|UHD Graphics|Iris|SwiftShader|Basic Render|llvmpipe/i.test(GLR) && !/Adreno|Mali|Apple/i.test(GLR);
+window.__walk.gl = GLR; window.__walk.igpu = IGPU;
+{ const el = document.getElementById('gpu'); el.textContent = (IGPU ? '주의: 내장 그래픽으로 그리는 중 → 끊길 수 있음. Windows 설정 → 디스플레이 → 그래픽 에서 이 브라우저를 "고성능" 으로. ' : '그래픽: ') + GLR;
+  el.classList.toggle('warn', IGPU); }
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+$('c').appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(CMP ? 0x000000 : 0x151515);
+const cam = new THREE.PerspectiveCamera(60, 1, 0.03, 80); cam.up.set(0, -1, 0);   // world y points down (ba2 / OpenCV frame)
+const meshGroup = new THREE.Group(), genGroup = new THREE.Group(); scene.add(meshGroup, genGroup); genGroup.visible = false;
+function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); cam.aspect = w / h;
+  const hf = 70 * Math.PI / 180, vf = 2 * Math.atan(Math.tan(hf / 2) / cam.aspect);   // keep >= 70 deg across on portrait phones
+  cam.fov = Math.max(55, Math.min(80, vf * 180 / Math.PI)); cam.updateProjectionMatrix(); }
+if (!BAKE) { addEventListener('resize', size); size(); }
+
+// ---------- loading UI
+const loads = {};
+function showLoad() { const ks = Object.keys(loads).filter(k => loads[k].p < 100);
+  if (!ks.length) { $('load').style.display = 'none'; return; }
+  $('load').style.display = ''; const k = ks[0]; $('lt').textContent = loads[k].label + ' ' + Math.round(loads[k].p) + '%'; $('lb').style.width = loads[k].p + '%'; }
+const setLoad = (k, label, p) => { loads[k] = {label, p}; showLoad(); };
+
+// ---------- mesh (lazy) + generated faces
+let meshState = 0;   // 0 none, 1 loading, 2 ready
+function loadMesh(cb) {
+  if (meshState) { if (meshState === 2 && cb) cb(); return; }
+  meshState = 1; setLoad('mesh', '메시 불러오는 중 (60 MB)', 0);
+  new GLTFLoader().load('tex_121801_ffsonly2_tex.glb', g => {
+    g.scene.traverse(o => { if (o.isMesh) { const m = o.material; o.material = new THREE.MeshBasicMaterial({map: m.map, vertexColors: !m.map, side: THREE.DoubleSide}); } });
+    meshGroup.add(g.scene); meshState = 2; setLoad('mesh', '', 100); window.__walk.meshReady = true; if (cb) cb();
+  }, e => { if (e.total) setLoad('mesh', '메시 불러오는 중 (60 MB)', 100 * e.loaded / e.total); },
+  e => { $('err').textContent = '메시 불러오기 실패'; window.__walk.errors.push('mesh ' + e); });
+}
+let genState = 0;
+function loadGen() {
+  if (genState) return; genState = 1;
+  new GLTFLoader().load('gen_121801_unseen.glb', g => { g.scene.traverse(o => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({color: 0xb98ad9, side: THREE.DoubleSide, transparent: true, opacity: 0.6, depthWrite: false}); });
+    genGroup.add(g.scene); }, undefined, e => window.__walk.errors.push('gen ' + e));
+  const pv = new Float32Array(b64(D.planes.V_b64).buffer), pf = new Uint32Array(b64(D.planes.F_b64).buffer);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pv, 3)); pg.setIndex(new THREE.BufferAttribute(pf, 1));
+  const pm = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({color: 0xe59a3c, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}));
+  pm.position.y = -0.004; genGroup.add(pm);
+}
+
+// ---------- bake mode: orthographic top view of the mesh for the minimap (run headless once)
+if (BAKE) {
+  const PX = 150, W = Math.round((MX1 - MX0) * PX), H = Math.round((MZ1 - MZ0) * PX);
+  renderer.setSize(W, H, false);
+  const oc = new THREE.OrthographicCamera(-(MX1 - MX0) / 2, (MX1 - MX0) / 2, (MZ1 - MZ0) / 2, -(MZ1 - MZ0) / 2, 0.01, 20);
+  oc.position.set((MX0 + MX1) / 2, D.ceiling_y - 1, (MZ0 + MZ1) / 2); oc.up.set(0, 0, 1); oc.lookAt((MX0 + MX1) / 2, 5, (MZ0 + MZ1) / 2);  // looking down (+y); image top = +z
+  renderer.localClippingEnabled = true; renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -(D.floor_plane.y_at_origin - 2.0))];  // drop ceiling (> 2 m above floor)
+  scene.background = new THREE.Color(0x202020);
+  loadMesh(() => { renderer.render(scene, oc); window.__bake = renderer.domElement.toDataURL('image/jpeg', 0.85); window.__bakeWH = [W, H]; });
+  throw new Error('bake mode');   // stop the rest of the page
+}
+
+// ---------- splats (Spark 2.4, MIT). Same trained 2DGS as walk.html, but SH degree 3 and real 2D surfels
+const SF = lite ? {file: 'walk2/gs2d_lite_sh1.spz', n: 400000, mb: 8, sh: 1} : {file: 'walk2/gs2d_sh3.spz', n: 1835526, mb: 71, sh: 3};
+if (P.get('file') && /^walk2\/[\w.-]+\.(spz|ply)$/.test(P.get('file'))) SF.file = P.get('file');   // diagnostics only (compare / fps runs)
+$('qual').textContent = lite ? '가볍게 (40만 점)' : '전체 (184만 점)';
+$('qual').title = '누르면 ' + (lite ? '전체 184만 점 (71 MB)' : '가볍게 40만 점 (8 MB)') + ' 으로 다시 불러옴';
+$('qual').onclick = () => { const u = new URL(location.href); u.searchParams.set('q', lite ? 'full' : 'lite'); location.href = u.toString(); };
+const spark = new SparkRenderer(Object.assign({renderer, enable2DGS: GS2D, sortRadial: false, maxStdDev: CFG.maxStdDev, minSortIntervalMs: CFG.minSortMs}, P.get('opt') ? JSON.parse(P.get('opt')) : {}));   // opt = diagnostics only
+scene.add(spark);
+const splatLabel = `사진 장면 불러오는 중 (가우시안 ${(SF.n / 1e4).toFixed(0)}만 개, ${SF.mb} MB)`;
+setLoad('splat', splatLabel, 0);
+// distance from the walked path (capture polyline, horizontal) on the nav grid -> fade factor per splat
+const pathDist = (() => { const d = new Float32Array(G.nx * G.nz);
+  for (let iz = 0; iz < G.nz; iz++) for (let ix = 0; ix < G.nx; ix++) { const x = G.x0 + (ix + 0.5) * G.cell, z = G.z0 + (iz + 0.5) * G.cell; let m = 1e9;
+    for (let k = 0; k + 1 < CAPS.length; k++) { const a = CAPS[k].pos, b = CAPS[k + 1].pos, ux = b[0] - a[0], uz = b[2] - a[2], L = ux * ux + uz * uz;
+      const t = L > 0 ? Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[2]) * uz) / L)) : 0; m = Math.min(m, Math.hypot(x - a[0] - t * ux, z - a[2] - t * uz)); }
+    d[iz * G.nx + ix] = m; } return d; })();
+const FADE0 = 3.0, FADE1 = 4.0;
+const fadeAt = (x, z) => { const i = gi(x, z); const d = i < 0 ? 99 : pathDist[i]; return d <= FADE0 ? 1 : d >= FADE1 ? 0 : (FADE1 - d) / (FADE1 - FADE0); };
+const f16 = (() => { const f = new Float32Array(1), u = new Uint32Array(f.buffer);   // float -> half (round to nearest), and back
+  return { enc(v) { f[0] = v; const x = u[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 0xff) - 127 + 15, m = x & 0x7fffff;
+      if (e <= 0) return s; if (e >= 31) return s | 0x7c00; return s | ((e << 10) + ((m + 0x1000) >>> 13)); },
+    dec(h) { const s = h & 0x8000 ? -1 : 1, e = (h >>> 10) & 0x1f, m = h & 0x3ff; return e === 0 ? s * m * 5.960464477539063e-8 : s * Math.pow(2, e - 15) * (1 + m / 1024); } }; })();
+let SH0 = 3, splat = null, fadeOn = !CMP && P.get('fade') !== '0', alpha0 = null, fadeInfo = '';
+if (CMP && P.get('fade') === '1') fadeOn = true;
+function applyFade() {                       // rewrite per-splat alpha in place (packed: byte 3 of word 0; ext: half in low 16 bits of word 3)
+  if (!splat) return; const src = splat.extSplats || splat.packedSplats, n = src.numSplats, A = splat.extSplats ? src.extArrays[0] : src.packedArray;
+  const c = new THREE.Vector3(); let faded = 0;
+  if (!alpha0) { alpha0 = new Uint16Array(n); for (let i = 0; i < n; i++) alpha0[i] = splat.extSplats ? (A[i * 4 + 3] & 0xffff) : (A[i * 4] >>> 24); }
+  const pos = [];
+  splat.forEachSplat((i, ce) => { const f = fadeOn ? fadeAt(ce.x, ce.z) : 1; if (f < 1) faded++;
+    if (splat.extSplats) { const a = f === 1 ? alpha0[i] : f16.enc(f16.dec(alpha0[i]) * f); A[i * 4 + 3] = (A[i * 4 + 3] & 0xffff0000) | a; }
+    else { const a = f === 1 ? alpha0[i] : Math.round(alpha0[i] * f); A[i * 4] = (A[i * 4] & 0x00ffffff) | (a << 24); } });
+  markDirty(); fadeInfo = `경로 밖 흐리게: ${(100 * faded / n).toFixed(1)} % 가우시안이 옅어짐`;
+  $('fadeB').classList.toggle('on', fadeOn); window.__walk.fadeFrac = faded / n; }
+function markDirty() { const src = splat.extSplats || splat.packedSplats; src.needsUpdate = true;
+  if (src.textures) for (const t of src.textures) if (t) t.needsUpdate = true; if (src.source) src.source.needsUpdate = true; }
+function surfelize() {                       // Spark draws a splat as a 2D disc when one scale is exactly 0: set the 3rd scale code to 0
+  const src = splat.extSplats || splat.packedSplats, n = src.numSplats;
+  if (splat.extSplats) { const A = src.extArrays[1]; for (let i = 0; i < n; i++) A[i * 4 + 2] = (A[i * 4 + 2] & 0xffff) | (0xfc00 << 16); }   // ln scale z = -inf
+  else { const A = src.packedArray; for (let i = 0; i < n; i++) A[i * 4 + 3] &= ~0x00ff0000; } }
+// 11-30: Spark 2.4 SplatMesh has no setMaxSh (only PackedSplats/ExtSplats do): the old splat.setMaxSh call threw, which stopped
+// the three.js animation loop (mv=1 probe hung) and broke the sh= knob. Set the source's max SH (a uniform, no shader rebuild) + bump version.
+function shOf() { const src = splat.extSplats || splat.packedSplats; return Math.min(src.getNumSh ? src.getNumSh() : 3, src.maxSh ?? 3); }
+function setSh(n) { const src = splat.extSplats || splat.packedSplats; if (src.setMaxSh) src.setMaxSh(n); splat.maxSh = n; splat.updateVersion(); }
+const tLoad0 = performance.now();
+splat = new SplatMesh({url: SF.file, extSplats: EXT, ...(LOD ? {lod: true} : {}), onProgress: e => { if (e.total) setLoad('splat', splatLabel, Math.min(99, 100 * e.loaded / e.total)); }});
+splat.initialized.then(async () => {
+  surfelize(); applyFade(); updMeta(); SH0 = shOf(); if (P.get('sh')) { setSh(+P.get('sh')); SH0 = shOf(); }
+  if (LOD && LODRE) { const src = splat.extSplats || splat.packedSplats; await src.createLodSplats(); } splat.visible = mode === 'splat'; scene.add(splat);
+  setLoad('splat', '', 100); window.__walk.splatReady = true; window.__walk.splatLoadMs = Math.round(performance.now() - tLoad0);
+  window.__walk.splatInfo = {file: SF.file, n: (splat.extSplats || splat.packedSplats).numSplats, ext: !!splat.extSplats, gs2d: GS2D, maxSh: shOf(), lod: LOD, lodre: LODRE,
+    hasLod: !!(splat.extSplats || splat.packedSplats).lodSplats, pr: renderer.getPixelRatio(), cfg: CFG, gl: GLR};
+}).catch(e => { $('err').textContent = '가우시안 불러오기 실패: ' + e; window.__walk.errors.push('splat ' + e); });
+const dv = {set visible(v) { if (splat) splat.visible = v; }};
+
+// ---------- capture dots on the floor
+const dotGeo = new THREE.RingGeometry(0.07, 0.12, 32).rotateX(Math.PI / 2), coreGeo = new THREE.CircleGeometry(0.045, 24).rotateX(Math.PI / 2);
+const hitGeo = new THREE.CircleGeometry(0.28, 12).rotateX(Math.PI / 2);
+const dots = CAPS.map((c, i) => {
+  const g = new THREE.Group(); g.position.set(c.pos[0], c.floor_y - 0.015, c.pos[2]);
+  const ring = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({color: 0x5aa0ff, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide}));
+  const core = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide}));
+  const hit = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({visible: false, side: THREE.DoubleSide})); hit.userData.i = i;
+  ring.renderOrder = core.renderOrder = 10; g.add(ring, core, hit); g.userData = {ring, core, hit}; scene.add(g); return g; });
+function losClear(ax, az, bx, bz) {              // coarse line of sight on the nav grid (obstacle cells block)
+  const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / G.cell);
+  for (let k = 2; k < n - 2; k++) { const t = k / n; if (codeAt(ax + (bx - ax) * t, az + (bz - az) * t) === 2) return false; } return true; }
+
+// ---------- camera state
+const st = {x: 0, y: 0, z: 0, yaw: 0, pitch: 0, anchored: -1, fly: null};
+const yawOf = f => Math.atan2(f[0], f[2]), pitchOf = f => Math.asin(Math.max(-1, Math.min(1, -f[1])));
+function applyCam() { if (window.__cvLock) { window.__cvLock(cam, renderer, scene, THREE); return; } const cp = Math.cos(st.pitch);
+  cam.position.set(st.x, st.y, st.z); cam.lookAt(st.x + cp * Math.sin(st.yaw), st.y - Math.sin(st.pitch), st.z + cp * Math.cos(st.yaw)); }
+function jump(i, instant) {
+  i = (i + CAPS.length) % CAPS.length; const c = CAPS[i];
+  const to = {x: c.pos[0], y: c.pos[1], z: c.pos[2], yaw: yawOf(c.fwd), pitch: pitchOf(c.fwd)};
+  let dy = to.yaw - st.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); to.yaw = st.yaw + dy;
+  if (instant) { Object.assign(st, to); st.fly = null; }
+  else { const d = Math.hypot(to.x - st.x, to.z - st.z); st.fly = {from: {x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch}, to, t: 0, dur: Math.min(1.6, 0.55 + d * 0.25)}; }
+  st.anchored = i; updInfo();
+}
+window.__walk.jump = jump; window.__walk.look = (yaw, pitch) => { st.yaw = yaw; st.pitch = pitch; st.fly = null; };
+
+// ---------- input
+const keys = {};
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys[e.code] = true;
+  if (e.code === 'KeyT') setMode(mode === 'splat' ? 'mesh' : 'splat'); if (e.code === 'KeyG') toggleGen(); if (e.code === 'KeyF') toggleFade(); if (e.code === 'KeyM') toggleMap();
+  if (e.code === 'KeyN') jump((st.anchored < 0 ? nearestCap() : st.anchored) + 1); if (e.code === 'KeyP') jump((st.anchored < 0 ? nearestCap() : st.anchored) - 1); });
+addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+const joy = {x: 0, y: 0, id: null};
+const jEl = $('joy'), jKnob = jEl.firstElementChild;
+jEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; jEl.setPointerCapture(e.pointerId); joyMove(e); e.preventDefault(); });
+jEl.addEventListener('pointermove', e => { if (e.pointerId === joy.id) joyMove(e); });
+const joyEnd = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; jKnob.style.transform = ''; };
+jEl.addEventListener('pointerup', joyEnd); jEl.addEventListener('pointercancel', joyEnd);
+function joyMove(e) { const r = jEl.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+  const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; jKnob.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; }
+const cv = renderer.domElement, drags = new Map();
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drags.set(e.pointerId, {x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now()}); });
+cv.addEventListener('pointermove', e => { const d = drags.get(e.pointerId); if (!d) return;
+  const k = (isTouch ? 0.0055 : 0.0042) * (cam.fov / 60);
+  st.yaw += (e.clientX - d.x) * k; st.pitch = Math.max(-1.35, Math.min(1.35, st.pitch + (e.clientY - d.y) * k));   // grab-the-world drag, like Matterport
+  d.x = e.clientX; d.y = e.clientY; if (st.fly) st.fly = null; });
+const endDrag = e => { const d = drags.get(e.pointerId); drags.delete(e.pointerId); if (!d) return;
+  if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 7 && performance.now() - d.t < 450) tapAt(e.clientX, e.clientY); };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', e => drags.delete(e.pointerId));
+function tapAt(cx, cy) { ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
+  const hits = ray.intersectObjects(dots.filter(g => g.visible).map(g => g.userData.hit), false);
+  if (hits.length) jump(hits[0].object.userData.i); }
+
+// ---------- modes / buttons
+let mode = 'splat';
+function setMode(m) { mode = m; $('mSplat').classList.toggle('on', m === 'splat'); $('mMesh').classList.toggle('on', m === 'mesh');
+  if (m === 'mesh') loadMesh(); dv.visible = m === 'splat'; meshGroup.visible = m === 'mesh'; }
+function toggleGen() { genGroup.visible = !genGroup.visible; if (genGroup.visible) loadGen(); $('gen').classList.toggle('on', genGroup.visible); $('legend').style.display = genGroup.visible ? 'block' : 'none'; }
+function toggleFade(v) { fadeOn = v ?? !fadeOn; applyFade(); updMeta(); }
+$('mSplat').onclick = () => setMode('splat'); $('mMesh').onclick = () => setMode('mesh'); $('gen').onclick = toggleGen; $('fadeB').onclick = () => toggleFade();
+$('prev').onclick = () => jump((st.anchored < 0 ? nearestCap() : st.anchored) - 1); $('next').onclick = () => jump((st.anchored < 0 ? nearestCap() : st.anchored) + 1);
+$('helpB').onclick = () => { $('help').style.display = 'block'; }; $('helpX').onclick = () => { $('help').style.display = 'none'; };
+window.__walk.setMode = setMode; window.__walk.toggleGen = toggleGen; window.__walk.toggleFade = toggleFade;
+function updMeta() { $('meta').textContent = `자료: ${D.made} 만듦 · 촬영 지점 ${CAPS.length}개 (BA 키프레임 ${D.n_kf}개에서 30 cm / 40° 간격으로 고름) · 방 높이 약 ${D.room_height_m.toFixed(2)} m · 렌더러 Spark 2.4 · 가우시안 = 학습한 2DGS 원판 그대로 (${GS2D ? '2D 원판' : '납작 3DGS'}), 보는 방향별 색 SH ${SF.sh}차 · ${fadeInfo}`; }
+updMeta();
+
+// ---------- view quality indicator: distance + heading difference to the best capture
+function nearestCap() { let b = 0, bd = 1e9; CAPS.forEach((c, i) => { const d = Math.hypot(c.pos[0] - st.x, c.pos[2] - st.z); if (d < bd) { bd = d; b = i; } }); return b; }
+function viewScore() { const cp = Math.cos(st.pitch), f = [cp * Math.sin(st.yaw), -Math.sin(st.pitch), cp * Math.cos(st.yaw)]; let best = 1e9;
+  for (const c of CAPS) { const d = Math.hypot(c.pos[0] - st.x, c.pos[1] - st.y, c.pos[2] - st.z), a = Math.acos(Math.max(-1, Math.min(1, f[0] * c.fwd[0] + f[1] * c.fwd[1] + f[2] * c.fwd[2]))) * 180 / Math.PI;
+    best = Math.min(best, d + a / 60); } return best; }    // 1 m ~ 60 deg
+let lastQ = '';
+function updInfo() { const s = viewScore(); const [t, col] = s < 0.35 ? ['좋음', '#2f9e5b'] : s < 0.9 ? ['보통', '#c58a17'] : ['나쁨', '#c2513b'];
+  if (t + st.anchored === lastQ) return; lastQ = t + st.anchored; $('q').textContent = t; $('q').style.background = col;
+  $('ht').textContent = st.anchored >= 0 ? `촬영 지점 ${st.anchored + 1}/${CAPS.length} (키프레임 ${CAPS[st.anchored].kf}) — 이 방향이 가장 사진 같음. 옆·뒤는 흐리거나 구멍이 보일 수 있음.`
+    : (t === '좋음' ? '촬영 지점 근처, 원래 방향과 비슷함.' : '촬영 지점(파란 점)에서 멀거나 다른 방향 → 흐림·구멍이 보일 수 있음. 점을 누르면 가장 잘 보이는 곳으로 이동.'); }
+
+// ---------- minimap (baked orthographic top view of the mesh; image top = +z)
+const mc = $('mc'), mctx = mc.getContext('2d'); let mapImg = null, mapBig = false;
+const mapEl = $('map'); mapEl.style.setProperty('--ar', ((MX1 - MX0) / (MZ1 - MZ0)).toFixed(3));
+mc.width = 640; mc.height = Math.round(640 * (MZ1 - MZ0) / (MX1 - MX0));
+const w2m = (x, z) => [(x - MX0) / (MX1 - MX0) * mc.width, (MZ1 - z) / (MZ1 - MZ0) * mc.height];
+const m2w = (u, v) => [MX0 + u / mc.width * (MX1 - MX0), MZ1 - v / mc.height * (MZ1 - MZ0)];
+const gridCanvas = (() => { const c = document.createElement('canvas'); c.width = G.nx; c.height = G.nz; const x = c.getContext('2d'), im = x.createImageData(G.nx, G.nz);
+  for (let iz = 0; iz < G.nz; iz++) for (let ix = 0; ix < G.nx; ix++) { const v = code[iz * G.nx + ix], o = ((G.nz - 1 - iz) * G.nx + ix) * 4;
+    const col = v === 1 ? [120, 120, 115] : v === 2 ? [190, 90, 70] : [35, 35, 35]; im.data.set([...col, 255], o); } x.putImageData(im, 0, 0); return c; })();
+const img = new Image(); img.onload = () => { mapImg = img; }; img.src = 'walk/minimap.jpg';
+function drawMap() { if (mapEl.classList.contains('hide')) return;
+  mctx.fillStyle = '#202020'; mctx.fillRect(0, 0, mc.width, mc.height);
+  if (mapImg) mctx.drawImage(mapImg, 0, 0, mc.width, mc.height); else { mctx.imageSmoothingEnabled = false; mctx.drawImage(gridCanvas, 0, 0, mc.width, mc.height); }
+  mctx.strokeStyle = 'rgba(90,160,255,.55)'; mctx.lineWidth = 2; mctx.beginPath(); CAPS.forEach((c, i) => { const [u, v] = w2m(c.pos[0], c.pos[2]); i ? mctx.lineTo(u, v) : mctx.moveTo(u, v); }); mctx.stroke();
+  CAPS.forEach((c, i) => { const [u, v] = w2m(c.pos[0], c.pos[2]); mctx.beginPath(); mctx.arc(u, v, i === st.anchored ? 7 : 4.5, 0, 7);
+    mctx.fillStyle = i === st.anchored ? '#ffd24a' : '#5aa0ff'; mctx.fill(); mctx.lineWidth = 1.5; mctx.strokeStyle = '#fff'; mctx.stroke(); });
+  const [u, v] = w2m(st.x, st.z), a = Math.atan2(Math.cos(st.yaw), Math.sin(st.yaw));   // map direction of (sin yaw, cos yaw) with v flipped
+  mctx.save(); mctx.translate(u, v); mctx.rotate(-a); mctx.fillStyle = 'rgba(255,80,60,.28)'; mctx.beginPath(); mctx.moveTo(0, 0); mctx.arc(0, 0, 46, -0.6, 0.6); mctx.closePath(); mctx.fill();
+  mctx.fillStyle = '#ff503c'; mctx.beginPath(); mctx.moveTo(13, 0); mctx.lineTo(-7, -7); mctx.lineTo(-7, 7); mctx.closePath(); mctx.fill(); mctx.strokeStyle = '#fff'; mctx.stroke(); mctx.restore();
+  mctx.fillStyle = 'rgba(0,0,0,.55)'; mctx.fillRect(8, mc.height - 26, 116, 18); mctx.fillStyle = '#fff'; mctx.fillRect(14, mc.height - 19, mc.width / (MX1 - MX0), 4);
+  mctx.font = '13px system-ui'; mctx.fillText('1 m', 20 + mc.width / (MX1 - MX0), mc.height - 13); }
+function toggleMap(force) { const show = force ?? mapEl.classList.contains('hide'); mapEl.classList.toggle('hide', !show); $('mapB').classList.toggle('on', show); if (!show) setBig(false); }
+function setBig(b) { mapBig = b; mapEl.classList.toggle('big', b); $('mcap').textContent = b ? '점을 누르면 그 촬영 지점으로 이동 · 바깥 누르면 작게' : '지도: 누르면 크게'; }
+$('mapB').onclick = () => { if (mapEl.classList.contains('hide')) { toggleMap(true); setBig(true); } else toggleMap(false); };
+mc.addEventListener('click', e => { if (!mapBig) { setBig(true); return; }
+  const r = mc.getBoundingClientRect(), [x, z] = m2w((e.clientX - r.left) / r.width * mc.width, (e.clientY - r.top) / r.height * mc.height);
+  let b = -1, bd = 0.7; CAPS.forEach((c, i) => { const d = Math.hypot(c.pos[0] - x, c.pos[2] - z); if (d < bd) { bd = d; b = i; } });
+  if (b >= 0) { jump(b); setBig(false); } });
+document.addEventListener('pointerdown', e => { if (mapBig && !mapEl.contains(e.target) && !$('bar').contains(e.target)) setBig(false); });
+window.__walk.toggleMap = toggleMap; window.__walk.setBig = setBig;
+if (!CMP && (!isTouch || innerWidth > 700)) toggleMap(true);
+if (CMP) window.__noDots = true;
+
+// ---------- fps probe: fixed automatic route (capture-point jumps + in-place 360 turn), frame times from the animation loop
+let probe = null;
+window.__walk.fpsProbe = (o = {}) => new Promise(res => {
+  const fr = o.fracs || [0.1, 0.3, 0.5, 0.7, 0.9], turnS = o.turnS || 2.5, minFrames = o.minFrames || 300, steps = [];
+  for (const f of fr) { steps.push({k: 'jump', i: Math.round(f * (CAPS.length - 1))}, {k: 'turn', s: turnS}); if (o.pause) steps.push({k: 'still', s: o.pause}); }   // pause = still time after each turn (V5 switch check)
+  jump(Math.round(fr[fr.length - 1] * (CAPS.length - 1)), true);
+  probe = {steps, si: 0, t: 0, yaw0: 0, dts: [], pass: 0, minFrames, res, t0: performance.now(), started: false,
+    warm: o.warm ?? 1, sync: !!o.sync, warmMs: 0, warmMax: 0, wk: [], sw: [], pause: o.pause || 0};   // 11-30: warm = route passes run first and not counted; sync = 1-px readPixels per frame (waits for the GPU)
+});
+let syncPx = new Uint8Array(4);
+function probeStep(dt, rawMs) {
+  const p = probe; if (p.started) { if (p.warm > 0) { p.warmMs += rawMs; p.warmMax = Math.max(p.warmMax, rawMs); } else { p.dts.push(rawMs); if (frame - swFrame <= 2) p.sw.push(rawMs); } } p.started = true;
+  let s = p.steps[p.si];
+  if (s.k === 'jump') { if (!s.go) { s.go = 1; jump(s.i); } else if (!st.fly) { s.go = 0; p.si++; } }
+  else if (s.k === 'still') { p.t += dt; if (p.t >= s.s) { p.t = 0; p.si++; } }
+  else { if (!p.t) p.yaw0 = st.yaw; p.t += dt; st.yaw = p.yaw0 + 2 * Math.PI * Math.min(1, p.t / s.s); st.anchored = -1; if (p.t >= s.s) { p.t = 0; p.si++; } }
+  if (p.si >= p.steps.length) { p.si = 0; if (p.warm > 0) { p.warm--; return; } p.pass++;
+    if (p.dts.length >= p.minFrames) { const a = p.dts.slice(), n = a.length, tot = a.reduce((x, y) => x + y, 0); a.sort((x, y) => y - x);
+      const k = Math.max(1, Math.round(n / 100)), slow = a.slice(0, k).reduce((x, y) => x + y, 0) / k;
+      const r = {frames: n, passes: p.pass, dur_s: +(tot / 1000).toFixed(2), mean_fps: +(1000 * n / tot).toFixed(2), low1_fps: +(1000 / slow).toFixed(2),
+        p99_ms: +a[Math.floor(n * 0.01)].toFixed(2), max_ms: +a[0].toFixed(2), median_ms: +a[Math.floor(n / 2)].toFixed(2),
+        n_over_50ms: a.filter(x => x > 50).length, ...wkStats(p.wk), pause_s: p.pause, switches: nSwitch, sw_frames: p.sw.length, sw_max_ms: p.sw.length ? +Math.max(...p.sw).toFixed(2) : null, sw_mean_ms: p.sw.length ? +(p.sw.reduce((x, y) => x + y, 0) / p.sw.length).toFixed(2) : null, n_over_100ms: a.filter(x => x > 100).length, sync: p.sync, warm_ms: Math.round(p.warmMs), warm_max_ms: Math.round(p.warmMax),
+        pr_end: renderer.getPixelRatio(), canvas: [renderer.domElement.width, renderer.domElement.height], gl: GLR, cfg: CFG, splat: window.__walk.splatInfo || null};
+      window.__walk.fps = r; probe = null; p.res(r); } }
+}
+window.__walk.probeState = () => probe ? {si: probe.si, nsteps: probe.steps.length, pass: probe.pass, warm: probe.warm, n: probe.dts.length, warmMs: Math.round(probe.warmMs), warmMax: Math.round(probe.warmMax), frame, switches: nSwitch} : null;
+function wkStats(w) { if (!w.length) return {}; const a = w.slice().sort((x, y) => y - x), n = a.length, tot = a.reduce((x, y) => x + y, 0), k = Math.max(1, Math.round(n / 100));
+  const slow = a.slice(0, k).reduce((x, y) => x + y, 0) / k;   // 11-30: work = render + 1-px readPixels wall time per frame (not capped by the 60 Hz frame clock)
+  return {work_n: n, work_mean_ms: +(tot / n).toFixed(2), work_median_ms: +a[Math.floor(n / 2)].toFixed(2), work_low1_ms: +slow.toFixed(2), work_max_ms: +a[0].toFixed(2),
+    work_fps: +(1000 * n / tot).toFixed(2), work_low1_fps: +(1000 / slow).toFixed(2)}; }
+// ---------- lighter rendering while the camera moves (pixel ratio 1, SH 1), restored 0.3 s after it stops
+let moveT = 0, light = false, lastPose = '', swFrame = -99, nSwitch = 0;
+function moveLight(now) {
+  const pose = [st.x, st.y, st.z, st.yaw, st.pitch].map(v => v.toFixed(4)).join(',');
+  const moving = pose !== lastPose; lastPose = pose; if (moving) moveT = now;
+  const want = CFG.moveLight && !CMP && !BAKE && (moving || now - moveT < 300);
+  if (want === light) return; light = want; swFrame = frame; nSwitch++;
+  if (PR0 > 1) renderer.setPixelRatio(want ? 1 : PR0);
+  if (CFG.moveSh && splat && SH0 > 1) { try { setSh(want ? 1 : SH0); } catch (e) { window.__walk.errors.push('setSh ' + e); } }
+}
+
+// ---------- start at the capture point nearest the middle of the walked path, then loop
+jump(Math.floor(CAPS.length * 0.45), true); applyCam();
+const fwdV = new THREE.Vector3();
+let last = performance.now(), frame = 0;
+renderer.setAnimationLoop(now => {
+  const rawMs = now - last, dt = Math.min(0.05, rawMs / 1000); last = now; frame++;
+  if (probe) probeStep(dt, rawMs);
+  if (st.fly) { const f = st.fly; f.t += dt / f.dur; const t = Math.min(1, f.t), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    for (const k of ['x', 'y', 'z', 'yaw', 'pitch']) st[k] = f.from[k] + (f.to[k] - f.from[k]) * e; if (t >= 1) st.fly = null; }
+  else {
+    let mf = 0, ms = 0, turn = 0;
+    if (keys.KeyW || keys.ArrowUp) mf += 1; if (keys.KeyS || keys.ArrowDown) mf -= 1; if (keys.KeyD) ms += 1; if (keys.KeyA) ms -= 1;
+    if (keys.ArrowLeft) turn -= 1; if (keys.ArrowRight) turn += 1; mf -= joy.y; ms += joy.x;
+    st.yaw += turn * 1.6 * dt;
+    if (mf || ms) {
+      const sp = SPEED * (keys.ShiftLeft || keys.ShiftRight ? 2.5 : 1) * dt, sy = Math.sin(st.yaw), cy = Math.cos(st.yaw);
+      const dx = (sy * mf + cy * ms) * sp, dz = (cy * mf - sy * ms) * sp;
+      const ok = (x, z) => codeAt(x, z) === 1 && [[RAD, 0], [-RAD, 0], [0, RAD], [0, -RAD]].every(([a, b]) => codeAt(x + a, z + b) !== 2);
+      const free = !ok(st.x, st.z);           // stuck somewhere odd (e.g. off-grid): let the user walk out
+      if (free || ok(st.x + dx, st.z + dz)) { st.x += dx; st.z += dz; }
+      else if (ok(st.x + dx, st.z)) st.x += dx; else if (ok(st.x, st.z + dz)) st.z += dz;
+      st.anchored = -1;
+    }
+    if (st.anchored < 0) { const ty = floorAt(st.x, st.z) - EYE; st.y += (ty - st.y) * Math.min(1, dt * 4); }   // stay 1.5 m above the floor
+  }
+  applyCam(); moveLight(now);
+  if (frame % 8 === 0) {
+    for (const g of dots) { const d = Math.hypot(g.position.x - st.x, g.position.z - st.z);
+      g.visible = !window.__noDots && d > 0.25 && d < 7 && losClear(st.x, st.z, g.position.x, g.position.z);
+      const o = Math.max(0.25, Math.min(0.95, 1.2 - d / 6)); g.userData.ring.material.opacity = o; g.userData.core.material.opacity = o; }
+    updInfo(); drawMap(); window.__walk.state = {x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, anchored: st.anchored, mode};
+  }
+  const tw0 = performance.now(); renderer.render(scene, cam);
+  if (probe && probe.sync) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, syncPx); if (probe.started && !(probe.warm > 0)) probe.wk.push(performance.now() - tw0); }
+  window.__walk.ready = true;
+});
+</script></body></html>
