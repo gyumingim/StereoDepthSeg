@@ -93,7 +93,7 @@ def build(out):
                     viol = np.zeros(len(ys), bool); testable = np.zeros(len(ys), bool)
                     for off in OFFS:
                         j = ci + off
-                        if not 0 <= j < len(kf):
+                        if not 0 <= j < len(kf) or int(kf[j]) in EXCL:
                             continue
                         Zb, Fb = ffs(kf[j]); zb, u, v, ok = project(Pw, T[j], K, W, H)
                         g = ok & (Fb[v, u] == 1) & np.isfinite(Zb[v, u]); zr = Zb[v, u]
@@ -150,6 +150,11 @@ def measure(d, offs=OFFS, tol=(0.05, 0.05), mesh=True):
             a = acc[nm]; r.update(n_px=int(a[0]), mesh_hit_share=float(a[1] / max(a[0], 1)), mesh_in_front=float(a[2] / max(a[1], 1)))
         res[nm] = r
     return res
+
+
+# 11-30 ORCH v5 c05bnl: FUSE_EXCLUDE=<frames file> -> those keyframes are never used as free-space testers (leak-free twins)
+import os as _os
+EXCL = {int(x) for x in Path(_os.environ["FUSE_EXCLUDE"]).read_text().split()} if _os.environ.get("FUSE_EXCLUDE") else set()
 
 
 def main():
