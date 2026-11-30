@@ -1,0 +1,222 @@
+{
+ "made": "2026-11-30 20:51:53",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c19_eval.py",
+ "rules": "realism_20261129 c19 - scoring parts of the c19 gate (runs/realism_20261129/c19/GATE.md) that the fixed rulers do not do.\nRun AFTER r_heldout.py wrote OUT/heldout.npz (base_s0, base_s1, c19). GPU (detector + renders) - queue only.\n\ndetect  the c18 person detector (torchvision fasterrcnn_mobilenet_v3_large_fpn COCO_V1, cached weights, same rule: label person,\n        score >= 0.5, box area >= 0.5 % = \"person frame\"; boxes >= 0.3 recorded) on the 161 G1 frames (r_heldout list:\n        appear/common.partner_frames 'partner', photos REC_IMG/<frame>.jpg) -> OUT/g1_person_frames.json (reused if present).\ng1      per-frame values of OUT/heldout.npz (keys \"<map>__<metric>\", frames) -> mean over no-person frames / person frames / all for\n        base_s0, base_s1, c19; verdict per metric (lpips lower better, psnr higher better; ssim / psnr_common record) of c19 and base_s1\n        vs base_s0 on the NO-PERSON frames: |diff| > 3 x SD -> better / worse, else same; SD = sample SD (ddof 1) of the 5 baseline\n        seeds' G1 means from v2/base/g1_seeds.json, which are means over ALL 161 frames (not the no-person subset - stated in the json);\n        the paired se / z of the no-person diff is added for information. Person frames: reported only.\nduel    blind eye duel base_s0 vs c19 (both via r_v2.Map, R_NO_ISP=1 = what the viewer shows). 8 poses = training keyframe poses of\n        c18 hit frames in 2590..3058, evenly spread over that list (linspace); 4 side poses = ruler_v2/side_poses.npz OPEN poses that\n        see a \"desk point\" (box centre of the largest person box of each of the 8 keyframes back-projected at the median fused depth\n        inside the box, else inside the box grown 50 % each side, else 2 m; ffsonly_ba2/fused); seen = z 0.3..4 m,\n        inside the central 80 % of the image), the 4 with the smallest mean distance to the desk points they see (<= 3 m); missing ones\n        are filled by person-keyframe poses moved 30 cm sideways (horizontal camera right, sign alternating) and yawed 20 deg back\n        toward the desk point. 12 real pairs (left/right random per pair, seed 20261149) + 2 controls (identical; one sharp vs Gaussian\n        blur sigma 3 px), random order -> OUT/duel/pair_NN.jpg + duel/sheet.jpg + duel/duel_pairs.json (public);\n        OUT/duel_key.json (HIDDEN: sides, control kinds, expected answers, hole share alpha<0.5 in the valid area per render).\nSummary -> OUT/eval_c19.json.\n  python r_c19_eval.py OUTDIR [all|detect|g1|duel ...] [--c19 PATH] [--base PATH] [--force-detect]\n",
+ "gate": "runs/realism_20261129/c19/GATE.md",
+ "inputs": {
+  "c19": "runs/realism_20261129/c19b/gs/gaussians.pt",
+  "base_s0": "runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+  "heldout_npz": "runs/realism_20261129/c19b/heldout.npz",
+  "g1_seeds": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/v2/base/g1_seeds.json",
+  "persons": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c18/persons.json"
+ },
+ "g1_person": {
+  "n_person_frames": 38,
+  "n_frames": 161,
+  "file": "g1_person_frames.json"
+ },
+ "g1_split": {
+  "n_frames": 161,
+  "n_person": 38,
+  "n_no_person": 123,
+  "maps": [
+   "base_s0",
+   "base_s1",
+   "c19",
+   "c19b"
+  ],
+  "means": {
+   "base_s0": {
+    "lpips": {
+     "no_person": 0.14146496434279573,
+     "person": 0.19029640288729416,
+     "all": 0.15299039704273948
+    },
+    "psnr": {
+     "no_person": 27.949727081670993,
+     "person": 24.087939714130602,
+     "all": 27.038249317903695
+    },
+    "ssim": {
+     "no_person": 0.8844806677926846,
+     "person": 0.8553137277301989,
+     "all": 0.8775965452934644
+    },
+    "psnr_common": {
+     "no_person": 28.383508124002596,
+     "person": 24.92132101560894,
+     "all": 27.566345949350676
+    }
+   },
+   "base_s1": {
+    "lpips": {
+     "no_person": 0.14459941003138457,
+     "person": 0.1888446207893522,
+     "all": 0.15504237903015955
+    },
+    "psnr": {
+     "no_person": 27.856132553844915,
+     "person": 24.066591463590925,
+     "all": 26.961706706455775
+    },
+    "ssim": {
+     "no_person": 0.8845284493958078,
+     "person": 0.8534097106833207,
+     "all": 0.8771836539232953
+    },
+    "psnr_common": {
+     "no_person": 28.347896312310443,
+     "person": 24.89108708030299,
+     "all": 27.532003450097505
+    }
+   },
+   "c19": {
+    "lpips": {
+     "no_person": 0.14313643446903887,
+     "person": 0.19916237733866038,
+     "all": 0.15635994893516073
+    },
+    "psnr": {
+     "no_person": 27.92864366857017,
+     "person": 22.818019615976436,
+     "all": 26.722409420131896
+    },
+    "ssim": {
+     "no_person": 0.8853757003458534,
+     "person": 0.8432856060956654,
+     "all": 0.8754413923861818
+    },
+    "psnr_common": {
+     "no_person": 28.386442975300113,
+     "person": 24.267695778294613,
+     "all": 27.414316307683908
+    }
+   },
+   "c19b": {
+    "lpips": {
+     "no_person": 0.14313643446903887,
+     "person": 0.19916237733866038,
+     "all": 0.15635994893516073
+    },
+    "psnr": {
+     "no_person": 27.92864366857017,
+     "person": 22.818019615976436,
+     "all": 26.722409420131896
+    },
+    "ssim": {
+     "no_person": 0.8853757003458534,
+     "person": 0.8432856060956654,
+     "all": 0.8754413923861818
+    },
+    "psnr_common": {
+     "no_person": 28.386442975300113,
+     "person": 24.267695778294613,
+     "all": 27.414316307683908
+    }
+   }
+  },
+  "verdicts_vs_base_s0": {
+   "c19": {
+    "lpips": {
+     "diff_no_person": 0.0016714701262431416,
+     "seed_sd_all_frames": 0.0008399821426673373,
+     "thr": 0.0025199464280020118,
+     "verdict": "same",
+     "paired_se": 0.0004666809000139734,
+     "z": 3.5816124598051777,
+     "n": 123
+    },
+    "psnr": {
+     "diff_no_person": -0.021083413100824122,
+     "seed_sd_all_frames": 0.047314844182349686,
+     "thr": 0.14194453254704906,
+     "verdict": "same",
+     "paired_se": 0.038929016820005095,
+     "z": -0.5415860667200216,
+     "n": 123
+    },
+    "ssim": {
+     "diff_no_person": 0.0008950325531688163,
+     "seed_sd_all_frames": 0.0007773480558926193,
+     "thr": 0.002332044167677858,
+     "verdict": "record (same)",
+     "paired_se": 0.000708407763712034,
+     "z": 1.2634426089274833,
+     "n": 123
+    },
+    "psnr_common": {
+     "diff_no_person": 0.002934851297518102,
+     "seed_sd_all_frames": 0.032319023500099665,
+     "thr": 0.096957070500299,
+     "verdict": "record (same)",
+     "paired_se": 0.04178934092999711,
+     "z": 0.07022966221061926,
+     "n": 123
+    }
+   },
+   "base_s1": {
+    "lpips": {
+     "diff_no_person": 0.0031344456885888322,
+     "seed_sd_all_frames": 0.0008399821426673373,
+     "thr": 0.0025199464280020118,
+     "verdict": "worse",
+     "paired_se": 0.0005745775351764424,
+     "z": 5.455217958749989,
+     "n": 123
+    },
+    "psnr": {
+     "diff_no_person": -0.0935945278260766,
+     "seed_sd_all_frames": 0.047314844182349686,
+     "thr": 0.14194453254704906,
+     "verdict": "same",
+     "paired_se": 0.07088493951949475,
+     "z": -1.3203725426095099,
+     "n": 123
+    },
+    "ssim": {
+     "diff_no_person": 4.778160312311436e-05,
+     "seed_sd_all_frames": 0.0007773480558926193,
+     "thr": 0.002332044167677858,
+     "verdict": "record (same)",
+     "paired_se": 0.0006473087458143909,
+     "z": 0.07381578486630744,
+     "n": 123
+    },
+    "psnr_common": {
+     "diff_no_person": -0.035611811692152565,
+     "seed_sd_all_frames": 0.032319023500099665,
+     "thr": 0.096957070500299,
+     "verdict": "record (same)",
+     "paired_se": 0.07390044383019,
+     "z": -0.48188900967878,
+     "n": 123
+    }
+   }
+  },
+  "g1_no_person_not_worse": true,
+  "sd_note": "seed SD = sample SD (ddof 1) of the 5 baseline seeds' G1 means over ALL 161 frames (v2/base/g1_seeds.json), applied to the no-person subset mean diff (the subset SD is not measured; assumption)"
+ },
+ "duel": {
+  "n_pairs": 14,
+  "n_real": 12,
+  "pose_kinds": [
+   "person_kf",
+   "person_kf",
+   "person_kf",
+   "person_kf",
+   "person_kf",
+   "person_kf",
+   "person_kf",
+   "person_kf",
+   "side_open",
+   "side_open",
+   "side_open",
+   "side_open"
+  ],
+  "hole_mean": {
+   "base_s0": 0.016145540515215735,
+   "c19": 0.018152234873681054
+  }
+ },
+ "runtime_s": 12.9
+}

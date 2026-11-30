@@ -139,3 +139,11 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   morning pick) starts tonight. Full plan: scan3d_handoff/ideas/fable_lead_plan_20261130.md (gates for new cycles are written before runs).
 2026-11-30 20:57:55 ORCH alive (v6): c22 viewer tooling + c05c fuse option built by workers; writing plan; queue check
 2026-11-30 21:04:38 ORCH alive (v6): plan written (ideas/fable_lead_plan_20261130.md); checker ruled on HIGH1/HIGH2; twin2 training; c22 queued
+- 2026-11-30 21:12:43 VERDICT c19b (ORCH v6): FAIL. G1 no-person same (lpips +0.0017, psnr -0.02), G3 all same; blind eye: judge 2 (controls right) 6/12
+  c19b better, 6 same, 0 base (gate >= 9/12); judge 1 8/12 but missed the identical control -> void by rule. Branch "person masking" stops (2/2).
+  Checker ruling on review HIGH 2: scoring followed the pre-registered gate text (valid); only the blind judging was missing. HIGH 1 (c05bnl
+  FUSE_EXCLUDE): mixing is real (fill 0.73x in 175 trained kf near chunks) but direction unknown and not the cause of 3/6; no clean re-test
+  exists (substitution lengthens baselines) -> c05bnl2 dropped from the plan; c05bnl stays "not promoted by its rule, mixed variable noted".
+- 2026-11-30 21:12:43 c05s1 eye check (independent, c05s1 vs base_s1 at 7 worst 'behind' poses): 0 clear new defects, 5 slight, 3 poses clearly
+  better (base fog gone at 169/147/150) -> part of the 'behind' increase may be fog removal (estimate). Report site/cycle_c05s1.html.
+2026-11-30 21:12:43 ORCH alive (v6): c19b FAIL + c05s1 report done; twin2 training; next g2 noise freeze -> c22 -> c05c
