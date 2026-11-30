@@ -1,0 +1,35 @@
+{
+ "n_frames": 112,
+ "registered": 112,
+ "vio_anchor": 0,
+ "vio_anchor_frac": 0.0,
+ "vio_anchor_kf": 0,
+ "final_med_px": 0.23601012347344452,
+ "sim3_scale": 1.002042909829884,
+ "centre_vs_vio_p95_cm": 13.636165954090277,
+ "PASS": true,
+ "fails": [],
+ "warnings": [],
+ "thresholds": {
+  "when": "after partner BA post (bag/post.json), before FFS (GPU)",
+  "vio_anchor_max_frac": 0.1,
+  "final_med_px_max": 1.0,
+  "sim3_scale_warn": 0.05,
+  "on_fail": "stop before FFS (newrec exit 3; --force continues); frames with < 15 BA observations silently take VIO relative poses",
+  "source": "added 11-30 (review fable_newrec_review_20261129 A4), BEFORE any new recording; PROPOSAL values from the review (10 %, 1 px). Seen so far: 20-kf 30 fps 121801 rehearsal 81/81 registered, 0 vio_anchor, 0.21 px."
+ },
+ "note": "thresholds = proposal (judge_criteria.json partner_ba)",
+ "made": "2026-11-30 09:50:52",
+ "args": {
+  "cmd": "ba",
+  "plan": null,
+  "rec": null,
+  "vio": null,
+  "scan": null,
+  "pairs": null,
+  "out": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/newrec_fix_20261130/rehearsal30/check_ba.json",
+  "run": null,
+  "post": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/newrec_fix_20261130/rehearsal30/bag_ffs20/post.json"
+ },
+ "criteria_file": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/gsmap/newrec/judge_criteria.json"
+}

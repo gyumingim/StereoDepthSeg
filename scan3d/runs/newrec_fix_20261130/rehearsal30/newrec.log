@@ -1,0 +1,31 @@
+2026-11-30 07:37:42 PRECHECK WARN: no color_lock in meta.json (app <= 0.6.42: white balance / tone curve not locked)
+2026-11-30 07:37:42 START newrec REC /home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/dryrun30_121801_20261127/rec_hs_20261112_121801_std30 fps 30 kf-win 2 vio cfg c4 (yaml sha d2bc43c0b5ee) ffs-kf 20 stop-after export force 0 gsmap 847c304f fixes 6003d2fc
+2026-11-30 07:37:42 step scan (VIO + keyframes)
+2026-11-30 07:38:13 FAIL scan did not use the vendored keyframe selection (no [newrec kfsel] line in scan.log; py_redirect pattern?)
+2026-11-30 07:38:30 PRECHECK WARN: no color_lock in meta.json (app <= 0.6.42: white balance / tone curve not locked)
+2026-11-30 07:38:30 START newrec REC /home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/dryrun30_121801_20261127/rec_hs_20261112_121801_std30 fps 30 kf-win 2 vio cfg c4 (yaml sha d2bc43c0b5ee) ffs-kf 20 stop-after export force 0 gsmap 847c304f fixes 6003d2fc
+{"made": "2026-11-30 07:38:30", "red": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/newrec_fix_20261130/rehearsal30/scan/red/rec_hs_20261112_121801_std30_kf", "rec": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/dryrun30_121801_20261127/rec_hs_20261112_121801_std30", "vio": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/newrec_fix_20261130/rehearsal30/scan/vio/B_o0.poses.jsonl.gz", "rec_size": [1920, 1080], "n_kf": 490, "n_kf_manifest": 490, "dropped_no_vio_pose": [], "subset": 0}
+2026-11-30 07:38:30 step plan
+2026-11-30 07:38:45 CHECK A FAIL: strict >= 2 partners 63.5 % < 90.0 %; 0 strict partners 31.0 % > 5.0 %
+2026-11-30 07:38:45 CHECK A WARN: VIO not tracking 1 time(s) for >= 0.5 s: 0.0-4.2 s | rotation > 30.0 deg/s for 14 % of the time | covisibility check inactive (no prior depth for this run: every partner passes the 60 % covis test)
+2026-11-30 07:38:45 rehearsal mode (--ffs-kf 20): stage A FAIL ignored
+{"made": "2026-11-30 07:38:45", "red": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/newrec_fix_20261130/rehearsal30/scan/red/rec_hs_20261112_121801_std30_kf", "rec": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/dryrun30_121801_20261127/rec_hs_20261112_121801_std30", "vio": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/newrec_fix_20261130/rehearsal30/scan/vio/B_o0.poses.jsonl.gz", "rec_size": [1920, 1080], "n_kf": 20, "n_kf_manifest": 20, "dropped_no_vio_pose": [], "subset": 20}
+2026-11-30 07:38:46 step plan4 (4 m wide partners, B 15-35 cm)
+2026-11-30 07:38:46 wide plan: {'kf_with_wide': 18, 'n_wide_pairs': 31, 'B_cm_median': 24.93408751556167, 'src': {'local': 31}}
+2026-11-30 07:38:46 step frames (partner BA)
+2026-11-30 07:38:46 wait before ba: gpu.lock held by pid 1251 (waited 0 min)
+2026-11-30 07:48:45 wait before ba: gpu.lock held by pid 1251 (waited 10 min)
+2026-11-30 07:56:44 step ba (partner BA)
+2026-11-30 07:57:09 step post (partner BA)
+2026-11-30 07:57:10 partner BA: {"made":"2026-11-3007:57:10","n_frames":112,"registered":112,"vio_anchor":0,"vio_anchor_kf":0,"sim3_scale":1.002042909829884,"centre_vs_vio_med_cm":2.001073421516739,"centre_vs_vio_p95_cm":13.636165954090277,"ba":{"final_med_px":0.23601012347344452,"final_rmse
+2026-11-30 07:57:10 CHECK BA PASS
+2026-11-30 07:57:10 wait before ffs: nvidia-smi: 1 compute app(s) (waited 0 min)
+2026-11-30 09:50:51 PRECHECK WARN: no color_lock in meta.json (app <= 0.6.42: white balance / tone curve not locked)
+2026-11-30 09:50:51 START newrec REC /home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/dryrun30_121801_20261127/rec_hs_20261112_121801_std30 fps 30 kf-win 2 vio cfg c4 (yaml sha d2bc43c0b5ee) ffs-kf 20 stop-after export force 0 gsmap 1e3a66ff fixes 6003d2fc
+2026-11-30 09:50:51 CHECK A FAIL: strict >= 2 partners 63.5 % < 90.0 %; 0 strict partners 31.0 % > 5.0 %
+2026-11-30 09:50:52 CHECK A WARN: VIO not tracking 1 time(s) for >= 0.5 s: 0.0-4.2 s | rotation > 30.0 deg/s for 14 % of the time | covisibility check inactive (no prior depth for this run: every partner passes the 60 % covis test)
+2026-11-30 09:50:52 rehearsal mode (--ffs-kf 20): stage A FAIL ignored
+2026-11-30 09:50:52 wide plan: {'kf_with_wide': 18, 'n_wide_pairs': 31, 'B_cm_median': 24.93408751556167, 'src': {'local': 31}}
+2026-11-30 09:50:52 partner BA: {"made":"2026-11-3007:57:10","n_frames":112,"registered":112,"vio_anchor":0,"vio_anchor_kf":0,"sim3_scale":1.002042909829884,"centre_vs_vio_med_cm":2.001073421516739,"centre_vs_vio_p95_cm":13.636165954090277,"ba":{"final_med_px":0.23601012347344452,"final_rmse
+2026-11-30 09:50:52 CHECK BA PASS
+2026-11-30 09:50:52 PENDING: GPU step ffs not run (NEWREC_NO_GPU=1); everything before it is done

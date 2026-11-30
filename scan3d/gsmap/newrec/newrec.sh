@@ -32,7 +32,8 @@ while [ $# -gt 0 ]; do case $1 in
 case $STOP in precheck|plan|check|ba|ffs|fuse|train|mesh|tex|export) ;; *) echo "--stop-after must be precheck|plan|check|ba|ffs|fuse|train|mesh|tex|export, not '$STOP'" >&2; exit 2;; esac
 [[ $FFSKF =~ ^[0-9]+$ ]] && [[ $STEPS =~ ^[0-9]+$ ]] || { echo "--ffs-kf / --steps must be integers" >&2; exit 2; }
 G=$HOME/scanner/StereoDepthSeg-gsmap; N=$G/scan3d/gsmap/newrec; FX=$HOME/scanner/StereoDepthSeg-fixes; RS=$FX/scan3d/scanA/run_scanner.sh
-PYB=$HOME/scanner/gsmap_env/venv/bin/python; PY="nice -n 19 $PYB -W ignore"
+NICE=${NEWREC_NICE:-19}; [[ $NICE =~ ^[0-9]+$ ]] || { echo "NEWREC_NICE must be 0-19" >&2; exit 2; }
+PYB=$HOME/scanner/gsmap_env/venv/bin/python; PY="nice -n $NICE $PYB -W ignore"
 SITE=${NEWREC_SITE:-/mnt/c/Users/a3162/scan3d_handoff/site}
 CFG30=c4        # decided 11-27 night (runs/night_20261127/rehearsal30/vio_choice.json): c4 = c4f60 with track 30 Hz; on the 30 fps video c4 == c4f60 (identical poses), fps30 (640x360) ATE 8.3 vs 3.4 cm to the 60 fps VIO
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 PYTHONUNBUFFERED=1
@@ -40,14 +41,15 @@ mkdir -p "$OUT"; L=$OUT/newrec.log
 log() { echo "$(date '+%F %T') $*" | tee -a "$L"; }
 # ---- one newrec per OUT (review B1)
 LK=$OUT/newrec.lock
-if [ -e "$LK" ] && kill -0 "$(cat "$LK" 2>/dev/null)" 2>/dev/null && [ "$(cat "$LK")" != $$ ]; then echo "another newrec (pid $(cat "$LK")) runs on $OUT" >&2; exit 2; fi
+LP=$(cat "$LK" 2>/dev/null)   # held = that pid is alive AND is a newrec.sh (a pid number left by a power cut may be reused)
+if [ -n "$LP" ] && [ "$LP" != $$ ] && { tr '\0' ' ' < /proc/$LP/cmdline; } 2>/dev/null | grep -q 'newrec\.sh'; then echo "another newrec (pid $(cat "$LK")) runs on $OUT" >&2; exit 2; fi
 echo $$ > "$LK.part" && mv -f "$LK.part" "$LK"
 # ---- heavy-job wait (review B1/B2): gpu.lock held by a live pid, any nvidia-smi compute app, or a heavy python process
 HEAVY='gsm_[a-z0-9_]+\.py|kf_ba|ffs[a-z0-9_]*\.py|lib_ffs|ba_partners|train[a-z0-9_]*\.py|colmap|xatlas|lp_replay|lensonly_gt|make_reduced|mkdump\.py|mkcams\.py|walk2_export|scan_offline'
 busy() {
   local lp g p
-  if [ -e "$HOME/scanner/gpu.lock" ]; then
-    lp=$(python3 -c "import json; print(json.load(open('$HOME/scanner/gpu.lock')).get('pid',''))" 2>/dev/null)
+  if [ -e "$HOME/scanner/gpu.lock" ]; then   # same staleness rule as gpu_guard: < 2 h old (a pid number survives a reboot in the file)
+    lp=$(python3 -c "import json,time; d=json.load(open('$HOME/scanner/gpu.lock')); print(d.get('pid','') if time.time() - float(d.get('time', 0)) < 7200 else '')" 2>/dev/null)
     [ -n "$lp" ] && kill -0 "$lp" 2>/dev/null && { echo "gpu.lock held by pid $lp"; return 0; }
   fi
   g=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | grep -c .)
@@ -59,7 +61,10 @@ busy() {
 GPUSTEPS=" ba ffs ffs4 train mesh "
 wait_free() {   # $1 = step name; waits forever, one log line every 10 min.
   # NEWREC_WAIT=gpu: only the GPU steps wait (CPU steps run at nice 19 next to another job; use only when that was decided)
+  # NEWREC_NO_GPU=1: stop (exit 5, "PENDING") at the first GPU step that is not done yet (desktop GPU ban 11-30; run the rest elsewhere)
+  # NEWREC_NICE: CPU priority of the python steps (default 19)
   local n=0 why
+  [ "${NEWREC_NO_GPU:-0}" = 1 ] && [[ $GPUSTEPS == *" $1 "* ]] && { log "PENDING: GPU step $1 not run (NEWREC_NO_GPU=1); everything before it is done"; exit 5; }
   [ "${NEWREC_WAIT:-all}" = gpu ] && [[ $GPUSTEPS != *" $1 "* ]] && return 0
   while why=$(busy); do
     [ $((n % 20)) = 0 ] && log "wait before $1: $why (waited $((n / 2)) min)"
@@ -92,7 +97,7 @@ if ! scan_ok; then
   wait_free scan; log "step scan (VIO + keyframes)"
   # keyframe selection from the vendored copy newrec/kfsel (kf_select.py + make_reduced.py, source commit in kfsel/SOURCE.txt);
   # VIO + lensonly still come from StereoDepthSeg-fixes run_scanner.sh
-  nice -n 19 env P="$N/kfsel/py_redirect.sh" bash "$RS" "$REC" "$OUT/scan" --stop-after reduce --cfg "$CFGD" --kf-win $KW ${VIOARGS:+--vio-args "$VIOARGS"} > "$OUT/scan.log" 2>&1 || { log "FAIL scan (see scan.log)"; exit 1; }
+  nice -n $NICE env P="$N/kfsel/py_redirect.sh" bash "$RS" "$REC" "$OUT/scan" --stop-after reduce --cfg "$CFGD" --kf-win $KW ${VIOARGS:+--vio-args "$VIOARGS"} > "$OUT/scan.log" 2>&1 || { log "FAIL scan (see scan.log)"; exit 1; }
   scan_ok || { log "FAIL scan_summary.json status not ok"; exit 1; }
 fi
 # review B8: the reduce step must have used the vendored kf_select (py_redirect prints this line into the reduce step's log)
@@ -130,7 +135,7 @@ if [ ! -e "$PDIR/plan_wide.json" ]; then
 fi
 log "wide plan: $(python3 -c "import json; d=json.load(open('$PDIR/plan_wide.json')); print({k: d[k] for k in ('kf_with_wide','n_wide_pairs','B_cm_median','src')})")"
 X="--run $FR --plan $PDIR/plan.json --plan-wide $PDIR/plan_wide.json --rec $REC --vio $VIO --out $BAO"; [ $FORCE = 1 ] && X="$X --force"; mkdir -p "$BAO"
-FFSPY="nice -n 19 $HOME/scanner/StereoDepthSeg/venv_ffs/bin/python -W ignore"
+FFSPY="nice -n $NICE $HOME/scanner/StereoDepthSeg/venv_ffs/bin/python -W ignore"
 bastep() {   # bastep STEP MARKER
   [ -e "$2" ] && return 0
   wait_free "$1"; log "step $1 (partner BA)"

@@ -1,0 +1,472 @@
+{
+ "made": "2026-11-30 09:51:10",
+ "recording": "c4_full_20kf",
+ "gaussians": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/night_20261127/rehearsal30/c4_full/bag_ffs20/gs/gaussians.pt",
+ "cams": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/night_20261127/rehearsal30/c4_full/bag_ffs20/run/dump_ba/cams.npz",
+ "W": 960,
+ "H": 540,
+ "K": [
+  [
+   643.12727,
+   0.0,
+   482.595689
+  ],
+  [
+   0.0,
+   643.12727,
+   276.609521
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "pose": "T = camera-to-world, OpenCV camera (x right, y down, z forward), VIO world (axes not checked; up = minus the mean camera y axis (phone held upright assumed, not checked))",
+ "up": [
+  0.065601,
+  0.123117,
+  0.990221
+ ],
+ "up_rule": "minus the mean camera y axis (phone held upright assumed, not checked)",
+ "rule": "on: capture points at 6%,23.6%,...,94% of walk_data.json captures (exact keyframe pose); off: same point +-30 cm along horizontal camera right, yaw 20 deg about the floor normal back toward the original target (step right -> turn left); side alternates (R,L,R,...), flipped if obstacle",
+ "splats": {
+  "full": {
+   "file": "newrec_c4_full_export_test/gs2d_sh3.spz",
+   "n": 286843,
+   "sh": 3,
+   "raw_bytes": 18644811,
+   "bytes": 7523622
+  },
+  "lite": {
+   "file": "newrec_c4_full_export_test/gs2d_lite_sh1.spz",
+   "n": 286843,
+   "sh": 1,
+   "rule": "top-n by alpha x (two largest scales product)",
+   "raw_bytes": 8318463,
+   "bytes": 5678143
+  }
+ },
+ "views": [
+  {
+   "id": "v01",
+   "kind": "on",
+   "cap": 1,
+   "kf": 195,
+   "T": [
+    [
+     0.015546,
+     0.051284,
+     -0.998563,
+     0.017687
+    ],
+    [
+     0.999854,
+     -0.007832,
+     0.015164,
+     -0.634543
+    ],
+    [
+     -0.007043,
+     -0.998653,
+     -0.051398,
+     0.471331
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": "newrec_c4_full_export_test/view_compare/photo_v01.png"
+  },
+  {
+   "id": "v02",
+   "kind": "on",
+   "cap": 4,
+   "kf": 553,
+   "T": [
+    [
+     -0.947352,
+     -0.065903,
+     0.313339,
+     0.809443
+    ],
+    [
+     -0.319352,
+     0.26543,
+     -0.909704,
+     -4.329266
+    ],
+    [
+     -0.023217,
+     -0.961875,
+     -0.272502,
+     0.665857
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": "newrec_c4_full_export_test/view_compare/photo_v02.png"
+  },
+  {
+   "id": "v03",
+   "kind": "on",
+   "cap": 8,
+   "kf": 826,
+   "T": [
+    [
+     -0.753213,
+     -0.115119,
+     0.647624,
+     3.468806
+    ],
+    [
+     -0.655264,
+     0.217279,
+     -0.723477,
+     -4.742715
+    ],
+    [
+     -0.057429,
+     -0.969297,
+     -0.239091,
+     0.761892
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": "newrec_c4_full_export_test/view_compare/photo_v03.png"
+  },
+  {
+   "id": "v04",
+   "kind": "on",
+   "cap": 11,
+   "kf": 1322,
+   "T": [
+    [
+     0.756129,
+     0.262981,
+     -0.599258,
+     3.267389
+    ],
+    [
+     0.650241,
+     -0.198562,
+     0.733321,
+     -4.439585
+    ],
+    [
+     0.07386,
+     -0.944147,
+     -0.32114,
+     0.622621
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": "newrec_c4_full_export_test/view_compare/photo_v04.png"
+  },
+  {
+   "id": "v05",
+   "kind": "on",
+   "cap": 15,
+   "kf": 1535,
+   "T": [
+    [
+     0.99578,
+     0.045682,
+     -0.079594,
+     0.352276
+    ],
+    [
+     0.091435,
+     -0.419688,
+     0.903051,
+     -3.162038
+    ],
+    [
+     0.007849,
+     -0.906518,
+     -0.422094,
+     0.555874
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": "newrec_c4_full_export_test/view_compare/photo_v05.png"
+  },
+  {
+   "id": "v06",
+   "kind": "on",
+   "cap": 18,
+   "kf": 1682,
+   "T": [
+    [
+     0.753639,
+     -0.477576,
+     0.451608,
+     0.066981
+    ],
+    [
+     -0.655873,
+     -0.59147,
+     0.469035,
+     -0.881121
+    ],
+    [
+     0.043113,
+     -0.64968,
+     -0.758984,
+     0.359036
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": "newrec_c4_full_export_test/view_compare/photo_v06.png"
+  },
+  {
+   "id": "v07",
+   "kind": "off",
+   "cap": 1,
+   "kf": 195,
+   "side": "right",
+   "shift_m": 0.3,
+   "yaw_deg": 20,
+   "grid_code": 0,
+   "T": [
+    [
+     -0.323851,
+     0.004889,
+     -0.946095,
+     0.020062
+    ],
+    [
+     0.945849,
+     0.025091,
+     -0.323637,
+     -0.336864
+    ],
+    [
+     0.022156,
+     -0.999673,
+     -0.01275,
+     0.434162
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": null
+  },
+  {
+   "id": "v08",
+   "kind": "off",
+   "cap": 4,
+   "kf": 553,
+   "side": "left",
+   "shift_m": 0.3,
+   "yaw_deg": -20,
+   "grid_code": 0,
+   "T": [
+    [
+     -0.997891,
+     0.064813,
+     -0.003607,
+     1.093406
+    ],
+    [
+     0.019308,
+     0.243299,
+     -0.969759,
+     -4.237343
+    ],
+    [
+     -0.061975,
+     -0.967783,
+     -0.244038,
+     0.635615
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": null
+  },
+  {
+   "id": "v09",
+   "kind": "off",
+   "cap": 8,
+   "kf": 826,
+   "side": "right",
+   "shift_m": 0.3,
+   "yaw_deg": 20,
+   "grid_code": 0,
+   "T": [
+    [
+     -0.489025,
+     -0.226301,
+     0.842403,
+     3.242532
+    ],
+    [
+     -0.870942,
+     0.179952,
+     -0.45725,
+     -4.935793
+    ],
+    [
+     -0.048116,
+     -0.957291,
+     -0.285096,
+     0.800888
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": null
+  },
+  {
+   "id": "v10",
+   "kind": "off",
+   "cap": 11,
+   "kf": 1322,
+   "side": "left",
+   "shift_m": 0.3,
+   "yaw_deg": -20,
+   "grid_code": 0,
+   "T": [
+    [
+     0.928442,
+     0.215903,
+     -0.302294,
+     3.039812
+    ],
+    [
+     0.358107,
+     -0.303831,
+     0.882862,
+     -4.631148
+    ],
+    [
+     0.098766,
+     -0.92794,
+     -0.359406,
+     0.661516
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": null
+  },
+  {
+   "id": "v11",
+   "kind": "off",
+   "cap": 15,
+   "kf": 1535,
+   "side": "right",
+   "shift_m": 0.3,
+   "yaw_deg": 20,
+   "grid_code": 0,
+   "T": [
+    [
+     0.905425,
+     0.143149,
+     -0.399643,
+     0.650412
+    ],
+    [
+     0.423618,
+     -0.365593,
+     0.828788,
+     -3.137636
+    ],
+    [
+     -0.027467,
+     -0.919701,
+     -0.391658,
+     0.533088
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": null
+  },
+  {
+   "id": "v12",
+   "kind": "off",
+   "cap": 18,
+   "kf": 1682,
+   "side": "left",
+   "shift_m": 0.3,
+   "yaw_deg": -20,
+   "grid_code": 0,
+   "T": [
+    [
+     0.48429,
+     -0.624691,
+     0.612556,
+     -0.158901
+    ],
+    [
+     -0.870506,
+     -0.414184,
+     0.265839,
+     -0.683926
+    ],
+    [
+     0.087643,
+     -0.661977,
+     -0.744383,
+     0.349483
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "photo": null
+  }
+ ]
+}
