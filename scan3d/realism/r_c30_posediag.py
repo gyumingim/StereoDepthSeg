@@ -17,6 +17,21 @@ pixels valid & alpha > 0.5) and re-projected with the corrected camera; d_lpips,
 Controls on base_s0 (run first): K1 = 10 evenly spaced G1 frames, start pose yawed +0.10 deg about the camera y axis, optimised;
 pose diff to the unperturbed-optimised pose (deg, median < 0.03) and |PSNR diff| (median < 0.05 dB). K2 = same 10 frames, target =
 the map's own render at the BA pose, optimised from 0: median shift_px < 0.1. A failed control -> void = true, open_b07 = null.
+
+AMENDMENT (GATE.md 2026-12-01 00:42:05, replaces the old decision rule; implemented before the first run):
+ Checkerboard tiles of TILE = 32 px over the image (tile (tx, ty) = (u // 32, v // 32); "black" iff (tx + ty) even), intersected with
+ the valid mask. FIT on black-tile valid px only: L1 = mean |x - g| over black-valid px (and channels); D-SSIM = 1 - mean over
+ black-valid px of the SSIM map (gsm_train.ssim formula, map not mean), where the SSIM input is the render with every pixel that is
+ NOT black-valid replaced by the photo (so white-tile / border pixels give exactly zero gradient even inside the 11 px SSIM window -
+ the clean equivalent of "SSIM map on the full image averaged over black px", which would leak up to 5 px of white-tile pixels into
+ the fit). SCORE: psnr_w / l1_w on white-tile valid px only, before / after; full-image LPIPS / PSNR kept as readings, and the G2
+ BEFORE full-image LPIPS assertion vs the stored ruler json is unchanged.
+ K2b (null floor) = on the 10 K1 control frames: diff = [white dPSNR of the plain fit] - [white dPSNR of the K1-perturbed fit], both
+ dPSNR measured against the SAME before score (plain BA pose), i.e. diff = psnr_w(after plain) - psnr_w(after K1); null_spread_db =
+ sample SD (ddof 1) of diff over the 10 frames; max |diff| also stored.
+ DECISION on G1 (base_s0) only: open_b07 iff median shift_px >= 0.5 AND mean d_psnr_w >= 0.20 dB AND mean d_psnr_w > 3 x null_spread_db;
+ if 0.4 <= median shift_px <= 0.7 -> unclear = true and open_b07 = false (repeat with 300 steps before any decision).
+ G2 (twin_s0, twin_s1) reading only: g2_ruler_note = mean d_psnr_w >= 0.3 dB in BOTH twins. K1 or K2 failed -> void, open_b07 = null.
   python r_c30_posediag.py [twin_s0=PT] [twin_s1=PT] [base_s0=PT] [out=DIR]
 """
 import json, math, os, sys, time
@@ -38,9 +53,12 @@ K1_POSE_TOL_DEG = 0.03     # median
 K1_SCORE_TOL_DB = 0.05     # median |PSNR(K1 recovered) - PSNR(unperturbed optimised)|
 K2_SHIFT_TOL_PX = 0.10     # median
 N_CTRL = 10
-DEC_DLPIPS = -0.0044       # 3 x SD_G2 (v2/base/g2_noise.json sd.lpips 0.00148)
-DEC_SHIFT_PX = 0.5
-G1_NOTE_DB = 0.3
+DEC_SHIFT_PX = 0.5         # G1 median pixel shift (amendment)
+DEC_GAIN_DB = 0.20         # G1 mean white-tile PSNR gain (amendment)
+NULL_MULT = 3.0            # gain must be > NULL_MULT x K2b null_spread_db
+UNCLEAR_LO, UNCLEAR_HI = 0.4, 0.7   # G1 median shift in [lo, hi] -> unclear, no B07
+G2_NOTE_DB = 0.3           # G2 white-tile gain in both twins -> ruler note (reading only)
+TILE = 32                  # checkerboard tile (px)
 STORED_TOL = 1e-3          # BEFORE G2 open-mean LPIPS vs stored ruler json
 GRID = 5
 
@@ -120,6 +138,26 @@ def pixel_shift(E, K, depth, W, H):
     return float(np.linalg.norm(p - uv, axis=1).mean())
 
 
+def tile_masks(vm, tile=TILE):
+    """checkerboard split of the valid mask vm (H x W bool): (black, white) bool arrays, black iff (u//tile + v//tile) even."""
+    H, W = vm.shape
+    v, u = np.mgrid[0:H, 0:W]
+    blk = ((u // tile + v // tile) % 2) == 0
+    return vm & blk, vm & ~blk
+
+
+def ssim_map(x, y, C1=0.01 ** 2, C2=0.03 ** 2):
+    """gsm_train.ssim with the same window / constants, returning the per-pixel map (1, C, H, W) instead of its mean."""
+    import torch
+    import torch.nn.functional as Fn
+    g = torch.exp(-((torch.arange(11, device=x.device) - 5.0) ** 2) / (2 * 1.5 ** 2)); g = g / g.sum()
+    w = (g[:, None] * g[None, :])[None, None].repeat(x.shape[1], 1, 1, 1)
+    conv = lambda t: Fn.conv2d(t, w, padding=5, groups=x.shape[1])  # noqa: E731
+    mx, my = conv(x), conv(y)
+    sxx, syy, sxy = conv(x * x) - mx * mx, conv(y * y) - my * my, conv(x * y) - mx * my
+    return ((2 * mx * my + C1) * (2 * sxy + C2)) / ((mx * mx + my * my + C1) * (sxx + syy + C2))
+
+
 def pose_readings(E, K, depth, W, H):
     return dict(rot_deg=rot_angle_deg(E[:3, :3]), trans_mm=float(np.linalg.norm(E[:3, 3]) * 1000), shift_px=pixel_shift(E, K, depth, W, H))
 
@@ -137,6 +175,12 @@ class Ctx:
         self.K = K; self.W, self.H = W, H; self.vm = vmask(c0, W, H)
         self.Kt = torch.from_numpy(K).float().cuda()[None]
         self.mt = torch.from_numpy(self.vm).float().cuda()[..., None]
+        blk, wht = tile_masks(self.vm)
+        if blk.sum() == 0 or wht.sum() == 0 or (blk & wht).any() or not np.array_equal(blk | wht, self.vm):
+            die("checkerboard tile masks are not a complementary split of the valid mask")
+        self.n_black, self.n_white = int(blk.sum()), int(wht.sum())
+        self.mb = torch.from_numpy(blk).float().cuda()[..., None]     # fit pixels
+        self.mw = torch.from_numpy(wht).float().cuda()[..., None]     # score pixels
         self.lp = lpips.LPIPS(net="alex", verbose=False).cuda()
         for p_ in self.lp.parameters():
             p_.requires_grad_(False)
@@ -172,10 +216,14 @@ class Ctx:
             return float(torch.median(ed[ok])), True
 
     def loss(self, rgb, g):
-        mt = self.mt
-        x = rgb * mt + g * (1 - mt)
-        l1 = (x - g).abs().mean()
-        ss = 1 - self.ssim(x.permute(2, 0, 1)[None], g.permute(2, 0, 1)[None])
+        """fit loss on BLACK-tile valid px only: 0.8 L1 (mean over black px & channels) + 0.2 (1 - SSIM map mean over black px);
+        every non-black pixel of the render is replaced by the photo, so white / border pixels carry no gradient."""
+        mb = self.mb
+        x = rgb * mb + g * (1 - mb)
+        nb = mb.sum()
+        l1 = ((x - g).abs() * mb).sum() / (nb * 3)
+        sm = ssim_map(x.permute(2, 0, 1)[None], g.permute(2, 0, 1)[None])[0].mean(0)      # H x W (channel mean)
+        ss = 1 - (sm * mb[..., 0]).sum() / nb
         return W_L1 * l1 + W_DSSIM * ss
 
     def score(self, rgb, g, al_fit=False):
@@ -186,6 +234,10 @@ class Ctx:
             o = dict(lpips=float(self.lp(x * 2 - 1, y * 2 - 1)))
             se = (((rgb - g) ** 2).mean(-1) * mt[..., 0]).sum() / mt.sum()
             o["psnr"] = float(-10 * torch.log10(se))
+            mw = self.mw[..., 0]
+            sew = (((rgb - g) ** 2).mean(-1) * mw).sum() / mw.sum()
+            o["psnr_w"] = float(-10 * torch.log10(sew))                                  # white-tile valid px only
+            o["l1_w"] = float(((rgb - g).abs().mean(-1) * mw).sum() / mw.sum())
             if al_fit:
                 vv = mt[..., 0] > 0.5; A = rgb[vv]; B = g[vv]; ral = torch.empty_like(A)
                 for k in range(3):
@@ -233,7 +285,7 @@ def stats(v):
     return dict(n=int(len(v)), mean=float(v.mean()), median=float(np.median(v)), min=float(v.min()), max=float(v.max()))
 
 
-KEYS = ("rot_deg", "trans_mm", "shift_px", "d_lpips", "d_psnr", "d_psnr_al")
+KEYS = ("rot_deg", "trans_mm", "shift_px", "d_lpips", "d_psnr", "d_psnr_w", "d_l1_w", "d_psnr_al")
 
 
 def agg(rows):
@@ -261,6 +313,7 @@ def run_frame(cx, mp, f, Tc2w, al_fit, target=None, start=None):
                before=before, after=after)
     row.update(pose_readings(E, cx.K, depth, cx.W, cx.H))
     row["d_lpips"] = after["lpips"] - before["lpips"]; row["d_psnr"] = after["psnr"] - before["psnr"]
+    row["d_psnr_w"] = after["psnr_w"] - before["psnr_w"]; row["d_l1_w"] = after["l1_w"] - before["l1_w"]
     if al_fit:
         row["d_psnr_al"] = after["psnr_al"] - before["psnr_al"]
     return row, E, V0np
@@ -313,7 +366,11 @@ def main():
     res = dict(made=None, script=str(Path(__file__).resolve()), gate=str(R / "c30/GATE.md"), rules=__doc__,
                constants=dict(STEPS=STEPS, LR_ROT=LR_ROT, LR_TRANS=LR_TRANS, W_L1=W_L1, W_DSSIM=W_DSSIM, K1_YAW_DEG=K1_YAW_DEG,
                               K1_POSE_TOL_DEG=K1_POSE_TOL_DEG, K1_SCORE_TOL_DB=K1_SCORE_TOL_DB, K2_SHIFT_TOL_PX=K2_SHIFT_TOL_PX, N_CTRL=N_CTRL,
-                              DEC_DLPIPS=DEC_DLPIPS, DEC_SHIFT_PX=DEC_SHIFT_PX, G1_NOTE_DB=G1_NOTE_DB, STORED_TOL=STORED_TOL, GRID=GRID,
+                              DEC_SHIFT_PX=DEC_SHIFT_PX, DEC_GAIN_DB=DEC_GAIN_DB, NULL_MULT=NULL_MULT, UNCLEAR_LO=UNCLEAR_LO,
+                              UNCLEAR_HI=UNCLEAR_HI, G2_NOTE_DB=G2_NOTE_DB, TILE=TILE, STORED_TOL=STORED_TOL, GRID=GRID,
+                              n_black_px=cx.n_black, n_white_px=cx.n_white,
+                              fit_loss="0.8 L1 + 0.2 (1 - SSIM map) averaged over black-tile valid px; non-black px of the render "
+                                       "replaced by the photo before SSIM (no gradient from white / border px)",
                               adam="betas (0.9, 0.999), eps 1e-8, per-component lr", best_iterate="lowest loss of iterates 0..STEPS"),
                inputs=dict(maps={k: args[k] for k in ("twin_s0", "twin_s1", "base_s0")}, stored_g2={k: str(v) for k, v in STORED_G2.items()},
                            chunks=str(r_v2.RV / "chunks.json"), poses=str(POSES_ALL), images=str(cx.REC_IMG), stored_g1=str(STORED_G1),
@@ -338,7 +395,10 @@ def main():
                            psnr_unpert_opt=ru["after"]["psnr"], psnr_k1_opt=rk["after"]["psnr"],
                            score_diff_db=abs(rk["after"]["psnr"] - ru["after"]["psnr"]), lpips_unpert_opt=ru["after"]["lpips"],
                            lpips_k1_opt=rk["after"]["lpips"], start_shift_px=pixel_shift(Ry, cx.K, ru["median_depth_m"], W, H),
-                           start_psnr=rk["before"]["psnr"], residual_yaw_rot_deg=rot_angle_deg(Ftot[:3, :3])))
+                           start_psnr=rk["before"]["psnr"], residual_yaw_rot_deg=rot_angle_deg(Ftot[:3, :3]),
+                           psnr_w_before_ba=ru["before"]["psnr_w"], psnr_w_unpert_opt=ru["after"]["psnr_w"], psnr_w_k1_opt=rk["after"]["psnr_w"],
+                           d_psnr_w_plain=ru["d_psnr_w"], d_psnr_w_k1=rk["after"]["psnr_w"] - ru["before"]["psnr_w"],
+                           k2b_diff_db=ru["d_psnr_w"] - (rk["after"]["psnr_w"] - ru["before"]["psnr_w"])))
         with torch.no_grad():
             tgt, _, _ = cx.render(mp, torch.from_numpy(np.linalg.inv(TF1[f])).float().cuda()[None])
         r2, _, _ = run_frame(cx, mp, f, TF1[f], False, target=tgt.detach().clone())
@@ -357,9 +417,14 @@ def main():
               rule=f"median pose diff < {K1_POSE_TOL_DEG} deg AND median |PSNR diff| < {K1_SCORE_TOL_DB} dB")
     K2 = dict(pass_=bool(k2_med < K2_SHIFT_TOL_PX), median_shift_px=k2_med, frames=k2rows, rule=f"median shift < {K2_SHIFT_TOL_PX} px")
     K1["pass"] = K1.pop("pass_"); K2["pass"] = K2.pop("pass_")
-    res["controls"] = dict(K1=K1, K2=K2, frames=[int(f) for f in ctrl_fr])
+    k2b_d = np.array([r["k2b_diff_db"] for r in k1rows], float)
+    null_sd = float(np.std(k2b_d, ddof=1)); null_max = float(np.abs(k2b_d).max())
+    K2b = dict(null_spread_db=null_sd, null_max_abs_db=null_max, mean_diff_db=float(k2b_d.mean()), diffs_db=[float(x) for x in k2b_d],
+               rule="diff = white-tile dPSNR(plain fit) - white-tile dPSNR(K1-perturbed fit), both vs the plain BA-pose before score "
+                    "(= psnr_w after plain - psnr_w after K1); null_spread_db = sample SD (ddof 1) over the 10 control frames")
+    res["controls"] = dict(K1=K1, K2=K2, K2b=K2b, frames=[int(f) for f in ctrl_fr])
     log(f"K1 {'PASS' if K1['pass'] else 'FAIL'} (median pose diff {k1_pose_med:.4f} deg, score diff {k1_score_med:.4f} dB); "
-        f"K2 {'PASS' if K2['pass'] else 'FAIL'} (median shift {k2_med:.4f} px)")
+        f"K2 {'PASS' if K2['pass'] else 'FAIL'} (median shift {k2_med:.4f} px); K2b null spread SD {null_sd:.4f} dB, max |d| {null_max:.4f} dB")
 
     rows1 = []
     for i, f in enumerate(g1):
@@ -371,8 +436,8 @@ def main():
         if i % 10 == 0 or i == len(g1) - 1:
             log(f"G1 {i + 1}/{len(g1)} f{f}: rot {r['rot_deg']:.4f} deg trans {r['trans_mm']:.2f} mm shift {r['shift_px']:.3f} px "
                 f"dLPIPS {r['d_lpips']:+.4f} dPSNR {r['d_psnr']:+.3f} | {time.time() - t_start:.0f} s")
-    g1_before = dict(lpips=float(np.mean([r["before"]["lpips"] for r in rows1])), psnr=float(np.mean([r["before"]["psnr"] for r in rows1])))
-    g1_after = dict(lpips=float(np.mean([r["after"]["lpips"] for r in rows1])), psnr=float(np.mean([r["after"]["psnr"] for r in rows1])))
+    g1_before = {k: float(np.mean([r["before"][k] for r in rows1])) for k in ("lpips", "psnr", "psnr_w", "l1_w")}
+    g1_after = {k: float(np.mean([r["after"][k] for r in rows1])) for k in ("lpips", "psnr", "psnr_w", "l1_w")}
     st1 = None
     if STORED_G1.is_file():
         st1 = json.loads(STORED_G1.read_text()).get("table", {}).get("base_s0")
@@ -397,8 +462,8 @@ def main():
             r, _, _ = run_frame(cx, mp, f, TF2[f], True); r["chunk"] = ci; r["kind"] = kind; rows.append(r)
             log(f"G2 {m} {i + 1}/30 c{ci} f{f}: rot {r['rot_deg']:.4f} deg trans {r['trans_mm']:.2f} mm shift {r['shift_px']:.3f} px "
                 f"dLPIPS {r['d_lpips']:+.4f} dPSNR {r['d_psnr']:+.3f} | {time.time() - t_start:.0f} s")
-        before = {k: float(np.mean([r["before"][k] for r in rows])) for k in ("lpips", "psnr", "psnr_al")}
-        after = {k: float(np.mean([r["after"][k] for r in rows])) for k in ("lpips", "psnr", "psnr_al")}
+        before = {k: float(np.mean([r["before"][k] for r in rows])) for k in ("lpips", "psnr", "psnr_al", "psnr_w", "l1_w")}
+        after = {k: float(np.mean([r["after"][k] for r in rows])) for k in ("lpips", "psnr", "psnr_al", "psnr_w", "l1_w")}
         sv = stored[m]["open"]
         print(f"{now()} {m} BEFORE open-mean LPIPS {before['lpips']:.6f} vs stored {sv['lpips']:.6f} "
               f"(PSNR {before['psnr']:.4f} vs {sv['psnr']:.4f}, psnr_al {before['psnr_al']:.4f} vs {sv['psnr_al']:.4f})", flush=True)
@@ -421,33 +486,49 @@ def main():
                             overall=agg(rows), chunks=chunks, gyro_corr=corr, info=mp.info, per_frame=rows)
         del mp; torch.cuda.empty_cache()
 
-    # ================= decision (GATE.md DECISION RULE)
+    # ================= decision (GATE.md AMENDMENT 2026-12-01 00:42:05 - replaces the old DECISION RULE)
     void = not (K1["pass"] and K2["pass"])
-    dl = {m: res["G2"][m]["overall"]["d_lpips"]["mean"] for m in ("twin_s0", "twin_s1")}
-    sh = {m: res["G2"][m]["overall"]["shift_px"]["median"] for m in ("twin_s0", "twin_s1")}
-    ok = all(dl[m] <= DEC_DLPIPS for m in dl) and all(sh[m] >= DEC_SHIFT_PX for m in sh)
-    g1_gain = res["G1"]["overall"]["d_psnr"]["mean"]
-    res["decision"] = dict(void=void, open_b07=None if void else bool(ok), g2_mean_d_lpips=dl, g2_median_shift_px=sh,
-                           g1_gain_db=g1_gain, g1_pose_error_note=bool(g1_gain >= G1_NOTE_DB),
-                           rule=f"open_b07 iff G2 mean d_lpips <= {DEC_DLPIPS} in BOTH twin maps AND G2 median shift_px >= {DEC_SHIFT_PX} in both; "
-                                f"void (open_b07 null) if K1 or K2 fails; g1 note iff G1 mean d_psnr >= {G1_NOTE_DB} dB")
+    g1_shift = res["G1"]["overall"]["shift_px"]["median"]
+    g1_gain_w = res["G1"]["overall"]["d_psnr_w"]["mean"]
+    null_thr = NULL_MULT * null_sd
+    unclear = bool(UNCLEAR_LO <= g1_shift <= UNCLEAR_HI)
+    crit = dict(shift=bool(g1_shift >= DEC_SHIFT_PX), gain=bool(g1_gain_w >= DEC_GAIN_DB), above_null=bool(g1_gain_w > null_thr))
+    ok = all(crit.values()) and not unclear
+    g2w = {m: res["G2"][m]["overall"]["d_psnr_w"]["mean"] for m in ("twin_s0", "twin_s1")}
+    g2_note = bool(all(g2w[m] >= G2_NOTE_DB for m in g2w))
+    res["decision"] = dict(void=void, open_b07=None if void else bool(ok), unclear=None if void else unclear, criteria=crit,
+                           g1_median_shift_px=g1_shift, g1_mean_d_psnr_w_db=g1_gain_w, null_spread_db=null_sd, null_max_abs_db=null_max,
+                           null_threshold_db=null_thr, g1_mean_d_psnr_full_db=res["G1"]["overall"]["d_psnr"]["mean"],
+                           g2_mean_d_psnr_w_db=g2w, g2_ruler_note=g2_note,
+                           g2_median_shift_px={m: res["G2"][m]["overall"]["shift_px"]["median"] for m in g2w},
+                           g2_mean_d_lpips={m: res["G2"][m]["overall"]["d_lpips"]["mean"] for m in g2w},
+                           rule=f"G1 (base_s0) decides: open_b07 iff median shift_px >= {DEC_SHIFT_PX} AND mean white-tile dPSNR >= {DEC_GAIN_DB} dB "
+                                f"AND mean white-tile dPSNR > {NULL_MULT:g} x K2b null_spread_db; median shift in [{UNCLEAR_LO}, {UNCLEAR_HI}] px -> "
+                                f"unclear = true, open_b07 = false (repeat with 300 steps); G2 reading only: g2_ruler_note iff white-tile gain "
+                                f">= {G2_NOTE_DB} dB in both twins (G2 never opens B07); void (open_b07 null) if K1 or K2 fails")
     res["void"] = void
     res["runtime_s"] = round(time.time() - t_start, 1); res["made"] = now()
     res["peak_gpu_mem_gb"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
     wjson_atomic(out / "posediag.json", res)
     lines = [f"c30 pose-residual diagnosis  made {res['made']}  runtime {res['runtime_s']} s  ({Path(__file__).name})",
              f"controls: K1 {'PASS' if K1['pass'] else 'FAIL'} median pose diff {k1_pose_med:.4f} deg (< {K1_POSE_TOL_DEG}), "
-             f"median score diff {k1_score_med:.4f} dB (< {K1_SCORE_TOL_DB}); K2 {'PASS' if K2['pass'] else 'FAIL'} median shift {k2_med:.4f} px (< {K2_SHIFT_TOL_PX})"]
+             f"median score diff {k1_score_med:.4f} dB (< {K1_SCORE_TOL_DB}); K2 {'PASS' if K2['pass'] else 'FAIL'} median shift {k2_med:.4f} px (< {K2_SHIFT_TOL_PX}); "
+             f"K2b null spread SD {null_sd:.4f} dB, max |d| {null_max:.4f} dB",
+             f"fit on black {TILE} px tiles ({cx.n_black} px), score on white tiles ({cx.n_white} px)"]
+    ov = res["G1"]["overall"]
+    lines.append(f"G1 base_s0 (DECIDES): white-tile PSNR {g1_before['psnr_w']:.3f} -> {g1_after['psnr_w']:.3f} (mean d {ov['d_psnr_w']['mean']:+.3f} dB), "
+                 f"white L1 {g1_before['l1_w']:.5f} -> {g1_after['l1_w']:.5f}; full-image LPIPS {g1_before['lpips']:.4f} -> {g1_after['lpips']:.4f}, "
+                 f"PSNR {g1_before['psnr']:.3f} -> {g1_after['psnr']:.3f}; shift median {ov['shift_px']['median']:.3f} px")
     for m in ("twin_s0", "twin_s1"):
         o = res["G2"][m]; ov = o["overall"]
-        lines.append(f"G2 {m}: LPIPS {o['before']['lpips']:.4f} -> {o['after']['lpips']:.4f} (mean d {ov['d_lpips']['mean']:+.4f}), "
+        lines.append(f"G2 {m} (reading): white-tile PSNR d {ov['d_psnr_w']['mean']:+.3f} dB, white L1 d {ov['d_l1_w']['mean']:+.5f}; "
+                     f"full LPIPS {o['before']['lpips']:.4f} -> {o['after']['lpips']:.4f} (mean d {ov['d_lpips']['mean']:+.4f}), "
                      f"PSNR d {ov['d_psnr']['mean']:+.3f} dB, psnr_al d {ov['d_psnr_al']['mean']:+.3f} dB; shift median {ov['shift_px']['median']:.3f} px, "
                      f"rot median {ov['rot_deg']['median']:.4f} deg, trans median {ov['trans_mm']['median']:.2f} mm")
-    ov = res["G1"]["overall"]
-    lines.append(f"G1 base_s0: LPIPS {g1_before['lpips']:.4f} -> {g1_after['lpips']:.4f}, PSNR d mean {ov['d_psnr']['mean']:+.3f} dB, "
-                 f"shift median {ov['shift_px']['median']:.3f} px")
-    lines.append(f"DECISION: void={void} open_b07={res['decision']['open_b07']} g1_gain_db={g1_gain:+.3f} "
-                 f"(G1 >= {G1_NOTE_DB} dB note: {res['decision']['g1_pose_error_note']})")
+    d = res["decision"]
+    lines.append(f"DECISION: void={void} open_b07={d['open_b07']} unclear={d['unclear']} (G1 shift {g1_shift:.3f} px >= {DEC_SHIFT_PX}: "
+                 f"{crit['shift']}; gain {g1_gain_w:+.3f} dB >= {DEC_GAIN_DB}: {crit['gain']}; > {NULL_MULT:g} x null {null_thr:.3f} dB: "
+                 f"{crit['above_null']}); g2_ruler_note={g2_note} (white gain >= {G2_NOTE_DB} dB in both twins)")
     wtext_atomic(out / "summary.txt", "\n".join(lines) + "\n")
     print("\n".join(lines), flush=True)
 
