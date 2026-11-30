@@ -1,0 +1,108 @@
+{
+ "made": "2026-11-30 13:45:42",
+ "cycle": "c00",
+ "name": "bilagrid_s1",
+ "ref": "base_s1",
+ "n_seeds": 5,
+ "rule": "|diff| > 3 x seed SD (ddof 1)",
+ "rows": [
+  {
+   "metric": "g3",
+   "ref": 0.10804255694355346,
+   "cand": 0.10558750584989,
+   "diff": -0.0024550510936634518,
+   "seed_sd": 0.0011513509818205003,
+   "verdict": "same"
+  },
+  {
+   "metric": "hole",
+   "ref": 0.000641197223160501,
+   "cand": 0.000669953162316791,
+   "diff": 2.8755939156290054e-05,
+   "seed_sd": 5.280897503748238e-05,
+   "verdict": "same"
+  },
+  {
+   "metric": "floater",
+   "ref": 0.10652861499909917,
+   "cand": 0.10423474459915168,
+   "diff": -0.002293870399947495,
+   "seed_sd": 0.0011071286554071827,
+   "verdict": "same"
+  },
+  {
+   "metric": "needle",
+   "ref": 0.000872744721293785,
+   "cand": 0.0006828080884215469,
+   "diff": -0.00018993663287223805,
+   "seed_sd": 0.00014317000592660374,
+   "verdict": "same"
+  },
+  {
+   "metric": "behind",
+   "ref": 0.017673042264113786,
+   "cand": 0.017237629589399048,
+   "diff": -0.00043541267471473855,
+   "seed_sd": 0.0002558255546114204,
+   "verdict": "same"
+  },
+  {
+   "metric": "g4_kid",
+   "ref": 0.3076527051459799,
+   "cand": 0.27722147605637015,
+   "diff": -0.030431229089609768,
+   "seed_sd": 0.00622949937394075,
+   "verdict": "better"
+  },
+  {
+   "metric": "r5_warp_err",
+   "ref": 0.009964850339774223,
+   "cand": 0.008676960379839914,
+   "diff": -0.0012878899599343095,
+   "seed_sd": 1.789634873844485e-05,
+   "verdict": "better"
+  },
+  {
+   "metric": "r5_lum_jump",
+   "ref": 0.005963251829735063,
+   "cand": 0.005915083904772705,
+   "diff": -4.8167924962357576e-05,
+   "seed_sd": 0.00010097242932059033,
+   "verdict": "same"
+  },
+  {
+   "metric": "r6_grad_ratio",
+   "ref": 0.8357398091636089,
+   "cand": 0.8364578352211425,
+   "diff": 0.0007180260575335717,
+   "seed_sd": 0.0024013520880368775,
+   "verdict": "record"
+  },
+  {
+   "metric": "ply_mb",
+   "ref": 445.7,
+   "cand": 433.2,
+   "diff": -12.5,
+   "seed_sd": 4.696275119709242,
+   "verdict": "record"
+  },
+  {
+   "metric": "G1_lpips",
+   "ref": 0.15504,
+   "cand": 0.15455,
+   "diff": -0.0004900000000000182,
+   "seed_sd": 0.0008399821426673373,
+   "verdict": "same"
+  },
+  {
+   "metric": "G1_psnr",
+   "ref": 26.96171,
+   "cand": 25.95272,
+   "diff": -1.0089900000000007,
+   "seed_sd": 0.047314844182349686,
+   "verdict": "worse"
+  }
+ ],
+ "promote_by_numbers": false,
+ "note": "numbers only; eye veto + seed-1 repeat still required before a promotion"
+}

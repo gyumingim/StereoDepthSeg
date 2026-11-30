@@ -184,6 +184,8 @@ class Map:
             al = torch.sigmoid(pr["opacities"]); s = torch.exp(pr["scales"]); s2 = s[:, :2].prod(1) if self.surfel else torch.sort(s, 1).values[:, 1:].prod(1)
             keep = torch.argsort(-(al * s2))[:lite]; pr = {k: v[keep] for k, v in pr.items()}
         self.isp = gsm_isp.load(ck["isp"]["kind"], ck["isp"]["state"], len(ck["kf"]), self.W, self.H, dev) if ck.get("isp") else None
+        if os.environ.get("R_NO_ISP") == "1":   # 11-30: score what the viewer shows (export does not bake CRF / vignetting; RULER_v2 rule)
+            self.isp = None
         self.q = torch.nn.functional.normalize(pr["quats"], dim=-1); self.s = torch.exp(pr["scales"]); self.o = torch.sigmoid(pr["opacities"])
         self.sh = torch.cat([pr["sh0"], pr["shN"]], 1); self.deg = int(ck["sh_degree"]); self.m = pr["means"]; self.n = len(self.m)
         sv = self.s[:, :2] if self.surfel else self.s; ss = torch.sort(sv, 1, descending=True).values

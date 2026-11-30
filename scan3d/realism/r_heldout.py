@@ -31,6 +31,8 @@ def render_fn(ck, dev):
     a = ck.get("args", {}); W, H = [int(v) for v in ck["size"]]
     pr = {k: v.to(dev) for k, v in ck["params"].items()}
     isp = gsm_isp.load(ck["isp"]["kind"], ck["isp"]["state"], len(ck["kf"]), W, H, dev) if ck.get("isp") else None
+    if __import__("os").environ.get("R_NO_ISP") == "1":   # 11-30: score what the viewer shows (export does not bake the ISP)
+        isp = None
     surfel = bool(a.get("surfel", 0)); mode = "antialiased" if a.get("antialiased", 0) else "classic"
     q = torch.nn.functional.normalize(pr["quats"], dim=-1); s = torch.exp(pr["scales"]); o = torch.sigmoid(pr["opacities"])
     sh = torch.cat([pr["sh0"], pr["shN"]], 1); deg = int(ck["sh_degree"])

@@ -1,0 +1,187 @@
+{
+ "made": "2026-11-30 11:14:16",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_heldout.py",
+ "rules": "realism_20261129 fixed held-out ruler (written before any loop cycle ran; never changed during the loop).\n\nRenders each display splat (gaussians.pt from gsm_train.py: 2DGS when args.surfel, else 3DGS; rasterize_mode 'antialiased' when\nargs.antialiased) at the 161 held-out partner frames of 121801 (appear/common.partner_frames 'partner' list = gsm_rjudge photo rule,\nba2 poses, never used in training: the training views are the 494 keyframes), 960x540, SH 3, near 0.02, far 20. A map with a\nper-image ISP (gsm_isp ppisp/bilagrid) is rendered as a novel view: isp.apply(rgb, None) (per-camera effects only). Per-image RGB\ngain (--exposure) is train-only and never applied here.\nMetrics per frame, on the valid undistorted image area (vmask, eroded 3 px; outside = photo, as gsm_train eval):\n  lpips   LPIPS(alex) on the full 960x540 image, invalid border replaced by the photo (primary realism number, lower = better)\n  psnr    PSNR on valid pixels (blank = black counts against the map)\n  ssim    SSIM (gsm_train ssim) on the same border-filled image\n  psnr_common  PSNR on pixels with alpha > 0.99 in EVERY map of the call (like-for-like)\nDiffs vs the FIRST map: mean over frames, paired se, z = diff / se. Per-frame values saved to OUT.npz.\n  python r_heldout.py OUT.json name=path/gaussians.pt [name=...]\n",
+ "inputs": {
+  "maps": {
+   "base_s0": "runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+   "base_s1": "runs/noise_floor_20261128/seed1/gs/gaussians.pt",
+   "base_s2": "runs/realism_20261129/seed2/gs/gaussians.pt",
+   "base_s3": "runs/realism_20261129/seed3/gs/gaussians.pt",
+   "base_s4": "runs/realism_20261129/seed4/gs/gaussians.pt"
+  },
+  "images": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w1/ba3/cache/rec/kflist1847_248_3465_s0.5_vio_lensonly_L602eadd1",
+  "poses": "ba2 partner"
+ },
+ "n_frames": 161,
+ "info": {
+  "base_s0": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1839941
+  },
+  "base_s1": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1884508
+  },
+  "base_s2": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1875453
+  },
+  "base_s3": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1855364
+  },
+  "base_s4": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1842148
+  }
+ },
+ "table": {
+  "base_s0": {
+   "lpips": 0.15299,
+   "psnr": 27.03825,
+   "ssim": 0.8776,
+   "psnr_common": 27.65697
+  },
+  "base_s1": {
+   "lpips": 0.15504,
+   "psnr": 26.96171,
+   "ssim": 0.87718,
+   "psnr_common": 27.6124
+  },
+  "base_s2": {
+   "lpips": 0.15452,
+   "psnr": 27.03639,
+   "ssim": 0.87921,
+   "psnr_common": 27.65509
+  },
+  "base_s3": {
+   "lpips": 0.15437,
+   "psnr": 27.04799,
+   "ssim": 0.87773,
+   "psnr_common": 27.66833
+  },
+  "base_s4": {
+   "lpips": 0.15342,
+   "psnr": 27.09334,
+   "ssim": 0.87822,
+   "psnr_common": 27.70259
+  }
+ },
+ "diffs": {
+  "base_s1-base_s0": {
+   "lpips": {
+    "diff": 0.00205,
+    "se": 0.00057,
+    "z": 3.59,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.07654,
+    "se": 0.05907,
+    "z": -1.3,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00041,
+    "se": 0.00063,
+    "z": -0.66,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.04458,
+    "se": 0.05978,
+    "z": -0.75,
+    "n": 161
+   }
+  },
+  "base_s2-base_s0": {
+   "lpips": {
+    "diff": 0.00153,
+    "se": 0.00054,
+    "z": 2.82,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.00186,
+    "se": 0.06342,
+    "z": -0.03,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.00161,
+    "se": 0.00088,
+    "z": 1.83,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.00189,
+    "se": 0.0679,
+    "z": -0.03,
+    "n": 161
+   }
+  },
+  "base_s3-base_s0": {
+   "lpips": {
+    "diff": 0.00138,
+    "se": 0.00059,
+    "z": 2.34,
+    "n": 161
+   },
+   "psnr": {
+    "diff": 0.00974,
+    "se": 0.06832,
+    "z": 0.14,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.00013,
+    "se": 0.0007,
+    "z": 0.18,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": 0.01136,
+    "se": 0.06874,
+    "z": 0.17,
+    "n": 161
+   }
+  },
+  "base_s4-base_s0": {
+   "lpips": {
+    "diff": 0.00043,
+    "se": 0.0005,
+    "z": 0.87,
+    "n": 161
+   },
+   "psnr": {
+    "diff": 0.05509,
+    "se": 0.05615,
+    "z": 0.98,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.00062,
+    "se": 0.00059,
+    "z": 1.05,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": 0.04562,
+    "se": 0.05876,
+    "z": 0.78,
+    "n": 161
+   }
+  }
+ }
+}
