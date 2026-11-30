@@ -34,7 +34,10 @@ def main():
         d = np.load(FUSED / f"{int(kf[c]):05d}.npz"); F.append(((d["F"] == 1) & np.isfinite(d["Z"]), d["Z"]))
     res = dict(made=time.strftime("%F %T"), note=__doc__.split("\n")[1], poses=[int(kf[c]) for c in sel], maps={})
     for nm, p in maps.items():
-        mp = Map(p); g = g3g4(mp, T[sel], np.stack(Dm), vm, K, None)
+        lite = 0
+        if ":lite" in p:
+            p, lite = p.split(":lite")[0], int(p.split(":lite")[1])
+        mp = Map(p, lite=lite); g = g3g4(mp, T[sel], np.stack(Dm), vm, K, None)
         # split floater pixels by FFS validity (re-render the alpha / ED once more; cheap)
         n_f, n_f_ffs, n_f_noffs, n_f_ffsagree = 0, 0, 0, 0
         for i, c in enumerate(sel):

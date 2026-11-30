@@ -105,6 +105,8 @@ def main():
     ap.add_argument("--hold-frames", default="", help="realism ruler v2 (off by default): text file of keyframe frame ids to hold out (G2 twin)")
     ap.add_argument("--init-gs", default="", help="realism B03 (off by default): start from this gaussians.pt (e.g. pruned by realism/r_prune.py) "
                     "instead of the fused-depth init; no densification / pruning (refit only); SH at full degree; means lr x --init-lr-mult")
+    ap.add_argument("--refit-reg", type=int, default=0, help="realism c14 (off by default): with --init-gs, 2DGS distortion + normal losses "
+                    "are on from refit step 0 (otherwise they restart at 3000 / 7000 like a fresh run)")
     ap.add_argument("--init-lr-mult", type=float, default=0.01, help="with --init-gs: means learning-rate multiplier (0.01 = end-of-training lr)")
     ap.add_argument("--drop-gs", type=float, default=0.0, help="realism B16 (off by default): DropGaussian - each training step hide this share of "
                     "Gaussians at random (remaining opacities / (1 - p)); eval / export use all Gaussians")
@@ -323,10 +325,11 @@ def main():
                  np_rng=rng.bit_generator.state, torch_rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state(), hist=hist, capped_at=capped_at)
         torch.save(S, out / "ckpt.tmp"); import os; os.replace(out / "ckpt.tmp", ckp)
 
+    reg_off = 10 ** 9 if (a.init_gs and a.refit_reg) else 0
     for step in range(step0, a.steps):
         deg = sh_deg if a.init_gs else min(sh_deg, step // 1000)
         c = int(train[rng.integers(len(train))])
-        rc, ra, info = render(torch.tensor([c], device=dev), deg, distloss=a.surfel and step >= 3000, drop=a.drop_gs)
+        rc, ra, info = render(torch.tensor([c], device=dev), deg, distloss=a.surfel and step + reg_off >= 3000, drop=a.drop_gs)
         rgb, ed = rc[..., :3], rc[0, ..., 3]
         if not stopped and not mcmc:
             strat.step_pre_backward(params, opts, sstate, step, info)
@@ -346,10 +349,10 @@ def main():
                 dpl = (w.float() * (ed - zt[c].float()).abs()).sum() / (w > 0).sum()
                 loss = loss + a.depth_w * dpl
         if a.surfel:   # gsplat 2DGS example defaults: normal consistency 0.05 from 7000, distortion 0.01 from 3000
-            if step >= 7000:
+            if step + reg_off >= 7000:
                 n_ = extra["rn"][0].permute(2, 0, 1); sn_ = (extra["sn"] * ra.detach())[0].permute(2, 0, 1)
                 loss = loss + 0.05 * ((1 - (n_ * sn_).sum(0)) * mt[0, ..., 0]).mean()
-            if step >= 3000:
+            if step + reg_off >= 3000:
                 loss = loss + 0.01 * extra["rd"].mean()
         sdl = torch.zeros((), device=dev)
         if side is not None and step % a.side_every == 0 and step >= 500:

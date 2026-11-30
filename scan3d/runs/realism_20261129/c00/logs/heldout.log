@@ -1,0 +1,112 @@
+rendered base_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+rendered base_s1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1884508}
+rendered ppisp_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': 'ppisp', 'n_gauss': 1860504}
+rendered bilagrid_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': 'bilagrid', 'n_gauss': 1850556}
+{
+ "table": {
+  "base_s0": {
+   "lpips": 0.15299,
+   "psnr": 27.03825,
+   "ssim": 0.8776,
+   "psnr_common": 27.60748
+  },
+  "base_s1": {
+   "lpips": 0.15504,
+   "psnr": 26.96171,
+   "ssim": 0.87718,
+   "psnr_common": 27.56825
+  },
+  "ppisp_s0": {
+   "lpips": 0.14776,
+   "psnr": 27.74504,
+   "ssim": 0.89542,
+   "psnr_common": 28.36629
+  },
+  "bilagrid_s0": {
+   "lpips": 0.15335,
+   "psnr": 26.01527,
+   "ssim": 0.87185,
+   "psnr_common": 26.40535
+  }
+ },
+ "diffs": {
+  "base_s1-base_s0": {
+   "lpips": {
+    "diff": 0.00205,
+    "se": 0.00057,
+    "z": 3.59,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.07654,
+    "se": 0.05907,
+    "z": -1.3,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00041,
+    "se": 0.00063,
+    "z": -0.66,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.03923,
+    "se": 0.06,
+    "z": -0.65,
+    "n": 161
+   }
+  },
+  "ppisp_s0-base_s0": {
+   "lpips": {
+    "diff": -0.00523,
+    "se": 0.0003,
+    "z": -17.3,
+    "n": 161
+   },
+   "psnr": {
+    "diff": 0.70679,
+    "se": 0.07974,
+    "z": 8.86,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.01782,
+    "se": 0.00251,
+    "z": 7.09,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": 0.75881,
+    "se": 0.08351,
+    "z": 9.09,
+    "n": 161
+   }
+  },
+  "bilagrid_s0-base_s0": {
+   "lpips": {
+    "diff": 0.00036,
+    "se": 0.00038,
+    "z": 0.93,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -1.02298,
+    "se": 0.07612,
+    "z": -13.44,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00575,
+    "se": 0.00099,
+    "z": -5.81,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -1.20213,
+    "se": 0.08405,
+    "z": -14.3,
+    "n": 161
+   }
+  }
+ }
+}

@@ -1,0 +1,116 @@
+c09_deg2 {'hole': 0.0005290721935728427, 'floater': 0.10655819817272008, 'needle': 0.0005751230994495277, 'behind': 0.017392935735469447, 'g3': 0.10766239346574245, 'g4_kid': 0.3226514985451246, 'r5_warp_err': 0.008460757085114394, 'r5_lum_jump': 0.00589500614317146, 'r6_grad_ratio': 0.7843771595392168}
+c09_deg1 {'hole': 0.0005290721935728427, 'floater': 0.10655819817272008, 'needle': 0.0005751230994495277, 'behind': 0.017392935735469447, 'g3': 0.10766239346574245, 'g4_kid': 0.35048210288101594, 'r5_warp_err': 0.007771006037865164, 'r5_lum_jump': 0.005863945107326664, 'r6_grad_ratio': 0.7538265504452012}
+rendered base_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+rendered base_s1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1884508}
+rendered c09_deg2 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+rendered c09_deg1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+{
+ "table": {
+  "base_s0": {
+   "lpips": 0.15299,
+   "psnr": 27.03825,
+   "ssim": 0.8776,
+   "psnr_common": 27.44509
+  },
+  "base_s1": {
+   "lpips": 0.15504,
+   "psnr": 26.96171,
+   "ssim": 0.87718,
+   "psnr_common": 27.39546
+  },
+  "c09_deg2": {
+   "lpips": 0.16432,
+   "psnr": 25.63229,
+   "ssim": 0.86462,
+   "psnr_common": 25.87982
+  },
+  "c09_deg1": {
+   "lpips": 0.18018,
+   "psnr": 24.57782,
+   "ssim": 0.84837,
+   "psnr_common": 24.76164
+  }
+ },
+ "diffs": {
+  "base_s1-base_s0": {
+   "lpips": {
+    "diff": 0.00205,
+    "se": 0.00057,
+    "z": 3.59,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.07654,
+    "se": 0.05907,
+    "z": -1.3,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00041,
+    "se": 0.00063,
+    "z": -0.66,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.04963,
+    "se": 0.05951,
+    "z": -0.83,
+    "n": 161
+   }
+  },
+  "c09_deg2-base_s0": {
+   "lpips": {
+    "diff": 0.01133,
+    "se": 0.00045,
+    "z": 25.12,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -1.40596,
+    "se": 0.06589,
+    "z": -21.34,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.01298,
+    "se": 0.00074,
+    "z": -17.58,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -1.56527,
+    "se": 0.072,
+    "z": -21.74,
+    "n": 161
+   }
+  },
+  "c09_deg1-base_s0": {
+   "lpips": {
+    "diff": 0.02719,
+    "se": 0.00089,
+    "z": 30.51,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -2.46043,
+    "se": 0.09434,
+    "z": -26.08,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.02923,
+    "se": 0.00139,
+    "z": -21.05,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -2.68345,
+    "se": 0.10248,
+    "z": -26.19,
+    "n": 161
+   }
+  }
+ }
+}
+ok runs/realism_20261129/c09/views_deg2 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+ok runs/realism_20261129/c09/views_deg1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}

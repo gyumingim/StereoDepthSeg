@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 396, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 320, in score
+    frozen = check_frozen(); outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
+             ^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 312, in check_frozen
+    s = json.loads((RV / "SHA256.json").read_text())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/ruler_v2/SHA256.json'
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 396, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 320, in score
+    frozen = check_frozen(); outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
+             ^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 312, in check_frozen
+    s = json.loads((RV / "SHA256.json").read_text())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/ruler_v2/SHA256.json'

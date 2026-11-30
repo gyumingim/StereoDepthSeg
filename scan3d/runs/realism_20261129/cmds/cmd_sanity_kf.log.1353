@@ -1,0 +1,42 @@
+base_s0 {'hole': 0.00047531343683108123, 'floater': 0.09334887247864301, 'needle': 0.000673958162173359, 'behind': 0.018836743194855315, 'g3': 0.09449814407764745, 'floater_px': 3016218, 'floater_px_where_ffs_valid': 695221, 'floater_px_where_no_ffs': 2320997, 'floater_px_ffs_agrees_with_mesh': 374491}
+base_s1 {'hole': 0.0005059152202639312, 'floater': 0.091625430876219, 'needle': 0.0012015755215167058, 'behind': 0.01896282052395436, 'g3': 0.09333292161799962, 'floater_px': 2964299, 'floater_px_where_ffs_valid': 687112, 'floater_px_where_no_ffs': 2277187, 'floater_px_ffs_agrees_with_mesh': 370322}
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_sanity_kf.py", line 54, in <module>
+    main()
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_sanity_kf.py", line 37, in main
+    mp = Map(p); g = g3g4(mp, T[sel], np.stack(Dm), vm, K, None)
+         ^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 180, in __init__
+    ck = torch.load(path, map_location="cpu", weights_only=False); a = ck.get("args", {})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/serialization.py", line 1530, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/serialization.py", line 795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/serialization.py", line 776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt:lite400000'
+base_s0 {'hole': 0.00047531343683108123, 'floater': 0.09334887247864301, 'needle': 0.000673958162173359, 'behind': 0.018836743194855315, 'g3': 0.09449814407764745, 'floater_px': 3016218, 'floater_px_where_ffs_valid': 695221, 'floater_px_where_no_ffs': 2320997, 'floater_px_ffs_agrees_with_mesh': 374491}
+base_s1 {'hole': 0.0005059152202639312, 'floater': 0.091625430876219, 'needle': 0.0012015755215167058, 'behind': 0.01896282052395436, 'g3': 0.09333292161799962, 'floater_px': 2964299, 'floater_px_where_ffs_valid': 687112, 'floater_px_where_no_ffs': 2277187, 'floater_px_ffs_agrees_with_mesh': 370322}
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_sanity_kf.py", line 54, in <module>
+    main()
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_sanity_kf.py", line 37, in main
+    mp = Map(p); g = g3g4(mp, T[sel], np.stack(Dm), vm, K, None)
+         ^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 180, in __init__
+    ck = torch.load(path, map_location="cpu", weights_only=False); a = ck.get("args", {})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/serialization.py", line 1530, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/serialization.py", line 795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/serialization.py", line 776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt:lite400000'

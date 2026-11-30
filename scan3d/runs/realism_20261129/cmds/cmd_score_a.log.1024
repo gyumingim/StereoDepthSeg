@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 396, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 332, in score
+    o.update(g3g4(mp, sp["T"][sel], Dm[sel], vm, K, model, keep_ims=keep))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 254, in g3g4
+    nrgb, _, _ = mp.render(Ti, K, colors=mp.needle_col, ed=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 200, in render
+    r = rasterization_2dgs(self.m, self.q, self.s, self.o, col, vm, Kt, self.W, self.H, sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/gsplat_env/venv/lib/python3.12/site-packages/gsplat/rendering.py", line 1554, in rasterization_2dgs
+    ) = rasterize_to_pixels_2dgs(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/gsplat_env/venv/lib/python3.12/site-packages/gsplat/cuda/_wrapper.py", line 2281, in rasterize_to_pixels_2dgs
+    assert colors.shape[:-2] == image_dims, colors.shape
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: torch.Size([1839941, 3])
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 396, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 332, in score
+    o.update(g3g4(mp, sp["T"][sel], Dm[sel], vm, K, model, keep_ims=keep))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 254, in g3g4
+    nrgb, _, _ = mp.render(Ti, K, colors=mp.needle_col, ed=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 200, in render
+    r = rasterization_2dgs(self.m, self.q, self.s, self.o, col, vm, Kt, self.W, self.H, sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/gsplat_env/venv/lib/python3.12/site-packages/gsplat/rendering.py", line 1554, in rasterization_2dgs
+    ) = rasterize_to_pixels_2dgs(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/gsplat_env/venv/lib/python3.12/site-packages/gsplat/cuda/_wrapper.py", line 2281, in rasterize_to_pixels_2dgs
+    assert colors.shape[:-2] == image_dims, colors.shape
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: torch.Size([1839941, 3])

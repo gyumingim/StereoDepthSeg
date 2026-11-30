@@ -1,0 +1,115 @@
+c08 {'hole': 0.0008491252401451544, 'floater': 0.10295888299006056, 'needle': 0.0002816614255441397, 'behind': 0.018163165495311585, 'g3': 0.10408966965574987, 'g4_kid': 0.3487151210570271, 'r5_warp_err': 0.01001195451874404, 'r5_lum_jump': 0.006089337337518056, 'r6_grad_ratio': 0.8408962902815446}
+c08ctl {'hole': 0.0005765943622302925, 'floater': 0.10806077781917342, 'needle': 0.0002768218821499106, 'behind': 0.017754103615965883, 'g3': 0.10891419406355361, 'g4_kid': 0.32641328097991645, 'r5_warp_err': 0.010443444543740462, 'r5_lum_jump': 0.00605987732552942, 'r6_grad_ratio': 0.8516242193139117}
+rendered base_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+rendered base_s1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1884508}
+rendered c08 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1066058}
+rendered c08ctl {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+{
+ "table": {
+  "base_s0": {
+   "lpips": 0.15299,
+   "psnr": 27.03825,
+   "ssim": 0.8776,
+   "psnr_common": 27.49513
+  },
+  "base_s1": {
+   "lpips": 0.15504,
+   "psnr": 26.96171,
+   "ssim": 0.87718,
+   "psnr_common": 27.47291
+  },
+  "c08": {
+   "lpips": 0.1565,
+   "psnr": 27.16861,
+   "ssim": 0.87614,
+   "psnr_common": 27.89773
+  },
+  "c08ctl": {
+   "lpips": 0.14752,
+   "psnr": 27.67044,
+   "ssim": 0.88375,
+   "psnr_common": 28.19358
+  }
+ },
+ "diffs": {
+  "base_s1-base_s0": {
+   "lpips": {
+    "diff": 0.00205,
+    "se": 0.00057,
+    "z": 3.59,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.07654,
+    "se": 0.05907,
+    "z": -1.3,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00041,
+    "se": 0.00063,
+    "z": -0.66,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.02222,
+    "se": 0.05908,
+    "z": -0.38,
+    "n": 161
+   }
+  },
+  "c08-base_s0": {
+   "lpips": {
+    "diff": 0.00351,
+    "se": 0.00065,
+    "z": 5.39,
+    "n": 161
+   },
+   "psnr": {
+    "diff": 0.13036,
+    "se": 0.07312,
+    "z": 1.78,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00145,
+    "se": 0.00069,
+    "z": -2.1,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": 0.4026,
+    "se": 0.07896,
+    "z": 5.1,
+    "n": 161
+   }
+  },
+  "c08ctl-base_s0": {
+   "lpips": {
+    "diff": -0.00547,
+    "se": 0.00044,
+    "z": -12.52,
+    "n": 161
+   },
+   "psnr": {
+    "diff": 0.63219,
+    "se": 0.06793,
+    "z": 9.31,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.00615,
+    "se": 0.00085,
+    "z": 7.25,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": 0.69845,
+    "se": 0.07409,
+    "z": 9.43,
+    "n": 161
+   }
+  }
+ }
+}
+ok runs/realism_20261129/c08/views {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1066058}

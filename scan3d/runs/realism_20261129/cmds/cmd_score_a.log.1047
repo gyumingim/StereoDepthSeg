@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 398, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 334, in score
+    o.update(g3g4(mp, sp["T"][sel], Dm[sel], vm, K, model, keep_ims=keep))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 257, in g3g4
+    al = al.cpu().numpy(); ed = ed.cpu().numpy(); nv = nrgb[..., 0].cpu().numpy(); D = Dm[i].astype(np.float32)
+         ^^^^^^^^^^^^^^^^
+RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead.
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 398, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 334, in score
+    o.update(g3g4(mp, sp["T"][sel], Dm[sel], vm, K, model, keep_ims=keep))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 257, in g3g4
+    al = al.cpu().numpy(); ed = ed.cpu().numpy(); nv = nrgb[..., 0].cpu().numpy(); D = Dm[i].astype(np.float32)
+         ^^^^^^^^^^^^^^^^
+RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead.

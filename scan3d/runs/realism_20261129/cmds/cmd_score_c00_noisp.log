@@ -1,0 +1,114 @@
+ppisp_s0 {'hole': 0.000480601889101299, 'floater': 0.10345643438148099, 'needle': 0.000553787920911564, 'behind': 0.016936426228157483, 'g3': 0.10449082419149386, 'g4_kid': 0.31890946736007936, 'r5_warp_err': 0.00953738279842798, 'r5_lum_jump': 0.005931905125423743, 'r6_grad_ratio': 0.8229278181650623}
+ppisp_s1 {'hole': 0.0005370042257926527, 'floater': 0.10042559985770022, 'needle': 0.000552109526074842, 'behind': 0.01726914120843631, 'g3': 0.10151471360956772, 'g4_kid': 0.3230455481074652, 'r5_warp_err': 0.009528148327744216, 'r5_lum_jump': 0.005959325973274735, 'r6_grad_ratio': 0.8289260612511486}
+rendered base_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+rendered base_s1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1884508}
+rendered ppisp_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': 'ppisp', 'n_gauss': 1860504}
+rendered ppisp_s1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': 'ppisp', 'n_gauss': 1845397}
+{
+ "table": {
+  "base_s0": {
+   "lpips": 0.15299,
+   "psnr": 27.03825,
+   "ssim": 0.8776,
+   "psnr_common": 27.59544
+  },
+  "base_s1": {
+   "lpips": 0.15504,
+   "psnr": 26.96171,
+   "ssim": 0.87718,
+   "psnr_common": 27.55531
+  },
+  "ppisp_s0": {
+   "lpips": 0.16035,
+   "psnr": 24.60993,
+   "ssim": 0.86155,
+   "psnr_common": 25.00861
+  },
+  "ppisp_s1": {
+   "lpips": 0.16165,
+   "psnr": 24.38505,
+   "ssim": 0.85818,
+   "psnr_common": 24.7808
+  }
+ },
+ "diffs": {
+  "base_s1-base_s0": {
+   "lpips": {
+    "diff": 0.00205,
+    "se": 0.00057,
+    "z": 3.59,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.07654,
+    "se": 0.05907,
+    "z": -1.3,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00041,
+    "se": 0.00063,
+    "z": -0.66,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.04013,
+    "se": 0.0601,
+    "z": -0.67,
+    "n": 161
+   }
+  },
+  "ppisp_s0-base_s0": {
+   "lpips": {
+    "diff": 0.00736,
+    "se": 0.00075,
+    "z": 9.83,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -2.42832,
+    "se": 0.13783,
+    "z": -17.62,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.01605,
+    "se": 0.00123,
+    "z": -13.06,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -2.58682,
+    "se": 0.1448,
+    "z": -17.86,
+    "n": 161
+   }
+  },
+  "ppisp_s1-base_s0": {
+   "lpips": {
+    "diff": 0.00866,
+    "se": 0.00099,
+    "z": 8.79,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -2.6532,
+    "se": 0.14342,
+    "z": -18.5,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.01942,
+    "se": 0.00164,
+    "z": -11.87,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -2.81464,
+    "se": 0.14861,
+    "z": -18.94,
+    "n": 161
+   }
+  }
+ }
+}

@@ -1,0 +1,212 @@
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 403, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 339, in score
+    o.update(g3g4(mp, sp["T"][sel], Dm[sel], vm, K, model, keep_ims=keep))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 275, in g3g4
+    fr_ = dino_feats(model, ims, np.random.default_rng(SEED + 2)); k_, ks = kid(fr_, photo_feats(model)); out["g4_kid"] = k_; out["g4_kid_sd"] = ks
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 231, in dino_feats
+    t = model.forward_features(((x - mean) / std)[None])["x_norm_patchtokens"][0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/models/vision_transformer.py", line 264, in forward_features
+    x = blk(x)
+        ^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 310, in forward
+    return super().forward(x_or_x_list)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 112, in forward
+    x = x + attn_residual_func(x)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 91, in attn_residual_func
+    return self.ls1(self.attn(self.norm1(x)))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py", line 94, in forward
+    x = memory_efficient_attention(q, k, v, attn_bias=attn_bias)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 311, in memory_efficient_attention
+    return _memory_efficient_attention(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 472, in _memory_efficient_attention
+    return _memory_efficient_attention_forward(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 491, in _memory_efficient_attention_forward
+    op = _dispatch_fw(inp, False)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/dispatch.py", line 142, in _dispatch_fw
+    return _run_priority_list(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/dispatch.py", line 83, in _run_priority_list
+    raise NotImplementedError(msg)
+NotImplementedError: No operator found for `memory_efficient_attention_forward` with inputs:
+     query       : shape=(1, 577, 12, 64) (torch.float32)
+     key         : shape=(1, 577, 12, 64) (torch.float32)
+     value       : shape=(1, 577, 12, 64) (torch.float32)
+     attn_bias   : <class 'NoneType'>
+     p           : 0.0
+`fa3F@0.0.0` is not supported because:
+    requires device with capability <= (9, 0) but your GPU has capability (12, 0) (too new)
+    dtype=torch.float32 (supported: {torch.bfloat16, torch.float16})
+    operator wasn't built - see `python -m xformers.info` for more info
+`fa2F@2.5.7-pt` is not supported because:
+    dtype=torch.float32 (supported: {torch.bfloat16, torch.float16})
+`cutlassF-pt` is not supported because:
+    requires device with capability <= (9, 0) but your GPU has capability (12, 0) (too new)
+rendered base_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1839941}
+rendered base_s1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1884508}
+rendered base_s2 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1875453}
+rendered base_s3 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1855364}
+rendered base_s4 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1842148}
+{
+ "table": {
+  "base_s0": {
+   "lpips": 0.15299,
+   "psnr": 27.03825,
+   "ssim": 0.8776,
+   "psnr_common": 27.65697
+  },
+  "base_s1": {
+   "lpips": 0.15504,
+   "psnr": 26.96171,
+   "ssim": 0.87718,
+   "psnr_common": 27.6124
+  },
+  "base_s2": {
+   "lpips": 0.15452,
+   "psnr": 27.03639,
+   "ssim": 0.87921,
+   "psnr_common": 27.65509
+  },
+  "base_s3": {
+   "lpips": 0.15437,
+   "psnr": 27.04799,
+   "ssim": 0.87773,
+   "psnr_common": 27.66833
+  },
+  "base_s4": {
+   "lpips": 0.15342,
+   "psnr": 27.09334,
+   "ssim": 0.87822,
+   "psnr_common": 27.70259
+  }
+ },
+ "diffs": {
+  "base_s1-base_s0": {
+   "lpips": {
+    "diff": 0.00205,
+    "se": 0.00057,
+    "z": 3.59,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.07654,
+    "se": 0.05907,
+    "z": -1.3,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00041,
+    "se": 0.00063,
+    "z": -0.66,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.04458,
+    "se": 0.05978,
+    "z": -0.75,
+    "n": 161
+   }
+  },
+  "base_s2-base_s0": {
+   "lpips": {
+    "diff": 0.00153,
+    "se": 0.00054,
+    "z": 2.82,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.00186,
+    "se": 0.06342,
+    "z": -0.03,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.00161,
+    "se": 0.00088,
+    "z": 1.83,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.00189,
+    "se": 0.0679,
+    "z": -0.03,
+    "n": 161
+   }
+  },
+  "base_s3-base_s0": {
+   "lpips": {
+    "diff": 0.00138,
+    "se": 0.00059,
+    "z": 2.34,
+    "n": 161
+   },
+   "psnr": {
+    "diff": 0.00974,
+    "se": 0.06832,
+    "z": 0.14,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.00013,
+    "se": 0.0007,
+    "z": 0.18,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": 0.01136,
+    "se": 0.06874,
+    "z": 0.17,
+    "n": 161
+   }
+  },
+  "base_s4-base_s0": {
+   "lpips": {
+    "diff": 0.00043,
+    "se": 0.0005,
+    "z": 0.87,
+    "n": 161
+   },
+   "psnr": {
+    "diff": 0.05509,
+    "se": 0.05615,
+    "z": 0.98,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.00062,
+    "se": 0.00059,
+    "z": 1.05,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": 0.04562,
+    "se": 0.05876,
+    "z": 0.78,
+    "n": 161
+   }
+  }
+ }
+}

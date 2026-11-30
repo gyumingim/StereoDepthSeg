@@ -1,0 +1,134 @@
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 403, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 339, in score
+    o.update(g3g4(mp, sp["T"][sel], Dm[sel], vm, K, model, keep_ims=keep))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 275, in g3g4
+    fr_ = dino_feats(model, ims, np.random.default_rng(SEED + 2)); k_, ks = kid(fr_, photo_feats(model)); out["g4_kid"] = k_; out["g4_kid_sd"] = ks
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 231, in dino_feats
+    t = model.forward_features(((x - mean) / std)[None])["x_norm_patchtokens"][0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/models/vision_transformer.py", line 264, in forward_features
+    x = blk(x)
+        ^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 310, in forward
+    return super().forward(x_or_x_list)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 112, in forward
+    x = x + attn_residual_func(x)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 91, in attn_residual_func
+    return self.ls1(self.attn(self.norm1(x)))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py", line 94, in forward
+    x = memory_efficient_attention(q, k, v, attn_bias=attn_bias)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 311, in memory_efficient_attention
+    return _memory_efficient_attention(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 472, in _memory_efficient_attention
+    return _memory_efficient_attention_forward(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 491, in _memory_efficient_attention_forward
+    op = _dispatch_fw(inp, False)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/dispatch.py", line 142, in _dispatch_fw
+    return _run_priority_list(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/dispatch.py", line 83, in _run_priority_list
+    raise NotImplementedError(msg)
+NotImplementedError: No operator found for `memory_efficient_attention_forward` with inputs:
+     query       : shape=(1, 577, 12, 64) (torch.float32)
+     key         : shape=(1, 577, 12, 64) (torch.float32)
+     value       : shape=(1, 577, 12, 64) (torch.float32)
+     attn_bias   : <class 'NoneType'>
+     p           : 0.0
+`fa3F@0.0.0` is not supported because:
+    requires device with capability <= (9, 0) but your GPU has capability (12, 0) (too new)
+    dtype=torch.float32 (supported: {torch.float16, torch.bfloat16})
+    operator wasn't built - see `python -m xformers.info` for more info
+`fa2F@2.5.7-pt` is not supported because:
+    dtype=torch.float32 (supported: {torch.float16, torch.bfloat16})
+`cutlassF-pt` is not supported because:
+    requires device with capability <= (9, 0) but your GPU has capability (12, 0) (too new)
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 403, in <module>
+    score(sys.argv[2], maps)
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 339, in score
+    o.update(g3g4(mp, sp["T"][sel], Dm[sel], vm, K, model, keep_ims=keep))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 275, in g3g4
+    fr_ = dino_feats(model, ims, np.random.default_rng(SEED + 2)); k_, ks = kid(fr_, photo_feats(model)); out["g4_kid"] = k_; out["g4_kid_sd"] = ks
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_v2.py", line 231, in dino_feats
+    t = model.forward_features(((x - mean) / std)[None])["x_norm_patchtokens"][0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/models/vision_transformer.py", line 264, in forward_features
+    x = blk(x)
+        ^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 310, in forward
+    return super().forward(x_or_x_list)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 112, in forward
+    x = x + attn_residual_func(x)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py", line 91, in attn_residual_func
+    return self.ls1(self.attn(self.norm1(x)))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py", line 94, in forward
+    x = memory_efficient_attention(q, k, v, attn_bias=attn_bias)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 311, in memory_efficient_attention
+    return _memory_efficient_attention(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 472, in _memory_efficient_attention
+    return _memory_efficient_attention_forward(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/__init__.py", line 491, in _memory_efficient_attention_forward
+    op = _dispatch_fw(inp, False)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/dispatch.py", line 142, in _dispatch_fw
+    return _run_priority_list(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/xformers/ops/fmha/dispatch.py", line 83, in _run_priority_list
+    raise NotImplementedError(msg)
+NotImplementedError: No operator found for `memory_efficient_attention_forward` with inputs:
+     query       : shape=(1, 577, 12, 64) (torch.float32)
+     key         : shape=(1, 577, 12, 64) (torch.float32)
+     value       : shape=(1, 577, 12, 64) (torch.float32)
+     attn_bias   : <class 'NoneType'>
+     p           : 0.0
+`fa3F@0.0.0` is not supported because:
+    requires device with capability <= (9, 0) but your GPU has capability (12, 0) (too new)
+    dtype=torch.float32 (supported: {torch.float16, torch.bfloat16})
+    operator wasn't built - see `python -m xformers.info` for more info
+`fa2F@2.5.7-pt` is not supported because:
+    dtype=torch.float32 (supported: {torch.float16, torch.bfloat16})
+`cutlassF-pt` is not supported because:
+    requires device with capability <= (9, 0) but your GPU has capability (12, 0) (too new)
