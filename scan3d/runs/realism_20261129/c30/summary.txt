@@ -1,0 +1,7 @@
+c30 pose-residual diagnosis  made 2026-12-01 04:10:53  runtime 1122.7 s  (r_c30_posediag.py)
+controls: K1 PASS median pose diff 0.0031 deg (< 0.03), median score diff 0.0015 dB (< 0.05); K2 PASS median shift 0.0000 px (< 0.1); K2b null spread SD 0.0053 dB, max |d| 0.0137 dB
+fit on black 32 px tiles (242781 px), score on white tiles (242802 px)
+G1 base_s0 (DECIDES): white-tile PSNR 27.049 -> 27.159 (mean d +0.111 dB), white L1 0.03033 -> 0.03006; full-image LPIPS 0.1530 -> 0.1526, PSNR 27.038 -> 27.153; shift median 0.125 px
+G2 twin_s0 (reading): white-tile PSNR d +0.069 dB, white L1 d -0.00024; full LPIPS 0.2149 -> 0.2143 (mean d -0.0006), PSNR d +0.073 dB, psnr_al d +0.111 dB; shift median 0.339 px, rot median 0.0398 deg, trans median 1.81 mm
+G2 twin_s1 (reading): white-tile PSNR d +0.083 dB, white L1 d -0.00030; full LPIPS 0.2163 -> 0.2157 (mean d -0.0006), PSNR d +0.082 dB, psnr_al d +0.104 dB; shift median 0.359 px, rot median 0.0451 deg, trans median 1.96 mm
+DECISION: void=False open_b07=False unclear=False (G1 shift 0.125 px >= 0.5: False; gain +0.111 dB >= 0.2: False; > 3 x null 0.016 dB: True); g2_ruler_note=False (white gain >= 0.3 dB in both twins)
