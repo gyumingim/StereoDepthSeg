@@ -1,0 +1,266 @@
+{
+ "made": "2026-11-30 20:47:55",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_morning_pick.py",
+ "seed": 20261130,
+ "maps": {
+  "base_s0": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+  "c05b": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05b/gs/gaussians.pt",
+  "base_s1": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/noise_floor_20261128/seed1/gs/gaussians.pt"
+ },
+ "pairs": [
+  {
+   "sec": "a",
+   "kind": "worst",
+   "frame": 1556,
+   "d_lpips": 0.004,
+   "lpips_base_s0": 0.104,
+   "lpips_c05b": 0.108,
+   "n": 1,
+   "A": "c05b",
+   "B": "base_s0"
+  },
+  {
+   "sec": "a",
+   "kind": "best",
+   "frame": 3080,
+   "d_lpips": -0.0609,
+   "lpips_base_s0": 0.2133,
+   "lpips_c05b": 0.1523,
+   "n": 2,
+   "A": "c05b",
+   "B": "base_s0"
+  },
+  {
+   "sec": "a",
+   "kind": "random",
+   "frame": 1151,
+   "d_lpips": 0.0011,
+   "lpips_base_s0": 0.1028,
+   "lpips_c05b": 0.1039,
+   "n": 3,
+   "A": "c05b",
+   "B": "base_s0"
+  },
+  {
+   "sec": "a",
+   "kind": "random",
+   "frame": 2092,
+   "d_lpips": -0.0125,
+   "lpips_base_s0": 0.2135,
+   "lpips_c05b": 0.201,
+   "n": 4,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "a",
+   "kind": "random",
+   "frame": 2903,
+   "d_lpips": -0.0528,
+   "lpips_base_s0": 0.2111,
+   "lpips_c05b": 0.1583,
+   "n": 5,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "a",
+   "kind": "chunk6",
+   "frame": 2222,
+   "kf_in_base_training": false,
+   "n": 6,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "a",
+   "kind": "best",
+   "frame": 3022,
+   "d_lpips": -0.0736,
+   "lpips_base_s0": 0.2606,
+   "lpips_c05b": 0.187,
+   "n": 7,
+   "A": "c05b",
+   "B": "base_s0"
+  },
+  {
+   "sec": "a",
+   "kind": "worst",
+   "frame": 1436,
+   "d_lpips": 0.0049,
+   "lpips_base_s0": 0.0853,
+   "lpips_c05b": 0.0901,
+   "n": 8,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "pose": 102,
+   "n": 9,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "control": "identical",
+   "pose": 88,
+   "n": 10,
+   "A": "base_s0",
+   "B": "base_s0"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "control": "seed",
+   "pose": 74,
+   "n": 11,
+   "A": "base_s0",
+   "B": "base_s1"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "pose": 190,
+   "n": 12,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "pose": 199,
+   "n": 13,
+   "A": "c05b",
+   "B": "base_s0"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "pose": 104,
+   "n": 14,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "pose": 186,
+   "n": 15,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "pose": 112,
+   "n": 16,
+   "A": "c05b",
+   "B": "base_s0"
+  },
+  {
+   "sec": "b",
+   "kind": "side",
+   "pose": 189,
+   "n": 17,
+   "A": "c05b",
+   "B": "base_s0"
+  },
+  {
+   "sec": "c",
+   "kind": "closeup",
+   "kf": 3084,
+   "fill": 0.48,
+   "side": "R",
+   "n": 18,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "c",
+   "kind": "closeup",
+   "kf": 248,
+   "fill": 0.478,
+   "side": "L",
+   "n": 19,
+   "A": "c05b",
+   "B": "base_s0"
+  },
+  {
+   "sec": "c",
+   "kind": "closeup",
+   "kf": 1092,
+   "fill": 0.455,
+   "side": "R",
+   "n": 20,
+   "A": "base_s0",
+   "B": "c05b"
+  },
+  {
+   "sec": "c",
+   "kind": "closeup",
+   "kf": 833,
+   "fill": 0.428,
+   "side": "L",
+   "n": 21,
+   "A": "c05b",
+   "B": "base_s0"
+  }
+ ],
+ "controls": [
+  {
+   "n": 10,
+   "control": "identical",
+   "A": "base_s0",
+   "B": "base_s0"
+  },
+  {
+   "n": 11,
+   "control": "seed",
+   "A": "base_s0",
+   "B": "base_s1"
+  }
+ ],
+ "fly": {
+  "A": "c05b",
+  "B": "base_s0",
+  "kf_window": [
+   3209,
+   3412
+  ],
+  "kf_index": [
+   445,
+   485
+  ],
+  "mean_fill": 0.23706446665161096,
+  "path_m": 2.084713010409795
+ },
+ "rule": "realism 11-30 ORCH v5: material for the user's morning blind pick  base_s0  vs  c05b  (the user's pick is final).\n\nPairs (same pose, one render per map, left/right randomised with a fixed seed, hidden key in R/morning/key.json):\n (a) 8 photo positions (third panel = the real photo, REC_IMG), shuffled: 2 best + 2 worst G1 partner frames by per-frame LPIPS in\n     R/c05b/heldout.npz (c05b - base_s0, >= 30 frames apart), 3 random G1 frames (fixed seed, one per third of the path), and the G2\n     chunk-6 location (ruler_v2/chunks.json chunk 6 test_frames, first one that is not a training keyframe; c05b slightly worse there).\n (b) open side poses 199, 104, 112, 102, 186, 189, 190 (ruler_v2/side_poses.npz T[open], as r_pose_render.py), no photo, plus the 2\n     RULER_v2 rule-U controls at 2 random unused open poses: identical pair (base_s0 both sides) and seed pair (base_s0 vs base_s1).\n     Shuffled within the section. Captions are neutral until every choice is made (page 'reveal' button, then choices lock).\n (c) 4 white-wall / ceiling close-ups: training keyframes with the largest MoGe fill share (inputs/fused_moge_b F == 2), at least 25\n     keyframes apart; camera moved 0.3 m along the horizontal camera-right and yawed 15 deg about the world vertical (ba2 y) back toward\n     the original target (step right -> turn left), side alternating R, L, R, L (same rule as ruler/views.json off-path views).\n (d) off-path fly-through: 120 frames, 30 fps, 960x540; the 41-keyframe window with the largest mean fill share, positions and\n     rotations smoothed (Gaussian, sigma 2 keyframes), interpolated uniformly in keyframe index, then shifted 25 cm along the horizontal\n     camera-right (no yaw). H.264 via the imageio_ffmpeg ffmpeg binary (libx264, yuv420p, crf 18); fallback cv2 'mp4v'.\nRenders: r_v2.Map (2DGS / 3DGS as trained, SH 3, near 0.02, far 20); R_NO_ISP=1 is set by the cmd (= what the viewer shows; neither map\nhas an ISP). No border fill: the raw render is shown (photo panel = undistorted photo).\nOutputs: site/realism/morning/pair_NN.jpg (A | B [| photo]), fly_A.mp4, fly_B.mp4, pairs.json (captions, NO key); R/morning/key.json;\nR/morning/raw/<map>/*.png (unlabelled renders); site/morning_pick.html.\n  python r_morning_pick.py plan     CPU only: selection + key + pairs.json + HTML (placeholders until rendered)\n  python r_morning_pick.py render   GPU: everything\n",
+ "live": {
+  "ga": "c05b",
+  "na": "base_s0",
+  "files": {
+   "ga": "walk2/pick_ga_sh3.spz",
+   "na": "walk2/pick_na_sh3.spz"
+  },
+  "src": {
+   "ga": "/mnt/c/Users/a3162/scan3d_handoff/site/walk2/gv_c05b_sh3.spz",
+   "na": "/mnt/c/Users/a3162/scan3d_handoff/site/walk2/gv_base_s0_sh3.spz"
+  },
+  "seed": 20261131,
+  "rule": "np.random.default_rng(SEED + 1).integers(2): 1 -> ga = c05b, 0 -> ga = base_s0; files are byte copies (cp)"
+ },
+ "stills_backend": "spark",
+ "v2_script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_morning_pick.py",
+ "spark": {
+  "spz": {
+   "base_s0": "/mnt/c/Users/a3162/scan3d_handoff/site/walk2/gv_base_s0_sh3.spz",
+   "c05b": "/mnt/c/Users/a3162/scan3d_handoff/site/walk2/gv_c05b_sh3.spz",
+   "base_s1": "/mnt/c/Users/a3162/scan3d_handoff/site/walk2/gv_base_s1_sh3.spz"
+  },
+  "poses": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/morning/poses_spark.json",
+  "captures": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/morning/spark"
+ }
+}

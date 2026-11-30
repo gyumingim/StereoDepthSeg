@@ -203,3 +203,10 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   its cost on the user's RTX 5080 (where fps may already be fine) is unmeasured -> walk2_dev.html (V1 on) is offered next to walk2.html in
   the morning report with one question; the blind live question keeps using walk2.html for both maps. (Deviation from the gate, conservative.)
 2026-11-30 22:10:42 ORCH alive (v6): morning pick (Spark) rendering; then c05c fuse/twins, c27 twins run unattended
+- 2026-11-30 22:13:11 morning pick (ORCH v6): rendered with Spark captures (21 still pairs, 41 captures; 2 fly videos gsplat, labelled) + blind
+  live-viewer question (walk2/pick_ga|na). Independent Fable check: blinding holds on screen (c05b side 9 A / 10 B; controls #10 identical,
+  #11 seed pair correct), numbers match c22/summary.json. Fixed now: "clear all" was still active after the reveal (could re-pick) -> blocked.
+  Left for the next orchestrator (cosmetic, listed by the checker): post-reveal wording (오케스트레이터 / SD_GV / c05s1 -> plain words,
+  duplicated heading), note that pair 06 is very dark like its photo, move the gv_*.spz file-name footer behind the reveal, hidden
+  captions are in the HTML source (CSS-hidden), pick_ga/na file sizes equal their sources.
+2026-11-30 22:13:11 ORCH alive (v6): c05c fuse/twins running unattended, then c27 twins

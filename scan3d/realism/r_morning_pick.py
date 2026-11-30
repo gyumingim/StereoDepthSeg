@@ -505,7 +505,7 @@ table{border-collapse:collapse} td,th{border:1px solid var(--line);padding:3px 1
   document.getElementById('copy').addEventListener('click',function(){var o=document.getElementById('out'),m=document.getElementById('msg');
     try{navigator.clipboard.writeText(o.value).then(function(){m.textContent='복사됨';},function(){o.select();try{document.execCommand('copy');m.textContent='복사됨';}catch(e){m.textContent='직접 선택해서 복사하세요';}});}
     catch(e){o.select();try{document.execCommand('copy');m.textContent='복사됨';}catch(e2){m.textContent='직접 선택해서 복사하세요';}}});
-  document.getElementById('reset').addEventListener('click',function(){if(!confirm('고른 것을 모두 지울까요?'))return;st={};save();
+  document.getElementById('reset').addEventListener('click',function(){if(st._rv){alert('결과를 본 뒤에는 지울 수 없습니다.');return;}if(!confirm('고른 것을 모두 지울까요?'))return;st={};save();
     document.querySelectorAll('.pick input').forEach(function(i){i.checked=false;});nt.value='';lwb.value='';upd();});
   var a=document.getElementById('vA'),b=document.getElementById('vB');
   document.getElementById('sync').addEventListener('click',function(){try{if(a.paused||b.paused){a.currentTime=0;b.currentTime=0;a.play();b.play();}else{a.pause();b.pause();}}catch(e){}});
