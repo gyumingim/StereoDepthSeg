@@ -106,6 +106,11 @@ def main():
     ap.add_argument("--init-gs", default="", help="realism B03 (off by default): start from this gaussians.pt (e.g. pruned by realism/r_prune.py) "
                     "instead of the fused-depth init; no densification / pruning (refit only); SH at full degree; means lr x --init-lr-mult")
     ap.add_argument("--init-lr-mult", type=float, default=0.01, help="with --init-gs: means learning-rate multiplier (0.01 = end-of-training lr)")
+    ap.add_argument("--drop-gs", type=float, default=0.0, help="realism B16 (off by default): DropGaussian - each training step hide this share of "
+                    "Gaussians at random (remaining opacities / (1 - p)); eval / export use all Gaussians")
+    ap.add_argument("--side-depth", default="", help="realism B06 (off by default): npz (T cam->world, Z float16 depth, realism/r_sidecams.py) of "
+                    "fake side cameras; every --side-every steps one is rendered and |ED - Z| on covered (alpha > 0.5, Z > 0) valid pixels is added")
+    ap.add_argument("--side-w", type=float, default=0.1); ap.add_argument("--side-every", type=int, default=4)
     ap.add_argument("--ckpt-every", type=int, default=0, help="realism_20261129 power safety (off by default): save the full training state to "
                     "OUT/ckpt.pt every N steps and resume from it when OUT/ckpt.pt exists (resumed runs are not bit-identical)")
     a = ap.parse_args()
@@ -263,20 +268,27 @@ def main():
         print(f"sparse depth from {a.sparse_depth}: {nsp} px in {nkf_sp} views, mean sparse w "
               f"{np.mean([wnp[c][np.isfinite(np.load(Path(a.sparse_depth) / f'{kf[c]:05d}.npz')['Z']) & (Ff[c] == 0) & vmask].mean() for c in train[:50]]):.3f} (first 50 views)", flush=True)
     wt = [torch.from_numpy(w_.astype(np.float16)).to(dev) for w_ in wnp]
+    side = None
+    if a.side_depth:   # realism B06: fake side cameras, depth-only target (no colour)
+        sd_ = np.load(a.side_depth); side = dict(vm=torch.from_numpy(np.linalg.inv(sd_["T"])).float().to(dev), Z=torch.from_numpy(sd_["Z"]))
+        print(f"side depth: {len(sd_['T'])} fake side cameras from {a.side_depth}, w {a.side_w} every {a.side_every} steps", flush=True)
 
     extra = {}
 
-    def render(ids, deg, mode="RGB+ED", vm=None, K=None, distloss=False):
+    def render(ids, deg, mode="RGB+ED", vm=None, K=None, distloss=False, drop=0.0):
         vm = viewmats[ids] if vm is None else vm
+        opa = torch.sigmoid(params["opacities"])
+        if drop > 0:   # realism B16 DropGaussian (training renders only)
+            opa = opa * (torch.rand_like(opa) >= drop).float() / (1.0 - drop)
         K = Ks[None].expand(len(vm), 3, 3) if K is None else K
         if a.surfel:   # 2DGS: returns rgb+ED, alpha, normals, surf normals, distortion, median depth, info
             r = rasterization_2dgs(params["means"], torch.nn.functional.normalize(params["quats"], dim=-1), torch.exp(params["scales"]),
-                                   torch.sigmoid(params["opacities"]), torch.cat([params["sh0"], params["shN"]], 1), vm, K, W, H,
+                                   opa, torch.cat([params["sh0"], params["shN"]], 1), vm, K, W, H,
                                    sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0, distloss=distloss)
             extra.update(rn=r[2], sn=r[3], rd=r[4])
             return r[0], r[1], r[6]
         return rasterization(params["means"], torch.nn.functional.normalize(params["quats"], dim=-1), torch.exp(params["scales"]),
-                             torch.sigmoid(params["opacities"]), torch.cat([params["sh0"], params["shN"]], 1), vm, K, W, H,
+                             opa, torch.cat([params["sh0"], params["shN"]], 1), vm, K, W, H,
                              sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0, packed=False,
                              rasterize_mode="antialiased" if a.antialiased else "classic")
 
@@ -314,7 +326,7 @@ def main():
     for step in range(step0, a.steps):
         deg = sh_deg if a.init_gs else min(sh_deg, step // 1000)
         c = int(train[rng.integers(len(train))])
-        rc, ra, info = render(torch.tensor([c], device=dev), deg, distloss=a.surfel and step >= 3000)
+        rc, ra, info = render(torch.tensor([c], device=dev), deg, distloss=a.surfel and step >= 3000, drop=a.drop_gs)
         rgb, ed = rc[..., :3], rc[0, ..., 3]
         if not stopped and not mcmc:
             strat.step_pre_backward(params, opts, sstate, step, info)
@@ -339,6 +351,12 @@ def main():
                 loss = loss + 0.05 * ((1 - (n_ * sn_).sum(0)) * mt[0, ..., 0]).mean()
             if step >= 3000:
                 loss = loss + 0.01 * extra["rd"].mean()
+        sdl = torch.zeros((), device=dev)
+        if side is not None and step % a.side_every == 0 and step >= 500:
+            j_ = int(rng.integers(len(side["vm"]))); rs_, as_, _ = render(None, deg, vm=side["vm"][j_:j_ + 1])
+            Zs_ = side["Z"][j_].to(dev).float(); ok_ = (Zs_ > 0) & (as_[0, ..., 0] > 0.5) & (mt[0, ..., 0] > 0)
+            if ok_.sum() > 100:
+                sdl = (rs_[0, ..., 3] - Zs_).abs()[ok_].mean(); loss = loss + a.side_w * sdl
         anl = torch.zeros((), device=dev)
         if a.aniso_max > 0:
             ls = params["scales"][:, :2] if a.surfel else params["scales"]   # 2DGS: only the two in-plane axes exist
