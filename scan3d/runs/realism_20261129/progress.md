@@ -297,3 +297,4 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   0.15797 (renderer loss 0.56 dB, +0.0034). Image to image: A-B 48.9 dB, B-C 36.9 dB. No single group matters (largest: scales +0.005 dB).
   -> open_renderer_cycle. DECISION: before a blind Spark-settings sweep, c33 asks the cheaper question first: is the loss the 2DGS
   (ray-plane surfel) vs flat-3DGS (what Spark draws) projection mismatch? (gate c33/GATE.md, written before its script).
+2026-12-01 02:15:44 ORCH alive (v7): c24/c31 pages + summaries done; c33 script written (GPU-untested), queued after twin0r; twin0r training
