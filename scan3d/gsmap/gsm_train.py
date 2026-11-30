@@ -58,6 +58,27 @@ def coarse_area(Zf, T, Kr, views, W, H, device=None):
     return float(0.5 * np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1).sum())
 
 
+def load_img_masks(d, kf, W, H):
+    """realism c19 --img-masks: DIR/<frame:05d>.png per view (uint8, 255 = ignore, > 127 counts), must be W x H (the training image size:
+    the dump images are used unresized). Returns ({view index: bool (H, W) ignore}, info dict); views without a file / with an empty mask
+    are not in the dict."""
+    d = Path(d); assert d.is_dir(), f"--img-masks: no dir {d}"
+    ign, n_file = {}, 0
+    for c, i in enumerate(kf):
+        p = d / f"{int(i):05d}.png"
+        if not p.exists():
+            continue
+        m = cv2.imread(str(p), cv2.IMREAD_GRAYSCALE); n_file += 1
+        assert m is not None and m.shape == (H, W), f"--img-masks: {p} unreadable or not {W}x{H} ({None if m is None else m.shape})"
+        m = m > 127
+        if m.any():
+            ign[c] = m
+    info = dict(dir=str(d), n_views=len(kf), n_files=n_file, n_masked_views=len(ign),
+                mean_ignored_share_masked_views=float(np.mean([m.mean() for m in ign.values()])) if ign else 0.0,
+                mean_ignored_share_all_views=float(sum(m.mean() for m in ign.values()) / max(len(kf), 1)))
+    return ign, info
+
+
 def write_ply(path, p):
     """INRIA 3DGS ply: x y z nx ny nz f_dc_0..2 f_rest_0..(3*(K-1)-1) opacity scale_0..2 rot_0..3 (logit / log / wxyz)."""
     means = p["means"].numpy(); n = len(means)
@@ -115,6 +136,9 @@ def main():
     ap.add_argument("--side-w", type=float, default=0.1); ap.add_argument("--side-every", type=int, default=4)
     ap.add_argument("--ckpt-every", type=int, default=0, help="realism_20261129 power safety (off by default): save the full training state to "
                     "OUT/ckpt.pt every N steps and resume from it when OUT/ckpt.pt exists (resumed runs are not bit-identical)")
+    ap.add_argument("--img-masks", default="", help="realism c19 (off by default): dir of per-keyframe ignore masks <frame:05d>.png at the "
+                    "training image size (255 = ignore, e.g. people; realism/r_c19_masks.py). Ignored pixels: no photo loss, no depth / fill "
+                    "target, no init point, no normal loss (missing file = nothing ignored). Eval / test metrics unchanged.")
     a = ap.parse_args()
     if a.surfel and (a.strategy == "mcmc" or a.antialiased):
         ap.error("--strategy mcmc / --antialiased are 3DGS only (use --surfel 0)")
@@ -156,9 +180,17 @@ def main():
     else:
         vmask = np.ones((H, W), bool)
     Ff = [np.where(vmask, F, 0).astype(np.uint8) for F in Ff]
+    ign, img_masks_info = load_img_masks(a.img_masks, kf, W, H) if a.img_masks else ({}, None)   # realism c19: {view index: bool (H, W)}
+    if ign:   # ignored pixels: no depth / fill target, no init point, no normal target (all of these read Ff / Zf below)
+        Ff = [np.where(ign[c], 0, F).astype(np.uint8) if c in ign else F for c, F in enumerate(Ff)]
     Zf = [np.where(F > 0, Z, np.nan) for Z, F in zip(Zf, Ff)]
     mt = torch.from_numpy(vmask).float().to("cuda")[None, ..., None]   # (1, H, W, 1)
+    # c19: per-view photo / normal mask = border mask x (1 - ignore); views without a mask use mt itself (= old behaviour)
+    ign_t = {c: torch.from_numpy(m).to("cuda")[None, ..., None] for c, m in ign.items()}   # bool (1, H, W, 1) on GPU
+    mtv = lambda c: mt * (~ign_t[c]).float() if c in ign_t else mt  # noqa: E731
     print(f"valid pixel mask: {vmask.mean():.4f} (mask_border={a.mask_border})", flush=True)
+    if img_masks_info is not None:
+        print(f"img-masks {a.img_masks}: {json.dumps(img_masks_info)}", flush=True)
     print(f"keyframes {n} ({W}x{H}) train {len(train)} test {len(test)}; train px FFS {np.mean([(Ff[c] == 1).mean() for c in train]):.3f} "
           f"fill {np.mean([(Ff[c] == 2).mean() for c in train]):.3f}", flush=True)
     gt8 = torch.stack([torch.from_numpy(cv2.cvtColor(im, cv2.COLOR_BGR2RGB)) for im in imgs]).to(dev)   # uint8 on GPU (big runs)
@@ -192,7 +224,15 @@ def main():
     scene_scale = float(np.linalg.norm(cen - cen.mean(0), axis=1).max() * 1.1)
     area_m2 = None
     if a.gs_per_m2 > 0:   # captured surface area = marching-cubes area of a coarse 2 cm TSDF of the train views fused depth
-        area_m2 = coarse_area(Zf, T, Kr, train, W, H)
+        if ign:   # c19: the Gaussian cap stays as without masks (area of the unmasked fused depth) - one change only
+            class _Unmasked:
+                def __getitem__(self, c):
+                    if c >= len(fz) or c not in ign:
+                        return Zf[c]
+                    return np.where(np.where(vmask, fz[c]["F"], 0) > 0, fz[c]["Z"], np.nan)
+            area_m2 = coarse_area(_Unmasked(), T, Kr, train, W, H)
+        else:
+            area_m2 = coarse_area(Zf, T, Kr, train, W, H)
         a.max_gs = int(min(a.max_gs, area_m2 * a.gs_per_m2))
         print(f"area cap: area_m2 {area_m2:.3f} x {a.gs_per_m2:.0f}/m2 -> max_gs {a.max_gs}", flush=True)
     print(f"init: {N} points (voxel {a.voxel} m, fill share {fillfrac_init:.3f}), scene_scale {scene_scale:.3f} m", flush=True)
@@ -260,6 +300,8 @@ def main():
                 continue
             d_ = np.load(q_); Zs = d_["Z"]; Ss = d_["S"].astype(np.float64)
             ok = np.isfinite(Zs) & (Zs > 0) & (Ff[c_] == 0) & vmask & np.isfinite(Ss) & (Ss > 0)
+            if c_ in ign:   # c19: no sparse target on ignored pixels
+                ok &= ~ign[c_]
             if not ok.any():
                 continue
             S0 = np.load(fused / f"{i:05d}.npz")["S"].astype(np.float64); okf = (Ff[c_] == 1) & np.isfinite(S0) & (S0 > 0)
@@ -338,7 +380,8 @@ def main():
             rgb = rgb * (1 + expo[c, :3]) + expo[c, 3:]
         if isp is not None:
             rgb = isp.apply(rgb[0], c)[None]
-        rgb = rgb * mt + gc * (1 - mt)   # invalid border pixels: no photo gradient
+        mtc = mtv(c)   # c19 --img-masks: border x ignore mask of this view (= mt without the flag)
+        rgb = rgb * mtc + gc * (1 - mtc)   # invalid border (and ignored) pixels: no photo gradient
         l1 = (rgb - gc).abs().mean()
         ss = 1 - ssim(rgb.permute(0, 3, 1, 2), gc.permute(0, 3, 1, 2))
         loss = 0.8 * l1 + 0.2 * ss
@@ -351,7 +394,7 @@ def main():
         if a.surfel:   # gsplat 2DGS example defaults: normal consistency 0.05 from 7000, distortion 0.01 from 3000
             if step + reg_off >= 7000:
                 n_ = extra["rn"][0].permute(2, 0, 1); sn_ = (extra["sn"] * ra.detach())[0].permute(2, 0, 1)
-                loss = loss + 0.05 * ((1 - (n_ * sn_).sum(0)) * mt[0, ..., 0]).mean()
+                loss = loss + 0.05 * ((1 - (n_ * sn_).sum(0)) * mtc[0, ..., 0]).mean()
             if step + reg_off >= 3000:
                 loss = loss + 0.01 * extra["rd"].mean()
         sdl = torch.zeros((), device=dev)
@@ -484,6 +527,8 @@ def main():
                 train_s=round(t_train, 1), runtime_s=round(time.time() - t0, 1),
                 gpu_max_alloc_gb=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2),
                 gpu_max_reserved_gb=round(torch.cuda.max_memory_reserved() / 2 ** 30, 2), per_view=ev, depth_views=depth_ev, hist=hist)
+    if img_masks_info is not None:   # c19: logging only (eval above is unchanged)
+        summ["img_masks"] = img_masks_info
     if isp is not None:
         summ["train_psnr_isp"] = float(np.mean([e["psnr_isp"] for e in tr])); summ["isp"] = isp.summary()
     np.save(out / "floater_mask.npy", np.flatnonzero(sel)[floater])
