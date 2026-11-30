@@ -103,6 +103,9 @@ def main():
     ap.add_argument("--extra-views", default="", help="realism_20261129 (off by default): npz with frames, T (cam->world, same Kr), imgdir "
                     "(undistorted <frame>.jpg at the dump size): photo-only extra training views (no depth loss, no init)")
     ap.add_argument("--hold-frames", default="", help="realism ruler v2 (off by default): text file of keyframe frame ids to hold out (G2 twin)")
+    ap.add_argument("--init-gs", default="", help="realism B03 (off by default): start from this gaussians.pt (e.g. pruned by realism/r_prune.py) "
+                    "instead of the fused-depth init; no densification / pruning (refit only); SH at full degree; means lr x --init-lr-mult")
+    ap.add_argument("--init-lr-mult", type=float, default=0.01, help="with --init-gs: means learning-rate multiplier (0.01 = end-of-training lr)")
     ap.add_argument("--ckpt-every", type=int, default=0, help="realism_20261129 power safety (off by default): save the full training state to "
                     "OUT/ckpt.pt every N steps and resume from it when OUT/ckpt.pt exists (resumed runs are not bit-identical)")
     a = ap.parse_args()
@@ -195,7 +198,13 @@ def main():
         sh0=torch.nn.Parameter(torch.from_numpy((Cc - 0.5) / C0)[:, None, :]),
         shN=torch.nn.Parameter(torch.zeros(N, (sh_deg + 1) ** 2 - 1, 3)),
     )).to(dev)
+    if a.init_gs:   # realism B03 refit: replace the fresh init by the given map (same parameter layout)
+        ck0 = torch.load(a.init_gs, map_location="cpu", weights_only=False)
+        params = torch.nn.ParameterDict({k: torch.nn.Parameter(v.float().clone()) for k, v in ck0["params"].items()}).to(dev); N = len(params["means"])
+        print(f"init-gs {a.init_gs}: {N} Gaussians (refit only, no densification)", flush=True)
     lrs = dict(means=1.6e-4 * scene_scale, scales=5e-3, quats=1e-3, opacities=5e-2, sh0=2.5e-3, shN=2.5e-3 / 20)
+    if a.init_gs:
+        lrs["means"] *= a.init_lr_mult
     opts = {k: torch.optim.Adam([{"params": params[k], "lr": lr, "name": k}], eps=1e-15) for k, lr in lrs.items()}
     sched = torch.optim.lr_scheduler.ExponentialLR(opts["means"], gamma=0.01 ** (1.0 / a.steps))
     mcmc = a.strategy == "mcmc"
@@ -271,7 +280,7 @@ def main():
                              sh_degree=deg, render_mode=mode, near_plane=0.02, far_plane=20.0, packed=False,
                              rasterize_mode="antialiased" if a.antialiased else "classic")
 
-    hist = []; stopped = False; capped_at = None; step0 = 0
+    hist = []; stopped = bool(a.init_gs); capped_at = None; step0 = 0
     ckp = out / "ckpt.pt"
     if a.ckpt_every > 0 and ckp.exists():   # realism_20261129 power-safety resume (state saved every --ckpt-every steps)
         S = torch.load(ckp, map_location="cpu", weights_only=False)
@@ -303,7 +312,7 @@ def main():
         torch.save(S, out / "ckpt.tmp"); import os; os.replace(out / "ckpt.tmp", ckp)
 
     for step in range(step0, a.steps):
-        deg = min(sh_deg, step // 1000)
+        deg = sh_deg if a.init_gs else min(sh_deg, step // 1000)
         c = int(train[rng.integers(len(train))])
         rc, ra, info = render(torch.tensor([c], device=dev), deg, distloss=a.surfel and step >= 3000)
         rgb, ed = rc[..., :3], rc[0, ..., 3]
