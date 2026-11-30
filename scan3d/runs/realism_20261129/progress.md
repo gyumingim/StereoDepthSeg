@@ -47,3 +47,4 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   wscript hidden launcher site_tools/realism_queue_hidden.vbs). gsm_train --ckpt-every was already in 1e3a66ff (every 2500 steps).
 - Queue order now: seed2 build score_a seed3 seed4 score_b appear_c00 score_c00 viewer_contrib twin0 twin1 g2_twins.
 - 11-30 10:26 alive: fixes applied, seed3 training (resumed at 5000)
+- 11-30 10:48 alive: seed3 done 10:47 (resumed run); score_a 3rd bug (numpy on grad tensor) fixed with no_grad, requeued after seed4

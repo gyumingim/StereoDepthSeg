@@ -192,6 +192,11 @@ class Map:
 
     def render(self, Tcw_inv, K, colors=None, ed=True):
         import torch
+        with torch.no_grad():   # ruler renders only (11-30 fix: numpy() on grad tensors)
+            return self._render(Tcw_inv, K, colors, ed)
+
+    def _render(self, Tcw_inv, K, colors=None, ed=True):
+        import torch
         from gsplat import rasterization, rasterization_2dgs
         vm = torch.from_numpy(Tcw_inv).float().cuda()[None]; Kt = torch.from_numpy(K).float().cuda()[None]
         col = self.sh if colors is None else colors; deg = self.deg if colors is None else None
