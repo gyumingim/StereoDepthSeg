@@ -276,3 +276,4 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   both stop rules ("4 without promotion -> viewer track", "2 GPU-h per branch") broken yesterday; predictions poorly calibrated
   (c05c predicted 50-90 % kept, got 3 %).
 2026-12-01 00:42:20 ORCH alive (v7): queue = c24 runs (3/10) -> twin0r control -> c02t -> c30; worker next: c30 script amendment + c31 viewer-gap script
+2026-12-01 00:49:58 ORCH alive (v7): c30 script amended to the gate amendment, c31 script written (both GPU-untested), cmd_c31 queued right after cmd_score_c24; morning page: new first question (on-path vs wandering) + ruler limits / broken rules block
