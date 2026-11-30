@@ -362,3 +362,24 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 - 2026-12-01 03:47:33 DECISION (ORCH v7): next twins = c12t (DropGaussian 0.1, regulariser against exactly that over-fit pattern; gate c12t0/GATE.md) and
   c40 (--depth-w 0.3; gate c40t0/GATE.md), both T1 + pooled 5-run baseline condition, queued after c36 / c30.
 2026-12-01 03:47:33 ORCH alive (v7): c02 FAIL + twin0r2 logged; c12t / c40 gates + queue; c36 running
+- 2026-12-01 03:55:59 VERDICT c36 (ORCH v7, rule c36/GATE.md; controls pass: S0 = stored capture, B = c31 B, precomputed-colour path = B at 100 dB; option
+  read back from the page: accumExtSplats exists in Spark 2.4.0, default false, set true via the existing opt= parameter of the page):
+  NEAR MISS, by the gate as written NOT a viewer candidate. S4 (accumExtSplats: true) vs S0: PSNR +0.2782 dB (line +0.28 - missed by
+  0.002 dB), lpips -0.0035 (line -0.0017, met twice over; S4 lpips 0.15445 = gsplat 0.15457). Rule (2) holds instead: gsplat with
+  per-splat clamped 8-bit colour (Bc) reproduces the default Spark image at 40.4 dB (B: 36.9; line 40) -> MECHANISM CONFIRMED: the
+  viewer clamps / quantises the view-dependent colour of each splat before blending; darkening on the top-1 % pixels -19.5 -> -11.4 /255
+  with the option. Remaining 0.28 dB = other renderer differences (no low-pass in the Spark 2DGS path etc.). The line is NOT moved and
+  nothing becomes a default. Because the option is free and the user decides what the viewer shows, c37 (gate c37/GATE.md) only checks
+  whether it is safe to OFFER the link with these numbers (side views by an independent look, fps, replication reading on c05b).
+- 2026-12-01 03:55:59 META c02/twin0r2 (fresh Fable, read-only; numbers recomputed and matching; rules before runs: twin0r2 gate 02:57 < run 03:17).
+  Applied: (1) c02 was NOT a fair 3DGS test - the baseline anti-needle penalty acts on all 3 axes for 3DGS and pinned the Gaussians
+  thick (max/min median 3.93, p99 4.98). "Rung closed" is withdrawn -> "3DGS as configured failed"; c03 MCMC not closed with it; a fair
+  re-test c02b (penalty on the two largest axes) is gated now (c02bt0/GATE.md) - one run pair, then the rung closes or goes on.
+  Floaters in c02 are real and visible in side renders (dark haze over the left cabinet, grey fog blobs on the floor).
+  (2) The "on-path better, held-out worse" pattern was over-stated: in c27, c02 (and c14t) the held-out loss is CHUNK 6 (5 frames,
+  one viewpoint: +0.02..+0.03 there; without it c27 / c02 are about +0.002 = noise), it holds on LPIPS only (c02 G2 PSNR improved),
+  and c05b improved both. Honest claim: "three failed cycles lose on chunk 6". The c12t gate rests on the weaker claim - noted in
+  its file before it starts; the run stays (cheap, clean flag). (3) The pooled-baseline condition never binds (T1 needs < 0.21115, pooled
+  < 0.21166) - it is redundant, not an extra hurdle; kept only as a reading. (4) "no drift detected" (a drift < ~0.003 cannot be
+  excluded) instead of "no drift". (5) The T1 chunk-6 look for c02 was not done (moot after the floater-guard fail; said so).
+2026-12-01 03:55:59 ORCH alive (v7): c36 near miss + mechanism confirmed; META c02 applied; gates c37 (offer safety) + c02b (fair 3DGS); c30 running

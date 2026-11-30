@@ -1,0 +1,18 @@
+c36 Spark colour path (base_s0, 24 GV photo poses)  made 2026-12-01 03:52:09  scoring runtime 13.2 s  (r_c36_colour.py)
+inputs: gv_base_s0_sh3.spz (sha 0c42af27df65)
+S4: option accumExtSplats default False available=True route b arm S4 walk2.html&opt={"accumExtSplats":true} (page Object.assign()s opt into the SparkRenderer options)
+control K: S0 re-capture vs stored c22 capture min 100.0 dB mean 100.0 dB (>= 45.0) PASS; B vs c31 B +0.0000 dB; Bk (precomputed, no clamp) vs B min 100.00 dB (>= 55.0)
+arm   change                                                     PSNR      LPIPS    dPSNR vs S0  dLPIPS vs S0
+  S0  none (defaults) = c35 S0                                   26.3106  0.15797  +0.0000      +0.00000
+  S4  S0 + opt={accumExtSplats: true} (walk2.html opt JSON -> Sp 26.5888  0.15445  +0.2782      -0.00351
+  B   2DGS r_v2.Map (rasterization_2dgs, SH 3 in the rasterizer) 26.8711  0.15457  +0.5605      -0.00340
+  Bc  precomputed per-splat SH colour + 0.5, clamp [0, 1], round 26.4973  0.15927  +0.1867      +0.00130
+  Bk  control: precomputed per-splat SH colour + 0.5, clamp_min  26.8711  0.15457  +0.5605      -0.00340
+image to image PSNR (8-bit, mean / min over 24 poses)              B             Bc
+  S0                                                             36.85/ 30.67    40.38/ 31.55
+  S4                                                             39.43/ 31.21    38.80/ 31.19
+luminance (arm - B) on the top 1 % |S0 - B| pixels, /255 (24-pose mean; pooled; ratio to S0): S0 -19.47 (-19.47; 1.00); S4 -11.40 (-11.40; 0.59); Bc -14.27 (-14.27; 0.73)
+full-image mean luminance h16: S0 0.3387, S4 0.3408, B 0.3431, Bc 0.3397, Bk 0.3431, photo 0.3465
+full-image mean luminance h19: S0 0.3962, S4 0.4005, B 0.4029, Bc 0.3967, Bk 0.4029, photo 0.4149
+DECISION: viewer_candidate=False mechanism_confirmed=True branch_closed=False  (S4 available True; Bc vs S0 40.38 dB, B vs S0 36.85 dB)
+  S4 recovery vs S0: +0.2782 dB -0.00351 lpips (needs >= +0.28 dB and <= -0.0017)

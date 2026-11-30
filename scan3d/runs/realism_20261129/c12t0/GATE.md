@@ -9,3 +9,6 @@ mean G2 open lpips of the two arms minus the mean of the FIVE baseline runs (twi
 Named risk: G1 (on-path) gets worse - the G1 guards decide; a G1 loss with a G2 gain is reported to the user as a trade-off, not hidden.
 If it passes: full maps seed 0/1, G1/G3 guards vs base_s0/base_s1, GV no-worse -> candidate for the user's pick.
 Prediction (estimate): G2 lpips -0.002..-0.005; 30 % chance to pass both. Licence: own code (DropGaussian idea); FFS depth = research only.
+
+Note 2026-12-01 03:55:59 (before c12t0 starts; META c02): the over-fit pattern quoted above is weaker than stated - the held-out loss of c27 / c02 / c14t
+sits in chunk 6 alone and on LPIPS only. The run stays as gated; the prediction is lowered to a 20 % chance.

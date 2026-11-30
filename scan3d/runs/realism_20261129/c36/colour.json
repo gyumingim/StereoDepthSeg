@@ -1,0 +1,1084 @@
+{
+ "made": "2026-12-01 03:52:09",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c36_colour.py",
+ "gate": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c36/GATE.md",
+ "rules": "realism c36: does Spark's per-splat colour path (clamp / 8-bit before blending) cause the viewer loss?  Spec (fixed before this\nscript): runs/realism_20261129/c36/GATE.md.  No training.  Built on r_c35_matrix.py (same file, poses, mask, metrics, capture machinery).\n\nInputs: base_s0 viewer file (walk2/gv_base_s0_sh3.spz = the c22 / c35 file), the 24 GV photo poses (c22/poses.json kind == \"photo\").\nMetrics exactly as r_c35 / r_c31_gap: vs photo = LPIPS alex on the full 960x540 image with the invalid border replaced by the photo,\nPSNR on valid px; image to image = full-frame PSNR, both sides 8-bit (gsplat renders rounded x * 255 + 0.5).\n\nSpark arms (headless captures, r_c35 / c22 machinery: Windows python + Playwright + Edge headless, gsm_walk2_shots INIT, settle rule):\n  S0   walk2.html defaults (= c35 S0 URL)                                    -> control K: vs stored c22 capture, min >= 45 dB\n  S4   S0 + ONE Spark option that keeps extended / unclamped per-splat colour in the accumulation (OPTION, default \"accumExtSplats\").\n       The Spark build is NOT on disk (walk2.html imports @sparkjsdev/spark@2.4.0 from cdn.jsdelivr.net; no local / cached copy was\n       found), so the option is checked at run time from the page the capture loads: the capture INIT gets one extra wrapper that only\n       remembers the `scene` handed to __cvLock (rendering unchanged; K proves it), and just before the context closes the SparkRenderer\n       in the scene is probed: does it have OPTION, its value, the constructor source snippets that mention it (= the default as built),\n       every accum* / *ext*splat* identifier in the class source. -> cap/<arm>/probe.json\n       Route (decided by `capture S4`, recorded in cap/S4_status.json):\n         a) S0's probe has no OPTION property -> S4 \"not available\" (only Bc runs).\n         b) else S4 = S0 URL + &opt={\"OPTION\":true}: walk2.html already Object.assign()s the `opt` JSON into the SparkRenderer options.\n            The probe after the capture must read OPTION === true.\n         c) if b) does not read back true: copy site/walk2_c36.html whose ONLY difference is one line after the SparkRenderer is built,\n            `if (P.has('c36acc')) spark.OPTION = P.get('c36acc') === '1';` (no parameter -> line does nothing). S4 = the copy + c36acc=1\n            (probe must read true) and the control S0c = the copy without the parameter (must equal S0 at >= 45 dB, min over poses).\n            If that does not read back true either -> S4 \"not available\" (reason recorded).\ngsplat arms (decoded viewer file, r_c31_gap decoder + bound check + build_variant = c31 / c35 B parameters, rasterization_2dgs,\nnear 0.02 / far 20, black):\n  B    r_v2.Map path, SH 3 in the rasterizer (= c31 B, = c35 B); asserted == c31 gap.json B within 0.01 dB.\n  Bk   control: colours precomputed per splat per pose = gsplat spherical_harmonics(3, mean - camera centre, sh) + 0.5, clamp_min 0\n       (exactly what rasterization_2dgs does with sh_degree=3; camera centre = torch.inverse(viewmat)[:3, 3] as in gsplat), passed as\n       plain colours [C, N, 3], sh_degree=None. Must equal B at >= 55 dB (min over the 24 poses, float renders) else void.\n  Bc   the arm: same precomputed colours + 0.5, clamped to [0, 1], rounded to 8 bit (round(x * 255) / 255), then blended.\nReadings: per-arm PSNR / LPIPS vs photo; image-to-image matrix {S0, S4 (, S0c)} x {B, Bc} (8-bit, mean / min); darkening: per pose the\ntop 1 % pixels by |S0 - B| (mean abs over RGB, 8-bit), mean of (arm - B) luminance there (Y = 0.2126 R + 0.7152 G + 0.0722 B on the 8-bit\ngamma-encoded values, x 255) for S0, S4, Bc (24-pose mean and pooled); full-image mean luminance per arm and photo for h16 and h19 (the\ntable-sheen crops of the c35 check are not defined in code, so full images).\nDECISION RULE (GATE.md, fixed before this script); S0 = the re-captured S0:\n  (1) viewer_candidate: S4 available and S4 PSNR >= S0 + 0.28 dB AND LPIPS <= S0 - 0.0017 (24-pose means vs photo).\n  (2) mechanism_confirmed: not (1) and Bc vs S0 image to image >= 40 dB (24-pose mean; B vs S0 was 36.85 in c35).\n  (3) branch_closed: neither. Exactly one is true.\nUsage (all from scan3d/):\n  python r_c36_colour.py capture S0 [timeout=S]          WSL; Spark capture -> c36/cap/S0/ (skipped when complete)\n  python r_c36_colour.py kcheck                          WSL, CPU; control K -> c36/k.json (fail -> void, exit 1)\n  python r_c36_colour.py capture S4 [timeout=S] [option=NAME]   route a / b / c above -> c36/cap/S4_status.json (+ S4, S4p, S0c dirs)\n  python r_c36_colour.py score                           WSL, GPU (R_NO_ISP=1) -> c36/colour.json, c36/summary.txt\n  python r_c36_colour.py selftest                        CPU only: SH convention check with gsplat's pure-torch reference\n  python r_c36_colour.py _wincap JOB                     Windows side (called by capture)\n",
+ "void": false,
+ "void_reason": null,
+ "constants": {
+  "REC_DB": 0.28,
+  "REC_LPIPS": 0.0017,
+  "MECH_DB": 40.0,
+  "K_MIN_DB": 45.0,
+  "BK_MIN_DB": 55.0,
+  "B_TOL_DB": 0.01,
+  "TOP_FRAC": 0.01,
+  "LUMA": [
+   0.2126,
+   0.7152,
+   0.0722
+  ],
+  "OPTION": "accumExtSplats"
+ },
+ "s4_status": {
+  "made": "2026-12-01 03:51:56",
+  "option": "accumExtSplats",
+  "spark_build": "@sparkjsdev/spark@2.4.0 dist/spark.module.js (cdn.jsdelivr.net, walk2.html importmap)",
+  "searched": {
+   "local_disk": "no Spark source on disk: /mnt/c/Users/a3162 (depth 7), WSL home, site/, Edge / Chrome / chrome_npu caches searched for spark.module* / sparkjsdev: none (worker, 2026-12-01); so the option is probed at run time",
+   "s0_probe": {
+    "found": true,
+    "why": null,
+    "has_option": true,
+    "value": false,
+    "ext_keys": [
+     "orderingTexture",
+     "accumulators",
+     "accumExtSplats",
+     "pagedExtSplats"
+    ],
+    "ctor_identifiers": [
+     "accumulators",
+     "accumExtSplats",
+     "pagedExtSplats",
+     "accumulatorOptions",
+     "extSplats",
+     "SplatAccumulator",
+     "enableExtSplats",
+     "extSplats2",
+     "accumulator",
+     "accumToWorld",
+     "accumToCamera",
+     "ExtSplats",
+     "extractSplats"
+    ],
+    "ctor_src_snippets": [
+     "(8);\n\t\tthis.minPixelRadius = options.minPixelRadius ?? 0;\n\t\tthis.maxPixelRadius = options.maxPixelRadius ?? 512;\n\t\tthis.accumExtSplats = options.accumExtSplats ?? false;\n\t\tthis.covSplats = options.covSplats ?? false;\n\t\tthis.minAlpha = options.minAlpha ?? .5 * (1 / 255);\n\t\tthis.en",
+     "s = options.minPixelRadius ?? 0;\n\t\tthis.maxPixelRadius = options.maxPixelRadius ?? 512;\n\t\tthis.accumExtSplats = options.accumExtSplats ?? false;\n\t\tthis.covSplats = options.covSplats ?? false;\n\t\tthis.minAlpha = options.minAlpha ?? .5 * (1 / 255);\n\t\tthis.enable2DGS = options.enable",
+     "tions.timer ?? new THREE.Timer();\n\t\tthis.ownsTimer = !!options.timer;\n\t\tconst accumulatorOptions = {\n\t\t\textSplats: this.accumExtSplats,\n\t\t\tcovSplats: this.covSplats\n\t\t};\n\t\tthis.display = new SplatAccumulator(accumulatorOptions);\n\t\tthis.current = this.display;\n\t\tthis.accumulators."
+    ]
+   }
+  },
+  "default_value": false,
+  "available": true,
+  "route": "b",
+  "s4_arm": "S4",
+  "reason": null,
+  "how": "walk2.html&opt={\"accumExtSplats\":true} (page Object.assign()s opt into the SparkRenderer options)"
+ },
+ "spark_arms": {
+  "S0": {
+   "change": "none (defaults) = c35 S0",
+   "url": "walk2.html?cmp=1&q=full&fade=0&file=walk2/gv_base_s0_sh3.spz",
+   "page_file": "walk2.html",
+   "page_file_sha256": "d5b0b3a09929290e26be51863dcf4511c564ac0f6c965b699599bb84bf5296e7",
+   "capture_made": "2026-12-01 03:49:15",
+   "effective": {
+    "gs2d": true,
+    "ext": true,
+    "maxStdDev": 3,
+    "pr": 1,
+    "device_pixel_ratio": 1,
+    "canvas": [
+     [
+      960,
+      540
+     ]
+    ],
+    "probe_found": true,
+    "option": "accumExtSplats",
+    "option_value": false,
+    "probe_enable2DGS": true,
+    "probe_maxStdDev": 3
+   }
+  },
+  "S4": {
+   "change": "S0 + opt={accumExtSplats: true} (walk2.html opt JSON -> SparkRenderer options)",
+   "url": "walk2.html?cmp=1&q=full&fade=0&file=walk2/gv_base_s0_sh3.spz&opt=%7B%22accumExtSplats%22%3Atrue%7D",
+   "page_file": "walk2.html",
+   "page_file_sha256": "d5b0b3a09929290e26be51863dcf4511c564ac0f6c965b699599bb84bf5296e7",
+   "capture_made": "2026-12-01 03:51:56",
+   "effective": {
+    "gs2d": true,
+    "ext": true,
+    "maxStdDev": 3,
+    "pr": 1,
+    "device_pixel_ratio": 1,
+    "canvas": [
+     [
+      960,
+      540
+     ]
+    ],
+    "probe_found": true,
+    "option": "accumExtSplats",
+    "option_value": true,
+    "probe_enable2DGS": true,
+    "probe_maxStdDev": 3
+   }
+  }
+ },
+ "gsplat_arms": {
+  "B": "2DGS r_v2.Map (rasterization_2dgs, SH 3 in the rasterizer) near 0.02 far 20 = c31 / c35 B",
+  "Bk": "control: precomputed per-splat SH colour + 0.5, clamp_min 0, plain colours (must == B >= 55 dB)",
+  "Bc": "precomputed per-splat SH colour + 0.5, clamp [0, 1], rounded to 8 bit, plain colours"
+ },
+ "control_K": {
+  "made": "2026-12-01 03:51:57",
+  "a": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c36/cap/S0",
+  "b": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/cap/base_s0",
+  "n": 24,
+  "per_pose": {
+   "h00": 100.0,
+   "h01": 100.0,
+   "h02": 100.0,
+   "h03": 100.0,
+   "h04": 100.0,
+   "h05": 100.0,
+   "h06": 100.0,
+   "h07": 100.0,
+   "h08": 100.0,
+   "h09": 100.0,
+   "h10": 100.0,
+   "h11": 100.0,
+   "h12": 100.0,
+   "h13": 100.0,
+   "h14": 100.0,
+   "h15": 100.0,
+   "h16": 100.0,
+   "h17": 100.0,
+   "h18": 100.0,
+   "h19": 100.0,
+   "h20": 100.0,
+   "h21": 100.0,
+   "h22": 100.0,
+   "h23": 100.0
+  },
+  "min": 100.0,
+  "mean": 100.0,
+  "threshold_min_db": 45.0,
+  "rule": "full-frame PSNR of the 8-bit captures (100 = identical), min over the 24 poses",
+  "pass": true
+ },
+ "inputs": {
+  "gaussians": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+  "spz": "/mnt/c/Users/a3162/scan3d_handoff/site/walk2/gv_base_s0_sh3.spz",
+  "spz_sha256": "0c42af27df65c9268fa4855de5ac85163e432f7fbbe872602cd77aa6885e0126",
+  "stored_capture": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/cap/base_s0",
+  "stored_capture_made": "2026-11-30 21:23:27",
+  "poses": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c22/poses.json",
+  "poses_sha256": "96c4c8d0e395cea42b618325ff0218e60d45d55be7604f39899d46193a00df2a",
+  "pose_ids": [
+   "h00",
+   "h01",
+   "h02",
+   "h03",
+   "h04",
+   "h05",
+   "h06",
+   "h07",
+   "h08",
+   "h09",
+   "h10",
+   "h11",
+   "h12",
+   "h13",
+   "h14",
+   "h15",
+   "h16",
+   "h17",
+   "h18",
+   "h19",
+   "h20",
+   "h21",
+   "h22",
+   "h23"
+  ],
+  "c31_gap": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c31/gap.json",
+  "c31_made": "2026-12-01 02:10:11"
+ },
+ "decoder_check": {
+  "ok": true,
+  "groups": {
+   "positions": {
+    "max_err": 0.0001220703125,
+    "bound": 0.0001220703125,
+    "ok": true
+   },
+   "alpha": {
+    "max_err": 0.001960870840030826,
+    "bound": 0.00196078431372549,
+    "ok": true
+   },
+   "sh0": {
+    "max_err": 0.013072114754346442,
+    "bound": 0.013071895424836602,
+    "n_clipped": 11257,
+    "ok": true
+   },
+   "scales": {
+    "max_err_log": 0.0312502384185791,
+    "bound_log": 0.03125,
+    "n_clipped": 0,
+    "ok": true
+   },
+   "scale3": {
+    "all_u8_zero": true,
+    "ok": true
+   },
+   "rotation": {
+    "max_err": 0.0017836477974217946,
+    "bound": 0.004,
+    "ok": true
+   },
+   "shN": {
+    "max_err": 0.00390625,
+    "bound": 0.00390625,
+    "n_clipped": 0,
+    "ok": true
+   }
+  },
+  "n_decoded": 1835526,
+  "n_trained": 1839941
+ },
+ "map_info": {
+  "surfel": true,
+  "rasterize_mode": "classic",
+  "isp": null,
+  "n_gauss": 1839941,
+  "needle_share": 0.0005081684794276953,
+  "lite": 0
+ },
+ "control_Bk": {
+  "min_db": 100.0,
+  "mean_db": 100.0,
+  "per_pose": {
+   "h00": 100.0,
+   "h01": 100.0,
+   "h02": 100.0,
+   "h03": 100.0,
+   "h04": 100.0,
+   "h05": 100.0,
+   "h06": 100.0,
+   "h07": 100.0,
+   "h08": 100.0,
+   "h09": 100.0,
+   "h10": 100.0,
+   "h11": 100.0,
+   "h12": 100.0,
+   "h13": 100.0,
+   "h14": 100.0,
+   "h15": 100.0,
+   "h16": 100.0,
+   "h17": 100.0,
+   "h18": 100.0,
+   "h19": 100.0,
+   "h20": 100.0,
+   "h21": 100.0,
+   "h22": 100.0,
+   "h23": 100.0
+  },
+  "pass": true,
+  "rule": "precomputed unclamped per-splat colours vs SH in the rasterizer, float renders, min >= 55.0 dB"
+ },
+ "vs_photo": {
+  "S0": {
+   "mean": {
+    "lpips": 0.1579665755853057,
+    "psnr": 26.31059998255104
+   },
+   "per_pose": {
+    "h00": {
+     "lpips": 0.18947458267211914,
+     "psnr": 21.195590435472266
+    },
+    "h01": {
+     "lpips": 0.11641203612089157,
+     "psnr": 26.940472473133624
+    },
+    "h02": {
+     "lpips": 0.16343122720718384,
+     "psnr": 26.847421762549928
+    },
+    "h03": {
+     "lpips": 0.1493481546640396,
+     "psnr": 28.45661692993849
+    },
+    "h04": {
+     "lpips": 0.07972795516252518,
+     "psnr": 30.36180345281688
+    },
+    "h05": {
+     "lpips": 0.09781955182552338,
+     "psnr": 26.978721793968216
+    },
+    "h06": {
+     "lpips": 0.1016007661819458,
+     "psnr": 27.74878460845422
+    },
+    "h07": {
+     "lpips": 0.08791974931955338,
+     "psnr": 25.5429537103651
+    },
+    "h08": {
+     "lpips": 0.07192789018154144,
+     "psnr": 29.887666534589435
+    },
+    "h09": {
+     "lpips": 0.1356484442949295,
+     "psnr": 26.166707214722123
+    },
+    "h10": {
+     "lpips": 0.13978806138038635,
+     "psnr": 26.735613489290987
+    },
+    "h11": {
+     "lpips": 0.12628337740898132,
+     "psnr": 26.07847545976995
+    },
+    "h12": {
+     "lpips": 0.1832886040210724,
+     "psnr": 24.12903839341429
+    },
+    "h13": {
+     "lpips": 0.11605484783649445,
+     "psnr": 31.783187102614356
+    },
+    "h14": {
+     "lpips": 0.22490204870700836,
+     "psnr": 30.966163781974775
+    },
+    "h15": {
+     "lpips": 0.17389240860939026,
+     "psnr": 22.3866655166091
+    },
+    "h16": {
+     "lpips": 0.19341152906417847,
+     "psnr": 21.202825610545567
+    },
+    "h17": {
+     "lpips": 0.20679184794425964,
+     "psnr": 22.004257238142166
+    },
+    "h18": {
+     "lpips": 0.2039484828710556,
+     "psnr": 23.033789048393203
+    },
+    "h19": {
+     "lpips": 0.26843398809432983,
+     "psnr": 21.224008037180617
+    },
+    "h20": {
+     "lpips": 0.2273259460926056,
+     "psnr": 25.483574191990932
+    },
+    "h21": {
+     "lpips": 0.16273266077041626,
+     "psnr": 29.602212911827912
+    },
+    "h22": {
+     "lpips": 0.1780267059803009,
+     "psnr": 28.358369015111755
+    },
+    "h23": {
+     "lpips": 0.1930069476366043,
+     "psnr": 28.339480868349057
+    }
+   },
+   "kind": "spark 8-bit capture"
+  },
+  "S4": {
+   "mean": {
+    "lpips": 0.15445337196191153,
+    "psnr": 26.58876884446472
+   },
+   "per_pose": {
+    "h00": {
+     "lpips": 0.18523509800434113,
+     "psnr": 21.157327321789374
+    },
+    "h01": {
+     "lpips": 0.11247076839208603,
+     "psnr": 27.220702922363124
+    },
+    "h02": {
+     "lpips": 0.1591872274875641,
+     "psnr": 27.130042822732328
+    },
+    "h03": {
+     "lpips": 0.146123006939888,
+     "psnr": 28.658762722352982
+    },
+    "h04": {
+     "lpips": 0.07593376189470291,
+     "psnr": 30.88881735177955
+    },
+    "h05": {
+     "lpips": 0.09492811560630798,
+     "psnr": 27.311297696620095
+    },
+    "h06": {
+     "lpips": 0.09946794807910919,
+     "psnr": 28.02078895933122
+    },
+    "h07": {
+     "lpips": 0.08544529974460602,
+     "psnr": 25.708193144047367
+    },
+    "h08": {
+     "lpips": 0.06921595335006714,
+     "psnr": 30.089302144112864
+    },
+    "h09": {
+     "lpips": 0.1327284276485443,
+     "psnr": 26.383817702797717
+    },
+    "h10": {
+     "lpips": 0.13564632833003998,
+     "psnr": 27.025988237960558
+    },
+    "h11": {
+     "lpips": 0.12296254932880402,
+     "psnr": 26.451727077086417
+    },
+    "h12": {
+     "lpips": 0.17920634150505066,
+     "psnr": 24.497865413393324
+    },
+    "h13": {
+     "lpips": 0.11560921370983124,
+     "psnr": 31.8259226214202
+    },
+    "h14": {
+     "lpips": 0.22372567653656006,
+     "psnr": 31.06044266001634
+    },
+    "h15": {
+     "lpips": 0.1702679991722107,
+     "psnr": 22.586484849808958
+    },
+    "h16": {
+     "lpips": 0.19006745517253876,
+     "psnr": 21.532807473766105
+    },
+    "h17": {
+     "lpips": 0.20268642902374268,
+     "psnr": 22.151197304243272
+    },
+    "h18": {
+     "lpips": 0.19971585273742676,
+     "psnr": 23.277701998484925
+    },
+    "h19": {
+     "lpips": 0.2615911364555359,
+     "psnr": 21.679547722756453
+    },
+    "h20": {
+     "lpips": 0.22379224002361298,
+     "psnr": 25.7467724597757
+    },
+    "h21": {
+     "lpips": 0.15882831811904907,
+     "psnr": 29.99079627178935
+    },
+    "h22": {
+     "lpips": 0.17547594010829926,
+     "psnr": 28.320232174067907
+    },
+    "h23": {
+     "lpips": 0.18656983971595764,
+     "psnr": 29.413913214657157
+    }
+   },
+   "kind": "spark 8-bit capture"
+  },
+  "B": {
+   "mean": {
+    "lpips": 0.15456980746239424,
+    "psnr": 26.871094768563996
+   },
+   "per_pose": {
+    "h00": {
+     "lpips": 0.18541944026947021,
+     "psnr": 21.128676449017828
+    },
+    "h01": {
+     "lpips": 0.1129382848739624,
+     "psnr": 27.331100695441126
+    },
+    "h02": {
+     "lpips": 0.16460400819778442,
+     "psnr": 27.143480222753894
+    },
+    "h03": {
+     "lpips": 0.15127354860305786,
+     "psnr": 28.997729117607378
+    },
+    "h04": {
+     "lpips": 0.07651256024837494,
+     "psnr": 31.323036729284222
+    },
+    "h05": {
+     "lpips": 0.09194807708263397,
+     "psnr": 27.76492079049438
+    },
+    "h06": {
+     "lpips": 0.09912200272083282,
+     "psnr": 28.43946358224464
+    },
+    "h07": {
+     "lpips": 0.0825468897819519,
+     "psnr": 26.051384541634825
+    },
+    "h08": {
+     "lpips": 0.07061704993247986,
+     "psnr": 30.338042685091082
+    },
+    "h09": {
+     "lpips": 0.13399720191955566,
+     "psnr": 26.482546811101088
+    },
+    "h10": {
+     "lpips": 0.1361847072839737,
+     "psnr": 27.19012272053126
+    },
+    "h11": {
+     "lpips": 0.11799068748950958,
+     "psnr": 27.00798891066029
+    },
+    "h12": {
+     "lpips": 0.17901107668876648,
+     "psnr": 24.687384142956745
+    },
+    "h13": {
+     "lpips": 0.11876305192708969,
+     "psnr": 31.907393743860844
+    },
+    "h14": {
+     "lpips": 0.23329976201057434,
+     "psnr": 31.18008581542563
+    },
+    "h15": {
+     "lpips": 0.16396616399288177,
+     "psnr": 23.43337602181377
+    },
+    "h16": {
+     "lpips": 0.18238356709480286,
+     "psnr": 22.1613010265842
+    },
+    "h17": {
+     "lpips": 0.1968477964401245,
+     "psnr": 22.469602556999195
+    },
+    "h18": {
+     "lpips": 0.1957133561372757,
+     "psnr": 23.495559069055112
+    },
+    "h19": {
+     "lpips": 0.2612534463405609,
+     "psnr": 22.21336620343469
+    },
+    "h20": {
+     "lpips": 0.2233949452638626,
+     "psnr": 25.892092107548578
+    },
+    "h21": {
+     "lpips": 0.15695171058177948,
+     "psnr": 30.217341000094848
+    },
+    "h22": {
+     "lpips": 0.18032455444335938,
+     "psnr": 28.267629229666436
+    },
+    "h23": {
+     "lpips": 0.19461148977279663,
+     "psnr": 29.78265027223383
+    }
+   },
+   "kind": "gsplat float render"
+  },
+  "Bc": {
+   "mean": {
+    "lpips": 0.15926677081733942,
+    "psnr": 26.497297364252848
+   },
+   "per_pose": {
+    "h00": {
+     "lpips": 0.19126717746257782,
+     "psnr": 21.209675527902117
+    },
+    "h01": {
+     "lpips": 0.11747801303863525,
+     "psnr": 27.15040236459844
+    },
+    "h02": {
+     "lpips": 0.16860461235046387,
+     "psnr": 26.861490092110447
+    },
+    "h03": {
+     "lpips": 0.1548665314912796,
+     "psnr": 28.69308113919785
+    },
+    "h04": {
+     "lpips": 0.0813763365149498,
+     "psnr": 30.655172309510643
+    },
+    "h05": {
+     "lpips": 0.09554498642683029,
+     "psnr": 27.386918838282256
+    },
+    "h06": {
+     "lpips": 0.10228477418422699,
+     "psnr": 27.94229556853241
+    },
+    "h07": {
+     "lpips": 0.08620031177997589,
+     "psnr": 25.794205415793193
+    },
+    "h08": {
+     "lpips": 0.07388074696063995,
+     "psnr": 30.14032293618918
+    },
+    "h09": {
+     "lpips": 0.13776297867298126,
+     "psnr": 26.257951030679703
+    },
+    "h10": {
+     "lpips": 0.1423354148864746,
+     "psnr": 26.764888752082495
+    },
+    "h11": {
+     "lpips": 0.12574928998947144,
+     "psnr": 26.302966117486946
+    },
+    "h12": {
+     "lpips": 0.18723727762699127,
+     "psnr": 24.08642393766311
+    },
+    "h13": {
+     "lpips": 0.1193845346570015,
+     "psnr": 31.898240507021043
+    },
+    "h14": {
+     "lpips": 0.2346746325492859,
+     "psnr": 31.195737716221423
+    },
+    "h15": {
+     "lpips": 0.16903728246688843,
+     "psnr": 23.138013564950345
+    },
+    "h16": {
+     "lpips": 0.1881689727306366,
+     "psnr": 21.47401254750733
+    },
+    "h17": {
+     "lpips": 0.20343288779258728,
+     "psnr": 22.289986871961588
+    },
+    "h18": {
+     "lpips": 0.20037132501602173,
+     "psnr": 23.214680117473783
+    },
+    "h19": {
+     "lpips": 0.2700861096382141,
+     "psnr": 21.36558409505714
+    },
+    "h20": {
+     "lpips": 0.22808672487735748,
+     "psnr": 25.53944004311709
+    },
+    "h21": {
+     "lpips": 0.1607479453086853,
+     "psnr": 29.766253062995467
+    },
+    "h22": {
+     "lpips": 0.1824459582567215,
+     "psnr": 28.38718240298414
+    },
+    "h23": {
+     "lpips": 0.20137767493724823,
+     "psnr": 28.42021178275026
+    }
+   },
+   "kind": "gsplat float render"
+  },
+  "Bk": {
+   "mean": {
+    "lpips": 0.15456980746239424,
+    "psnr": 26.871094768563996
+   },
+   "per_pose": {
+    "h00": {
+     "lpips": 0.18541944026947021,
+     "psnr": 21.128676449017828
+    },
+    "h01": {
+     "lpips": 0.1129382848739624,
+     "psnr": 27.331100695441126
+    },
+    "h02": {
+     "lpips": 0.16460400819778442,
+     "psnr": 27.143480222753894
+    },
+    "h03": {
+     "lpips": 0.15127354860305786,
+     "psnr": 28.997729117607378
+    },
+    "h04": {
+     "lpips": 0.07651256024837494,
+     "psnr": 31.323036729284222
+    },
+    "h05": {
+     "lpips": 0.09194807708263397,
+     "psnr": 27.76492079049438
+    },
+    "h06": {
+     "lpips": 0.09912200272083282,
+     "psnr": 28.43946358224464
+    },
+    "h07": {
+     "lpips": 0.0825468897819519,
+     "psnr": 26.051384541634825
+    },
+    "h08": {
+     "lpips": 0.07061704993247986,
+     "psnr": 30.338042685091082
+    },
+    "h09": {
+     "lpips": 0.13399720191955566,
+     "psnr": 26.482546811101088
+    },
+    "h10": {
+     "lpips": 0.1361847072839737,
+     "psnr": 27.19012272053126
+    },
+    "h11": {
+     "lpips": 0.11799068748950958,
+     "psnr": 27.00798891066029
+    },
+    "h12": {
+     "lpips": 0.17901107668876648,
+     "psnr": 24.687384142956745
+    },
+    "h13": {
+     "lpips": 0.11876305192708969,
+     "psnr": 31.907393743860844
+    },
+    "h14": {
+     "lpips": 0.23329976201057434,
+     "psnr": 31.18008581542563
+    },
+    "h15": {
+     "lpips": 0.16396616399288177,
+     "psnr": 23.43337602181377
+    },
+    "h16": {
+     "lpips": 0.18238356709480286,
+     "psnr": 22.1613010265842
+    },
+    "h17": {
+     "lpips": 0.1968477964401245,
+     "psnr": 22.469602556999195
+    },
+    "h18": {
+     "lpips": 0.1957133561372757,
+     "psnr": 23.495559069055112
+    },
+    "h19": {
+     "lpips": 0.2612534463405609,
+     "psnr": 22.21336620343469
+    },
+    "h20": {
+     "lpips": 0.2233949452638626,
+     "psnr": 25.892092107548578
+    },
+    "h21": {
+     "lpips": 0.15695171058177948,
+     "psnr": 30.217341000094848
+    },
+    "h22": {
+     "lpips": 0.18032455444335938,
+     "psnr": 28.267629229666436
+    },
+    "h23": {
+     "lpips": 0.19461148977279663,
+     "psnr": 29.78265027223383
+    }
+   },
+   "kind": "gsplat float render"
+  }
+ },
+ "control_B_c31": {
+  "B_psnr": 26.871094768563996,
+  "c31_B_psnr": 26.871094768563996,
+  "diff_db": 0.0,
+  "pass": true
+ },
+ "matrix": {
+  "S0": {
+   "B": {
+    "mean": 36.852581745175236,
+    "min": 30.66724949553815,
+    "per_pose": {
+     "h00": 36.2267,
+     "h01": 36.208,
+     "h02": 39.5257,
+     "h03": 38.4712,
+     "h04": 36.6077,
+     "h05": 35.241,
+     "h06": 36.6952,
+     "h07": 35.1887,
+     "h08": 38.337,
+     "h09": 36.6297,
+     "h10": 36.8325,
+     "h11": 34.8155,
+     "h12": 35.313,
+     "h13": 47.0793,
+     "h14": 45.6121,
+     "h15": 30.6672,
+     "h16": 32.0919,
+     "h17": 32.7901,
+     "h18": 33.5949,
+     "h19": 31.8123,
+     "h20": 37.5521,
+     "h21": 39.9852,
+     "h22": 43.4584,
+     "h23": 33.7266
+    }
+   },
+   "Bc": {
+    "mean": 40.378083567014656,
+    "min": 31.548435842902403,
+    "per_pose": {
+     "h00": 40.0801,
+     "h01": 40.9843,
+     "h02": 43.2856,
+     "h03": 41.1592,
+     "h04": 40.1638,
+     "h05": 36.8956,
+     "h06": 39.6057,
+     "h07": 36.9318,
+     "h08": 40.6502,
+     "h09": 39.2178,
+     "h10": 42.3583,
+     "h11": 38.782,
+     "h12": 42.254,
+     "h13": 47.4732,
+     "h14": 47.6483,
+     "h15": 31.5484,
+     "h16": 34.3496,
+     "h17": 34.4702,
+     "h18": 36.5502,
+     "h19": 36.9013,
+     "h20": 42.43,
+     "h21": 43.8178,
+     "h22": 47.2291,
+     "h23": 44.2875
+    }
+   }
+  },
+  "S4": {
+   "B": {
+    "mean": 39.43239387829157,
+    "min": 31.20737548804186,
+    "per_pose": {
+     "h00": 39.6643,
+     "h01": 40.3257,
+     "h02": 42.9069,
+     "h03": 40.4633,
+     "h04": 39.4981,
+     "h05": 36.7026,
+     "h06": 38.4979,
+     "h07": 36.3987,
+     "h08": 41.2038,
+     "h09": 38.9376,
+     "h10": 39.698,
+     "h11": 36.7826,
+     "h12": 39.4954,
+     "h13": 47.7401,
+     "h14": 47.5837,
+     "h15": 31.2074,
+     "h16": 33.2365,
+     "h17": 33.9886,
+     "h18": 35.7864,
+     "h19": 34.6302,
+     "h20": 41.3778,
+     "h21": 43.5096,
+     "h22": 47.3308,
+     "h23": 39.4119
+    }
+   },
+   "Bc": {
+    "mean": 38.80400949936159,
+    "min": 31.191273573675957,
+    "per_pose": {
+     "h00": 37.8142,
+     "h01": 38.8136,
+     "h02": 41.5816,
+     "h03": 40.0518,
+     "h04": 38.3214,
+     "h05": 36.264,
+     "h06": 39.1578,
+     "h07": 36.4166,
+     "h08": 40.4264,
+     "h09": 38.1714,
+     "h10": 39.5202,
+     "h11": 37.2593,
+     "h12": 38.0821,
+     "h13": 47.5114,
+     "h14": 47.5718,
+     "h15": 31.1913,
+     "h16": 33.764,
+     "h17": 34.108,
+     "h18": 35.2909,
+     "h19": 34.4915,
+     "h20": 39.9255,
+     "h21": 42.7026,
+     "h22": 46.0579,
+     "h23": 36.8008
+    }
+   }
+  }
+ },
+ "darkening_top1pct": {
+  "arms": {
+   "S0": {
+    "mean_over_poses": -19.467145833333333,
+    "pooled": -19.467145919799805,
+    "per_pose": {
+     "h00": -15.8035,
+     "h01": -20.7914,
+     "h02": -13.8439,
+     "h03": -18.6292,
+     "h04": -19.5117,
+     "h05": -13.9521,
+     "h06": -18.7808,
+     "h07": -15.5246,
+     "h08": -12.3723,
+     "h09": -20.5373,
+     "h10": -20.6664,
+     "h11": -22.0964,
+     "h12": -26.654,
+     "h13": -4.4367,
+     "h14": -3.3093,
+     "h15": -28.4405,
+     "h16": -29.98,
+     "h17": -28.0192,
+     "h18": -26.8977,
+     "h19": -33.6952,
+     "h20": -16.4301,
+     "h21": -12.3313,
+     "h22": -9.9265,
+     "h23": -34.5814
+    },
+    "ratio_to_S0": 1.0
+   },
+   "S4": {
+    "mean_over_poses": -11.403833333333333,
+    "pooled": -11.403828620910645,
+    "per_pose": {
+     "h00": -5.5449,
+     "h01": -8.5505,
+     "h02": -6.0355,
+     "h03": -11.1602,
+     "h04": -9.8356,
+     "h05": -7.9755,
+     "h06": -13.1747,
+     "h07": -10.9865,
+     "h08": -6.8256,
+     "h09": -12.4445,
+     "h10": -11.9721,
+     "h11": -14.61,
+     "h12": -11.7914,
+     "h13": -3.7947,
+     "h14": -1.7685,
+     "h15": -24.5285,
+     "h16": -24.1808,
+     "h17": -20.8839,
+     "h18": -15.1638,
+     "h19": -21.3669,
+     "h20": -7.9236,
+     "h21": -5.968,
+     "h22": -3.7085,
+     "h23": -13.4978
+    },
+    "ratio_to_S0": 0.585798936884045
+   },
+   "Bc": {
+    "mean_over_poses": -14.274066666666664,
+    "pooled": -14.274073600769043,
+    "per_pose": {
+     "h00": -15.1735,
+     "h01": -18.2381,
+     "h02": -10.998,
+     "h03": -11.3,
+     "h04": -16.3994,
+     "h05": -10.4551,
+     "h06": -15.7352,
+     "h07": -10.1521,
+     "h08": -7.5933,
+     "h09": -12.8779,
+     "h10": -20.1551,
+     "h11": -21.7129,
+     "h12": -26.3545,
+     "h13": -0.5362,
+     "h14": -3.2502,
+     "h15": -6.3012,
+     "h16": -16.085,
+     "h17": -11.9143,
+     "h18": -16.7761,
+     "h19": -24.5585,
+     "h20": -13.4653,
+     "h21": -9.8939,
+     "h22": -8.4832,
+     "h23": -34.1686
+    },
+    "ratio_to_S0": 0.733238800842873
+   }
+  },
+  "rule": "per pose: top 1 % pixels by |S0 - B| (8-bit, mean abs over RGB); mean of luminance (arm - B) there, Y = 0.2126 R + 0.7152 G + 0.0722 B on 8-bit values, x 255; ratio_to_S0: 1 = same darkening as the viewer, 0 = none"
+ },
+ "sheen_poses_full_image_luma": {
+  "per_pose": {
+   "h16": {
+    "S0": 0.33871,
+    "S4": 0.34085,
+    "B": 0.34307,
+    "Bc": 0.33966,
+    "Bk": 0.34307,
+    "photo": 0.34649
+   },
+   "h19": {
+    "S0": 0.39621,
+    "S4": 0.40049,
+    "B": 0.40288,
+    "Bc": 0.39669,
+    "Bk": 0.40288,
+    "photo": 0.4149
+   }
+  },
+  "note": "table-sheen crops of the c35 check are not defined in code: full-image mean luminance (0..1) per arm and the photo (photo incl. its invalid border)"
+ },
+ "decision": {
+  "viewer_candidate": false,
+  "mechanism_confirmed": true,
+  "branch_closed": false,
+  "s4_available": true,
+  "s4_recovery": {
+   "arm": "S4",
+   "d_psnr": 0.27816886191368084,
+   "d_lpips": -0.003513203623394162
+  },
+  "bc_vs_s0_mean_db": 40.378083567014656,
+  "b_vs_s0_mean_db": 36.852581745175236,
+  "rule": "(1) S4 available and S4 PSNR >= S0 + 0.28 dB and LPIPS <= S0 - 0.0017 -> viewer candidate V4; (2) else Bc vs S0 image to image >= 40.0 dB (24-pose mean) -> mechanism confirmed (backlog, no refit tonight); (3) else viewer-loss branch closed for now. S0 = re-captured S0."
+ },
+ "runtime_s": 13.2,
+ "peak_gpu_mem_gb": 1.83,
+ "env": {
+  "torch": "2.11.0+cu128",
+  "gsplat": "1.5.3",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "R_NO_ISP": "1"
+ }
+}
