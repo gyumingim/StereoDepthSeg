@@ -1,0 +1,48 @@
+0/494 kf 248 a 0.9545206058485171 b -0.004200654003172123 fill 0.478 0s
+50/494 kf 634 a 1.4122515006283134 b -0.19739465105212203 fill 0.204 10s
+100/494 kf 934 a 1.0902537547551405 b -0.09196667155310521 fill 0.052 16s
+150/494 kf 1257 a 1.2335610413422877 b -0.24815963156547943 fill 0.102 24s
+200/494 kf 1588 a 1.1863797320989689 b -0.0745861895927368 fill 0.110 33s
+250/494 kf 1933 a 0.8967426549963246 b -0.001319458275218221 fill 0.304 40s
+300/494 kf 2378 a 1.050967065576678 b 0.1423186457349328 fill 0.142 47s
+350/494 kf 2652 a 1.1553455126768313 b -0.08449927385210322 fill 0.114 53s
+400/494 kf 2935 a 0.9402285973114611 b -0.1530130985628004 fill 0.215 61s
+450/494 kf 3235 a 1.1072084913568536 b -0.014318264005376027 fill 0.026 69s
+{
+ "made": "2026-11-30 19:28:41",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_fuse_moge_b.py",
+ "build_s": 74.7,
+ "inputs": {
+  "fused": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba2/fused",
+  "moge": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/depth_moge_n",
+  "cams": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/run/dump_ba/cams.npz",
+  "c05_compare": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/inputs/fused_moge"
+ },
+ "n_kf": 494,
+ "views_no_fill": 9,
+ "a_median": 1.0793338497937044,
+ "a_p10_p90": [
+  0.8495546475259756,
+  1.345112469067619
+ ],
+ "b_median_m": -0.034788260301588575,
+ "b_p10_p90_m": [
+  -0.3449143631218175,
+  0.11485663331175186
+ ],
+ "fit_med_abs_rel_resid": {
+  "median_scale_c05": 0.023747767180148364,
+  "robust_affine": 0.019281820393104703
+ },
+ "ffs_share": 0.3379599952516619,
+ "fill_share": 0.14181301388264106,
+ "fill_share_c05": 0.5702530676763133,
+ "kept_fill_vs_c05": 0.24868435072257583,
+ "drop_counts_px": {
+  "candidates_after_z": 146134174,
+  "edge_rule": 1319249,
+  "freespace_violation": 15116467,
+  "no_testable_neighbour_only": 93381620,
+  "note": "violation and untestable overlap = 0 by construction (violation needs a testable neighbour)"
+ }
+}

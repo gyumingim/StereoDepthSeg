@@ -115,3 +115,10 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 2026-11-30 19:21:51 ORCH alive (v5): waiting for cmd_c05b_poses; last: 2026-11-30 18:58:13 c05s1 START train try 1; {"step": 25000, "n": 1804319, 
 2026-11-30 19:27:35 ORCH alive (v5): waiting for cmd_c05b_poses; last: 2026-11-30 19:27:26 QUEUE2 START cmd_c05bnl_fuse; {"made": "2026-11-30 19:25:47"
 2026-11-30 19:28:11 ORCH alive (v5): c05s1 repeats c05b (G1 lpips -0.0143 / +0.67 dB vs base_s1, G3 terms same, behind worse); worst poses 199/104/112/102 rendered, no visible see-through (orch eye); c05bnl next
+2026-11-30 19:38:17 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 19:28:42 c05bnl0 START train try 1; {"step": 9000, "n": 2161702, "
+2026-11-30 19:48:24 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 19:28:42 c05bnl0 START train try 1; {"step": 22000, "n": 1811970, 
+2026-11-30 19:58:30 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 19:54:47 c05bnl1 START train try 1; step 3800: 2547495 > max-gs 25
+2026-11-30 20:08:37 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 19:54:47 c05bnl1 START train try 1; {"step": 14000, "n": 1886950, 
+2026-11-30 20:18:44 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 19:54:47 c05bnl1 START train try 1; {"step": 27500, "n": 1844172, 
+2026-11-30 20:23:50 ORCH alive (v5): waiting for cmd_score_c05bnl; last: 2026-11-30 20:23:46 c19b START train try 1; [gpu_guard] torch memory cap 0
+2026-11-30 20:26:29 ORCH alive (v5): c05bnl: G2 mean holds (lpips -0.013/-0.017) but s0 3/6 chunks < 4 -> c05b NOT promoted by rule; top candidate for the user's morning pick. c19b training
