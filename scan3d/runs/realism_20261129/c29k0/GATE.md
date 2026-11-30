@@ -12,3 +12,7 @@ Fixed readings (not gates): start points, final count, step at which the cap is 
 Risk named now: the cap is reached earlier -> less room for densification where photos need it; needles from tiny start scales.
 If T1 passes: full maps seed 0/1, G1/G3 guards vs base_s0/base_s1, GV no-worse -> candidate for the user's blind pick.
 Prediction (estimate): G2 lpips -0.001..-0.004 (inside or near noise); 25 % chance of a T1 pass. Licence: FFS = research only.
+
+## WITHDRAWN 2026-12-01 00:42:05 (ORCH v7, before any c29 run): outside critic + c05c evidence - c05c added 50k start points on FFS-confirmed surfaces and gained
+nothing (-0.0005); a 4x start would hit the 2.5M cap almost at once (mixed variable); my own prediction sat below the pass line. Not run,
+not judged; B08 stays in the backlog behind a cap / strategy change.
