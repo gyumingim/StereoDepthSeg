@@ -19,3 +19,6 @@ DECISION RULE (fixed now), using the best of D1 / D2 / D3 = D*:
 Limits: 24 on-path poses next to training photos, 960x540 at pixel ratio 1, one map; the user's screens run at higher pixel ratios where
 the low-pass part weighs differently (unmeasured). Licence: gsplat Apache, Spark MIT; FFS depth = research only.
 Clarification 2026-12-01 02:15:44 (before the first run): if D*-vs-C >= 42 dB but D* vs photo is NOT within 0.15 dB of C vs photo, the case is (b) partly (the script records it as uncovered; the lead reads it as b).
+
+## DEMOTED 2026-12-01 02:19:55 (ORCH v7, BEFORE the first run; META c24/c31): the premise above is wrong - the viewer and the GV capture use Spark with
+enable2DGS: true. The D-vs-C numbers are kept as a reading for c35 (c35/GATE.md); cases (a)/(b)/(c) open NOTHING by themselves.

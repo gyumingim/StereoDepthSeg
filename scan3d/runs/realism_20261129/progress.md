@@ -298,3 +298,16 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   -> open_renderer_cycle. DECISION: before a blind Spark-settings sweep, c33 asks the cheaper question first: is the loss the 2DGS
   (ray-plane surfel) vs flat-3DGS (what Spark draws) projection mismatch? (gate c33/GATE.md, written before its script).
 2026-12-01 02:15:44 ORCH alive (v7): c24/c31 pages + summaries done; c33 script written (GPU-untested), queued after twin0r; twin0r training
+- 2026-12-01 02:19:55 META c24/c31 (fresh Fable, read-only; both verdicts recomputed from raw json and reproduced; gates committed before runs, none edited).
+  Applied: c24 - "classified 4/4 like 30k" was over-read: it is ONE clear gain reproduced (c05bnl, ~10 SD) plus three "did not advance"
+  that noise alone would also give (c05c / c20 arm signs are identical because they share the twins; c27 arm 2 is 1.1 SD10). S4 was
+  structurally untestable (30k c20 reached 4M at step 6700, the 10k refine stops at 5000) = a gate design error of mine, not evidence
+  about 10k. Unnamed implicit differences at 10k: pruning stops at 5000 (final 2.52M vs 1.89M points), 1 opacity reset instead of 4,
+  normal loss active 30 % vs 77 % of the run. Verdict (not adopted) and decision (30k only) unchanged.
+  c31 - trivial causes excluded by the checker on stored images (no sub-pixel shift, gamma slope 0.99-1.00, not blur, per-pose affine
+  gain does not recover it, capture repeatable); the error is LOCALISED (top 1 % of pixels = 43-63 % of squared error; pose h19: Spark
+  draws content where gsplat is 0). "Same on every map" narrowed: split measured on base_s0 only (total gap 0.54-0.57 dB base seeds,
+  0.62-0.63 c05b family). c33 PREMISE WRONG: the viewer runs Spark's 2DGS mode (walk2.html enable2DGS: true), not flat 3DGS -> c33 is
+  demoted to a reading (note appended to c33/GATE.md before its run) and c35 (Spark x gsplat matrix incl. gs=3d and near/far arms,
+  gate c35/GATE.md) is the deciding step. Page boxes that called my own number check "independent" are relabelled.
+2026-12-01 02:19:55 ORCH alive (v7): META c24/c31 applied; c33 demoted to a reading, c35 gate written; twin0r training
