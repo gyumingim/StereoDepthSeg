@@ -75,3 +75,22 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 2026-11-30 15:17:35 ORCH alive (v5): c14t G2 WORSE in both twins (lpips +0.016/+0.011, psnr_al -0.59/-0.29) -> refit branch FAIL (pending Fable); c15 ran, c16 running
 2026-11-30 15:21:56 ORCH alive (v5): judged c14t FAIL, c15 DROP, c16 ADOPT(log), c17 borderline, c18 real people in ~14% kf (my first eye read was wrong); writing reports; c05 training
 2026-11-30 15:24:23 ORCH alive (v5): reports c14t/c15/c16/c17/c18 written. c14t FAIL (G2 worse, refit branch stopped); c15 N1 DROP; c16 N2 logging; c17 borderline (9/12, 8/11 w/o broken pose 8, judge2 7/12) -> morning option only; c18 real people in ~68 kf (correction: my first 'all false positives' read was wrong) -> c19 masking next
+2026-11-30 15:31:03 ORCH alive (v5): c19 (person masking) built+queued after cmd_score_c05; gsm_train --img-masks (off by default); c05 training
+2026-11-30 15:40:41 ORCH alive (v5): waiting for cmd_score_c05; last: 2026-11-30 15:17:23 c05 START train try 1; {"step": 23000, "n": 1529619, 
+2026-11-30 15:47:28 ORCH alive (v5): waiting for cmd_score_c05; last: 2026-11-30 15:47:28 QUEUE2 START cmd_c19_masks; {"made": "2026-11-30 15:45:52"
+2026-11-30 15:51:22 ORCH alive (v5): c05 FAIL (G1/G4 better, G3 floater +0.071; MoGe fill 20 % free-space violations per Fable; eye 8:4 for c05). c05b gate written; c19 next in queue
+2026-11-30 15:59:42 ORCH alive (v5): c05b built+queued after c19 (fill kept 28 % of c05, violations 20.7 % -> 1.6 % = FFS level); c19 training
+2026-11-30 16:09:26 ORCH alive (v5): waiting for cmd_score_c19; last: 2026-11-30 15:47:29 c19 START train try 1; {"step": 24000, "n": 1883357, 
+2026-11-30 16:16:13 ORCH alive (v5): waiting for cmd_score_c19; last: 2026-11-30 16:16:08 c05b START train try 1; [gpu_guard] torch memory cap 0
+2026-11-30 16:20:46 ORCH alive (v5): c19 FAIL (eye 8/12 < 9, no-person G1 psnr -0.22); c19b (wider masks) queued after c10; c05b training
+2026-11-30 16:30:37 ORCH alive (v5): waiting for cmd_score_c05b; last: 2026-11-30 16:16:08 c05b START train try 1; {"step": 13500, "n": 1874997, 
+2026-11-30 16:40:24 ORCH alive (v5): waiting for cmd_score_c05b; last: 2026-11-30 16:16:08 c05b START train try 1; {"step": 26000, "n": 1808019, 
+2026-11-30 16:45:36 ORCH alive (v5): waiting for cmd_score_c05b; last: 2026-11-30 16:45:19 c20t0 START train try 1; keyframes 494 (960x540) train 
+2026-11-30 16:48:26 ORCH alive (v5): c05b near-miss (G3 same, behind +8.5 SD -> not passed; G1 lpips -0.013); c05bt (info-only twins G2) queued after c20; c20t0 training
+- **DECISION 2026-11-30 16:50:10 (ORCH v5): c05b verdict corrected NOT PASSED -> STAGE-1 PASS.** RULER_v2.md line 14 defines G3 = hole + floater + needle;
+  'behind' is computed by r_v2.py but is not a G3 term. c05b/GATE.md says "G3 NOT worse ... all G3 terms incl. floater" -> hole, floater,
+  needle all 'same' (G3 0.1077 -> 0.1090 same). G1 better, hole same, eye 6:2 (>= base), no invented object (only garbled label text).
+  I had wrongly counted 'behind' (+8.5 SD, 1.74 % -> 1.96 %) as a G3 term. Two independent agents (c05b checker + process critic) both
+  pointed this out. 'behind' worse is reported as a caveat. The c05b gate then requires twins G2 + seed 1 before promotion: c05bt (twins)
+  is re-gated from "info only" to the promotion test (amended before it ran) and c05s1 (seed 1) is queued. Queue reordered by visible
+  gain per GPU hour (critic): c20 -> c05bt -> c05s1 -> c19b -> twin2 (3rd twin, G2 noise) -> c13 -> c12 -> c10.
