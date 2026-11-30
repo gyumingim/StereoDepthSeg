@@ -90,10 +90,11 @@ def gv_line():
             x = d.get("diffs", {}).get(p)
             if not x:
                 out.append(f"{p}: 없음"); continue
-            out.append(f"{p}: LPIPS {x['spark_vs_photo_lpips']['diff']:+.5f}, PSNR {x['spark_vs_photo_psnr']['diff']:+.4f} dB")
+            lab = {"c05s1-base_s1": "c05b 를 씨앗만 바꿔 다시 만든 것 (씨앗 1 기준 지도 대비)"}.get(p, p)   # 12-01 plain words
+            out.append(f"{lab}: LPIPS {x['spark_vs_photo_lpips']['diff']:+.5f}, PSNR {x['spark_vs_photo_psnr']['diff']:+.4f} dB")
         sd = d.get("sd_gv", {})
         f = lambda v: "없음" if v is None else f"{v:.6f}"  # noqa: E731
-        out.append(f"SD_GV: LPIPS {f(sd.get('spark_vs_photo_lpips'))}, PSNR {f(sd.get('spark_vs_photo_psnr'))} dB")
+        out.append(f"씨앗 흔들림: LPIPS {f(sd.get('spark_vs_photo_lpips'))}, PSNR {f(sd.get('spark_vs_photo_psnr'))} dB")
         return "; ".join(out) + f" (summary.json {d.get('made', '?')})"
     except Exception as e:   # noqa: BLE001
         return f"아직 없음 (summary.json 읽기 실패: {type(e).__name__})"
@@ -379,7 +380,7 @@ SEC = dict(
     c=("벽·천장 가까이 4 곳",
        "벽·천장 가까이에서 옆으로 30 cm 옮기고 15° 돌려 봤습니다. 벽이 평평하고 뚫림·번짐·뒤가 비쳐 보임이 없는지 보세요."),
 )
-AFTER = ('<b>사진 위치 고른 방법:</b> 점수로 후보가 가장 좋아진 2 곳, 가장 나빠진 2 곳, 무작위 3 곳(길 전체에서 고르게), '
+AFTER = ('사진 위치는 점수로 후보가 가장 좋아진 2 곳, 가장 나빠진 2 곳, 무작위 3 곳(길 전체에서 고르게), '
          '그리고 다른 시험(구간 6)에서 후보가 조금 나빴던 곳 1 곳. 전체 @@NF@@ 장 중 후보가 점수로 나은 장면은 @@NB@@ 장. '
          '옆 시점 9 곳 중 2 곳은 대조(같은 그림 / 씨앗만 다른 기준 지도) 입니다. 벽·천장 4 곳은 후보가 AI 깊이로 가장 많이 메운 키프레임에서 골랐습니다.')
 
@@ -403,7 +404,9 @@ def write_html(man, backend="gsplat"):
             cap = dict(a=f"사진 위치 {j}", b=f"옆 시점 {j}", c=f"벽·천장 {j}")[sec]   # neutral until every choice is made
             lab = "A | B | photo" if sec == "a" else "A | B"
             rv = man["reveal"][n]
-            cards.append(f'''<div class="pair" id="p{n:02d}"><div class="cap"><b>#{n:02d}</b> {cap} <span class="dim">({lab})</span> <span class="after rv">— {rv}</span></div>
+            # 12-01: pair 06 is a very dark spot in the photo too (same note for both sides, blind-safe)
+            note = ' <span class="dim">(이 자리는 진짜 사진도 아주 어둡습니다 — 두 그림이 어두운 것은 그 때문)</span>' if n == 6 else ""
+            cards.append(f'''<div class="pair" id="p{n:02d}"><div class="cap"><b>#{n:02d}</b> {cap} <span class="dim">({lab})</span>{note} <span class="after rv">— {rv}</span></div>
 <a href="realism/morning/pair_{n:02d}.jpg" target="_blank"><img loading="lazy" src="realism/morning/pair_{n:02d}.jpg" alt="pair {n:02d}" onerror="this.parentNode.outerHTML='<div class=ph>그림 아직 없음 — 밤 큐({'cmd_morning_pick2' if backend == 'spark' else 'cmd_morning_pick'})가 돌면 생깁니다</div>'"></a>
 <div class="pick" data-n="{n:02d}"><label><input type="radio" name="q{n:02d}" value="A"> A</label><label><input type="radio" name="q{n:02d}" value="B"> B</label><label><input type="radio" name="q{n:02d}" value="같음"> 같음</label></div></div>''')
     f = man["fly"]
@@ -433,8 +436,8 @@ def write_html(man, backend="gsplat"):
 
 
 FOOT = dict(gsplat="그림: realism/r_morning_pick.py (같은 자세에서 두 지도를 그대로 렌더, 보정 없음; 'photo' 는 실제 사진).",
-            spark="정지 그림: 실제 뷰어(Spark, walk2.html) 화면을 같은 자세·같은 렌즈값으로 찍은 것 (site/walk2/gv_*_sh3.spz, realism/r_gv.py 의 캡처 방식, "
-                  "보정 없음; 'photo' 는 실제 사진). 날아 보기 영상 2 개만 gsplat 렌더.")
+            spark="정지 그림: 실제 뷰어(Spark, walk2.html) 화면을 같은 자세·같은 렌즈값으로 찍은 것 (보정 없음; 'photo' 는 실제 사진)"
+                  "<span class=\"after\"> — 파일: site/walk2/gv_*_sh3.spz, realism/r_gv.py 의 캡처 방식</span>. 날아 보기 영상 2 개만 gsplat 렌더.")
 
 
 HTML = r'''<!doctype html>
@@ -473,7 +476,7 @@ table{border-collapse:collapse} td,th{border:1px solid var(--line);padding:3px 1
 <div class="box after"><b>장면 고른 방법:</b> @@AFTER@@<br>
 <b>후보 c05b 점수:</b> 점수로는 지금까지 가장 좋았지만 (가려 둔 사진 161 장 평균 LPIPS -0.013), 미리 적은 자동 승격 규칙(6 구간 중 4 이상 좋아짐)을 3/6 으로 하나 모자라게 놓쳤습니다.
 <b class="bad">솔직한 약점:</b> 무작위 구간 하나(구간 6)는 반복 4 번 모두 조금 나빠졌고, '벽 뒤가 비쳐 보임' 이 1.74 % → 1.96 % 로 조금 늘었습니다. 그래서 사람 눈으로 정합니다.<br>
-<span class="dim">어느 쪽이 A/B 였는지는 이 페이지에 없습니다 (보낸 글로 오케스트레이터가 key.json 과 맞춰 봅니다).</span></div>
+<span class="dim">어느 쪽이 A/B 였는지는 이 페이지에 없습니다 (보낸 글로 진행 담당이 key.json 과 맞춰 봅니다).</span></div>
 <div class="box after" id="rules">@@RULES@@</div>
 @@CARDS@@
 <p class="dim">자료 만든 때: @@MADE@@ · @@FOOT@@ 좌우 답은 서버의 runs/realism_20261129/morning/key.json 에만 있습니다.</p>
