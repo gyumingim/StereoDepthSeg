@@ -348,3 +348,17 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   "FAIL, baseline under check"; against twin0r alone c05c would be -0.0043 (line -0.0044; still a fail, borderline).
 2026-12-01 02:57:07 ORCH alive (v7): c35 verdict + META logged; c36 gate; twin0r2 queued after c02t1; c02t0 training
 2026-12-01 03:13:00 ORCH alive (v7): c36 script written (option name probed at run time; untested), queued before c30; cycle_c35 page + summaries + morning page updated; c02t training
+2026-12-01 03:24:19 ORCH alive (v7): c02t1 / twin0r2 training; waiting
+2026-12-01 03:38:06 ORCH alive (v7): twin0r2 training; waiting
+- 2026-12-01 03:47:33 READING twin0r2 (rule twin0r2/GATE.md): G2 open lpips 0.21441 = inside the accepted range (it is the LOWEST of the five) -> run-to-run
+  noise accepted, no drift: early runs {0.2149, 0.2163}, current-code runs {0.2163, 0.2194, 0.2144}. Baseline for the pooled reading = mean
+  of the 5 runs 0.21626, SD 0.00195 (4 df); updated pooled SD 0.00183. The label "baseline under check" is removed from c05c / c27:
+  vs the 5-run mean c05c is -0.0012, c27 +0.0049, c05bnl -0.0157. Same-seed runs differ by up to 0.005 (twin0 0.2149 / 0.2194 / 0.2144).
+- 2026-12-01 03:47:33 VERDICT c02 (ORCH v7, rule c02t0/GATE.md incl. the amendment + addendum written before the runs): FAIL, rung closed. 3DGS instead of
+  2DGS: G2 open d_lpips +0.0066 / +0.0056 vs own twins (mean +0.0061), +0.0054 vs the 5-run baseline (line for "clear loss" +0.0047) ->
+  clear loss, so the tie rule does not apply; floater guard +0.032 (29 SD), hole +0.0014, behind +0.0081 all WORSE; chunk 6 +0.022 /
+  +0.031. G1 again better on the path (psnr +0.49 / +0.47 dB, lpips -0.003 / -0.001), G2 psnr_al +0.06 / +0.18. 2.2M points, cap at step
+  5200, 15 min per run. Reading: third cycle with "on-path better, held-out worse" (c14, c27, c02). c03 MCMC (3DGS only) is closed with it.
+- 2026-12-01 03:47:33 DECISION (ORCH v7): next twins = c12t (DropGaussian 0.1, regulariser against exactly that over-fit pattern; gate c12t0/GATE.md) and
+  c40 (--depth-w 0.3; gate c40t0/GATE.md), both T1 + pooled 5-run baseline condition, queued after c36 / c30.
+2026-12-01 03:47:33 ORCH alive (v7): c02 FAIL + twin0r2 logged; c12t / c40 gates + queue; c36 running
