@@ -1,0 +1,165 @@
+{
+ "made": "2026-11-30 15:15:55",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c16_edge.py",
+ "rules": "realism_20261129 c16 - N2 edge-overlap ruler (gate: runs/realism_20261129/c16/GATE.md). Light GPU render, no training.\n\nFrames: the 161 G1 held-out partner frames (appear/common.partner_frames 'partner', ba2 poses, cams() K, 960x540), render = r_v2.Map\n(same rasteriser / ISP rule as the ruler; R_NO_ISP from the environment as in the other score calls).\nPer frame: grey uint8 of photo and render (render outside the valid area replaced by the photo, as r_heldout), fixed Gaussian blur\n(5x5, sigma 1.0) then cv2.Canny(50, 150) on both. Counted area = vmask eroded by a further 5x5 (no border edges).\n  precision = render-edge px within 1 px (3x3 neighbourhood, i.e. chessboard distance <= 1) of a photo edge / render-edge px\n  recall    = photo-edge px within 1 px of a render edge / photo-edge px\n  F1 = 2 P R / (P + R) per frame (0 if no edges); map score = mean over frames.\nControls on the map named base_s0 (same frames): shift2 = render translated 2 px to the right (border replicated) before compositing;\n  down4 = render INTER_AREA-downsampled x4 and INTER_LINEAR-upsampled back. Each control passes if F1(base_s0) - F1(control) > 3 x SD of\n  the per-map mean F1 over base_s0..s4 (ddof 1). Adopt for LOGGING ONLY if both pass, else drop N2.\n  python r_c16_edge.py OUT.json name=path/gaussians.pt [...]           (base_s0 first; --test N: N frames, photo-only CPU self-test)\n",
+ "gate": "runs/realism_20261129/c16/GATE.md",
+ "inputs": {
+  "maps": {
+   "base_s0": "runs/gsmap_20261125_121801_v2/ffsonly_ba2/b/gs/gaussians.pt",
+   "base_s1": "runs/noise_floor_20261128/seed1/gs/gaussians.pt",
+   "base_s2": "runs/realism_20261129/seed2/gs/gaussians.pt",
+   "base_s3": "runs/realism_20261129/seed3/gs/gaussians.pt",
+   "base_s4": "runs/realism_20261129/seed4/gs/gaussians.pt",
+   "c14x0": "runs/realism_20261129/c14x0/gs/gaussians.pt",
+   "c08ctl": "runs/realism_20261129/c08ctl/gs/gaussians.pt"
+  },
+  "images": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w1/ba3/cache/rec/kflist1847_248_3465_s0.5_vio_lensonly_L602eadd1",
+  "poses": "ba2 partner (G1)",
+  "n_frames": 161
+ },
+ "canny": [
+  50,
+  150
+ ],
+ "blur": [
+  [
+   5,
+   5
+  ],
+  1.0
+ ],
+ "test": 0,
+ "info": {
+  "base_s0": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1839941,
+   "needle_share": 0.0005081684794276953,
+   "lite": 0
+  },
+  "base_s1": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1884508,
+   "needle_share": 0.0006824061856605113,
+   "lite": 0
+  },
+  "base_s2": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1875453,
+   "needle_share": 0.0006169176194816828,
+   "lite": 0
+  },
+  "base_s3": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1855364,
+   "needle_share": 0.0005303541547618806,
+   "lite": 0
+  },
+  "base_s4": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1842148,
+   "needle_share": 0.0005591298686340451,
+   "lite": 0
+  },
+  "c14x0": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1839941,
+   "needle_share": 0.0004684932646341622,
+   "lite": 0
+  },
+  "c08ctl": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1839941,
+   "needle_share": 0.00043860101141035557,
+   "lite": 0
+  }
+ },
+ "table": {
+  "base_s0": {
+   "f1": 0.8805033843727648,
+   "precision": 0.9295846928915568,
+   "recall": 0.8390654733608655,
+   "n": 161
+  },
+  "base_s0_shift2": {
+   "f1": 0.7009096835283886,
+   "precision": 0.7397577917020134,
+   "recall": 0.6680033788209082,
+   "n": 161
+  },
+  "base_s0_down4": {
+   "f1": 0.5156000846804911,
+   "precision": 0.9183190154759692,
+   "recall": 0.3636249618136522,
+   "n": 161
+  },
+  "base_s1": {
+   "f1": 0.879829935842362,
+   "precision": 0.9281009689985993,
+   "recall": 0.8390257543747123,
+   "n": 161
+  },
+  "base_s2": {
+   "f1": 0.8781347989479696,
+   "precision": 0.9243348381247032,
+   "recall": 0.8390247640594718,
+   "n": 161
+  },
+  "base_s3": {
+   "f1": 0.8788500725423432,
+   "precision": 0.9287508026993508,
+   "recall": 0.8372653141205969,
+   "n": 161
+  },
+  "base_s4": {
+   "f1": 0.8789232391419484,
+   "precision": 0.9267579579650836,
+   "recall": 0.8385506778215837,
+   "n": 161
+  },
+  "c14x0": {
+   "f1": 0.8864010724627284,
+   "precision": 0.924994461940822,
+   "recall": 0.8530571382210675,
+   "n": 161
+  },
+  "c08ctl": {
+   "f1": 0.8866093040545141,
+   "precision": 0.926117001596759,
+   "recall": 0.852703258500654,
+   "n": 161
+  }
+ },
+ "verdict": {
+  "sd5_ddof1": 0.000924347242282885,
+  "n_seeds": 5,
+  "shift2": {
+   "drop": 0.1795937008443762,
+   "need": 0.002773041726848655,
+   "ok": true,
+   "paired_se": 0.004394536106920105
+  },
+  "down4": {
+   "drop": 0.36490329969227364,
+   "need": 0.002773041726848655,
+   "ok": true,
+   "paired_se": 0.006757934807341659
+  },
+  "adopt_logging_only": true
+ },
+ "decision": "ADOPT N2 for logging only",
+ "runtime_s": 31.1
+}

@@ -67,3 +67,11 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 2026-11-30 14:19:31 ORCH alive (v5): took over from v4; twin0 training, viewer_contrib already requeued (PYTHONPATH fix), c14 x3 next
 2026-11-30 14:42:13 ORCH alive (v5): score_c14 done 14:36, judging c14 now; twin1 training
 2026-11-30 14:47:09 ORCH alive (v5): c14 judged = HOLD (G1 gain repeats on seed 1, +1.08 dB with exposure off, but both Fable checks: likely colour/exposure matching; floater +1.4-2.0 SD). g2 lock-box bug fixed + psnr_al; c14t gate amended before running; c14x0r control queued. twin1 training
+2026-11-30 14:56:00 ORCH alive (v5): c15-c18 (N1/N2/N3/person) gates + scripts done, queued after cmd_g2_c14t
+2026-11-30 14:56:26 ORCH alive (v5): waiting for twin1; last: 2026-11-30 14:36:14 twin1 START train try 1; {"step": 23000, "n": 1872840, 
+2026-11-30 15:02:08 ORCH alive (v5): waiting for cmd_g2_twins; last: 2026-11-30 15:02:05 c14t0 START train try 1; hold-frames /home/system/scann
+2026-11-30 15:11:46 ORCH alive (v5): waiting for cmd_g2_c14t; last: 2026-11-30 15:09:48 QUEUE2 START cmd_g2_c14t; {"made": "2026-11-30 15:09:46"
+2026-11-30 15:15:31 ORCH alive (v5): waiting for cmd_g2_c14t; last: 2026-11-30 15:15:24 QUEUE2 START cmd_c16; {"made": "2026-11-30 15:09:46"
+2026-11-30 15:17:35 ORCH alive (v5): c14t G2 WORSE in both twins (lpips +0.016/+0.011, psnr_al -0.59/-0.29) -> refit branch FAIL (pending Fable); c15 ran, c16 running
+2026-11-30 15:21:56 ORCH alive (v5): judged c14t FAIL, c15 DROP, c16 ADOPT(log), c17 borderline, c18 real people in ~14% kf (my first eye read was wrong); writing reports; c05 training
+2026-11-30 15:24:23 ORCH alive (v5): reports c14t/c15/c16/c17/c18 written. c14t FAIL (G2 worse, refit branch stopped); c15 N1 DROP; c16 N2 logging; c17 borderline (9/12, 8/11 w/o broken pose 8, judge2 7/12) -> morning option only; c18 real people in ~68 kf (correction: my first 'all false positives' read was wrong) -> c19 masking next

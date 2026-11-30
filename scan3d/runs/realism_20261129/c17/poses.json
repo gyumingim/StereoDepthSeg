@@ -1,0 +1,297 @@
+{
+ "made": "2026-11-30 15:15:57",
+ "rules": "realism_20261129 c17 - N3 close-up duel: textured FFS mesh vs splat at 30-60 cm (gate: runs/realism_20261129/c17/GATE.md).\nBuilds the material only; the blind judging is done later by an independent agent (never by this script / its builder).\n\n1 poses (CPU, saved to OUT/poses.npz BEFORE any render; an existing poses.npz is reused unchanged):\n  12 anchors = keyframes evenly spaced along the path (cams() order by frame index, linspace over 0..n-1). From the anchor camera centre a\n  ray along the view axis is cast to ruler_v2/ffs_mesh.ply; if no hit within 2 m the view axis is yawed +60 then -60 deg about the floor\n  normal (ba2 world y). If none of the three hits, the next keyframe along the path is tried (recorded as fallback). Camera centre =\n  hit + d * n (n = face normal turned toward the anchor, d ~ U(0.30, 0.60), rng 20261130; if the normal ray is blocked earlier, d is cut\n  to 0.8 x the free length, floor 0.30, recorded), looking along -n; image x axis = world down x view (anchor x axis if the view is\n  near vertical). K, size = ruler (ruler_v2/side_poses.npz K = cams() Kr, 960x540).\n",
+ "mesh": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/ruler_v2/ffs_mesh.ply",
+ "seed": 20261130,
+ "n": 12,
+ "poses": [
+  {
+   "anchor_path_idx": 0,
+   "fallback_steps": 0,
+   "kf_c": 0,
+   "kf_frame": 248,
+   "yaw_deg": 0,
+   "t_hit_m": 1.1269333362579346,
+   "hit": [
+    -1.1994955570751609,
+    -0.19369057551694796,
+    0.08063518922051024
+   ],
+   "normal": [
+    0.9545326346194174,
+    0.07509321808528734,
+    -0.28849342807784956
+   ],
+   "d_draw_m": 0.49654731066910285,
+   "d_m": 0.49654731066910285,
+   "normal_ray_blocked": false,
+   "free_len_m": 1.9893817901611328,
+   "near_vertical_view": false,
+   "normal_dot_down": 0.07509321808528734
+  },
+  {
+   "anchor_path_idx": 45,
+   "fallback_steps": 0,
+   "kf_c": 45,
+   "kf_frame": 604,
+   "yaw_deg": 60,
+   "t_hit_m": 1.3872523307800293,
+   "hit": [
+    -1.396291523190157,
+    -1.016710400945407,
+    -0.6403107466568663
+   ],
+   "normal": [
+    0.974239738775757,
+    0.09963059140832517,
+    -0.20231331307101852
+   ],
+   "d_draw_m": 0.3968454208066082,
+   "d_m": 0.3968454208066082,
+   "normal_ray_blocked": false,
+   "free_len_m": 7.047421932220459,
+   "near_vertical_view": false,
+   "normal_dot_down": 0.09963059140832517
+  },
+  {
+   "anchor_path_idx": 90,
+   "fallback_steps": 0,
+   "kf_c": 90,
+   "kf_frame": 873,
+   "yaw_deg": 0,
+   "t_hit_m": 1.7495441436767578,
+   "hit": [
+    -0.27937627326268133,
+    -0.30444059752626873,
+    -4.9737117411254115
+   ],
+   "normal": [
+    0.2752644260012178,
+    -0.00972827001859897,
+    0.9613193312009622
+   ],
+   "d_draw_m": 0.4445230928416819,
+   "d_m": 0.4445230928416819,
+   "normal_ray_blocked": false,
+   "free_len_m": null,
+   "near_vertical_view": false,
+   "normal_dot_down": -0.00972827001859897
+  },
+  {
+   "anchor_path_idx": 134,
+   "fallback_steps": 0,
+   "kf_c": 134,
+   "kf_frame": 1150,
+   "yaw_deg": 0,
+   "t_hit_m": 1.7067161798477173,
+   "hit": [
+    1.7097966460016183,
+    0.08833066182015492,
+    -5.828701676097575
+   ],
+   "normal": [
+    0.015100746011349125,
+    -0.9801969274305554,
+    0.19744860325056549
+   ],
+   "d_draw_m": 0.3014815886211005,
+   "d_m": 0.3014815886211005,
+   "normal_ray_blocked": false,
+   "free_len_m": null,
+   "near_vertical_view": true,
+   "normal_dot_down": -0.9801969274305554
+  },
+  {
+   "anchor_path_idx": 179,
+   "fallback_steps": 0,
+   "kf_c": 179,
+   "kf_frame": 1430,
+   "yaw_deg": 0,
+   "t_hit_m": 1.4631181955337524,
+   "hit": [
+    2.259538791215731,
+    0.05914786940742922,
+    -5.865581696703069
+   ],
+   "normal": [
+    0.2514330072935317,
+    0.5046815124075725,
+    0.825880144983118
+   ],
+   "d_draw_m": 0.43086764165570823,
+   "d_m": 0.43086764165570823,
+   "normal_ray_blocked": false,
+   "free_len_m": 1.5784770250320435,
+   "near_vertical_view": false,
+   "normal_dot_down": 0.5046815124075725
+  },
+  {
+   "anchor_path_idx": 224,
+   "fallback_steps": 0,
+   "kf_c": 224,
+   "kf_frame": 1765,
+   "yaw_deg": 60,
+   "t_hit_m": 0.807699978351593,
+   "hit": [
+    4.278841860972528,
+    -0.5797238159773783,
+    -5.523038632206978
+   ],
+   "normal": [
+    -0.44570233093040496,
+    -0.7879249150136829,
+    0.4248808780162792
+   ],
+   "d_draw_m": 0.4385033621632747,
+   "d_m": 0.4385033621632747,
+   "normal_ray_blocked": false,
+   "free_len_m": null,
+   "near_vertical_view": false,
+   "normal_dot_down": -0.7879249150136829
+  },
+  {
+   "anchor_path_idx": 269,
+   "fallback_steps": 2,
+   "kf_c": 271,
+   "kf_frame": 2096,
+   "yaw_deg": 60,
+   "t_hit_m": 0.9105039834976196,
+   "hit": [
+    6.742332729167394,
+    -0.5843678031435755,
+    -4.26711172987326
+   ],
+   "normal": [
+    -0.7293623197345659,
+    -0.5891342846008992,
+    -0.34778067982451166
+   ],
+   "d_draw_m": 0.45215419684900393,
+   "d_m": 0.45215419684900393,
+   "normal_ray_blocked": false,
+   "free_len_m": null,
+   "near_vertical_view": false,
+   "normal_dot_down": -0.5891342846008992
+  },
+  {
+   "anchor_path_idx": 314,
+   "fallback_steps": 1,
+   "kf_c": 315,
+   "kf_frame": 2476,
+   "yaw_deg": -60,
+   "t_hit_m": 1.1195343732833862,
+   "hit": [
+    4.245394713550343,
+    -0.32507046261350636,
+    -5.656534638634758
+   ],
+   "normal": [
+    -0.04008492659913607,
+    -0.9991515193817757,
+    -0.009457271098525198
+   ],
+   "d_draw_m": 0.5044825615757105,
+   "d_m": 0.5044825615757105,
+   "normal_ray_blocked": false,
+   "free_len_m": null,
+   "near_vertical_view": true,
+   "normal_dot_down": -0.9991515193817757
+  },
+  {
+   "anchor_path_idx": 359,
+   "fallback_steps": 1,
+   "kf_c": 360,
+   "kf_frame": 2707,
+   "yaw_deg": 0,
+   "t_hit_m": 1.8446499109268188,
+   "hit": [
+    1.9042723424910968,
+    -0.06455748865215538,
+    -2.689481805545525
+   ],
+   "normal": [
+    -0.21040409802390117,
+    -0.619576811761008,
+    -0.7562107443449961
+   ],
+   "d_draw_m": 0.5411582000421238,
+   "d_m": 0.5411582000421238,
+   "normal_ray_blocked": false,
+   "free_len_m": 0.6342558860778809,
+   "near_vertical_view": false,
+   "normal_dot_down": -0.619576811761008
+  },
+  {
+   "anchor_path_idx": 403,
+   "fallback_steps": 0,
+   "kf_c": 403,
+   "kf_frame": 2955,
+   "yaw_deg": 0,
+   "t_hit_m": 0.6839454174041748,
+   "hit": [
+    1.037037997731935,
+    -0.4725060427427229,
+    -3.0027708123892545
+   ],
+   "normal": [
+    -0.6348046666348893,
+    -0.7469466826344621,
+    0.19772123942545802
+   ],
+   "d_draw_m": 0.573611416961272,
+   "d_m": 0.573611416961272,
+   "normal_ray_blocked": false,
+   "free_len_m": null,
+   "near_vertical_view": false,
+   "normal_dot_down": -0.7469466826344621
+  },
+  {
+   "anchor_path_idx": 448,
+   "fallback_steps": 0,
+   "kf_c": 448,
+   "kf_frame": 3225,
+   "yaw_deg": 60,
+   "t_hit_m": 1.3839812278747559,
+   "hit": [
+    0.6783852153612102,
+    0.4321439120576601,
+    -2.250999098999656
+   ],
+   "normal": [
+    -0.9353972179998057,
+    0.029021738428832353,
+    0.3524057083203852
+   ],
+   "d_draw_m": 0.5703386770905232,
+   "d_m": 0.5703386770905232,
+   "normal_ray_blocked": false,
+   "free_len_m": null,
+   "near_vertical_view": false,
+   "normal_dot_down": 0.029021738428832353
+  },
+  {
+   "anchor_path_idx": 493,
+   "fallback_steps": 0,
+   "kf_c": 493,
+   "kf_frame": 3464,
+   "yaw_deg": 0,
+   "t_hit_m": 0.2755756080150604,
+   "hit": [
+    0.23844937867159552,
+    0.042037028941325494,
+    0.09308393331546369
+   ],
+   "normal": [
+    -0.1168825256638368,
+    -0.9875664734606566,
+    -0.10512343074179405
+   ],
+   "d_draw_m": 0.47995014110052175,
+   "d_m": 0.47995014110052175,
+   "normal_ray_blocked": false,
+   "free_len_m": null,
+   "near_vertical_view": true,
+   "normal_dot_down": -0.9875664734606566
+  }
+ ]
+}

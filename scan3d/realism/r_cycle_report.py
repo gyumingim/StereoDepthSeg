@@ -27,6 +27,15 @@ def main():
         vt.append(f"<h3>{e(v['name'])} vs {e(v['ref'])} (씨앗 {v['n_seeds']}개, 규칙: 차이 &gt; 3×씨앗 SD)</h3>"
                   f"<p>숫자만으로 승격: <b>{'예' if v['promote_by_numbers'] else '아니오'}</b> <span class=dim>(만든 시각 {e(v['made'])})</span></p>"
                   f"<table><tr><th>지표</th><th>기준</th><th>후보</th><th>차이</th><th>씨앗 SD</th><th>판정</th></tr>{rows}</table>")
+    for t in sp.get("tables", []):  # 11-30 v5: free tables {"title", "header": [..], "rows": [[..]]}
+        vt.append(f"<h3>{e(t['title'])}</h3><table><tr>" + "".join(f"<th>{e(str(h))}</th>" for h in t["header"]) + "</tr>"
+                  + "".join("<tr>" + "".join(f"<td>{e(str(c))}</td>" for c in r) + "</tr>" for r in t["rows"]) + "</table>")
+    extra = ""
+    for label, ip in sp.get("images", []):  # 11-30 v5: [label, path] figures
+        ip = SC / ip if not Path(ip).is_absolute() else Path(ip)
+        if ip.exists():
+            shutil.copy(ip, img_dir / ip.name)
+            extra += f'<figure><a href="realism/{cyc}/{ip.name}"><img style="max-width:100%" src="realism/{cyc}/{ip.name}?t={int(time.time())}" alt="{e(label)}"></a><figcaption>{e(label)}</figcaption></figure>'
     cols = []
     for label, d in sp.get("views", []):
         d = SC / d if not Path(d).is_absolute() else Path(d); tag = d.name
@@ -61,7 +70,7 @@ table{{border-collapse:collapse;width:100%;margin:8px 0;font-size:.92em}} td,th{
 <div class=concl><b>결론:</b> {e(sp['conclusion_ko'])}</div>
 <p><b>바꾼 것 하나:</b> {e(sp.get('change_ko', ''))}<br><b>합격선 (실행 전에 적음):</b> {e(sp.get('gate_ko', ''))}</p>
 <h2>숫자 (고정 자 v2)</h2><div class=scroll>{''.join(vt) or '<p class=dim>판정 없음</p>'}</div>
-<h2>전 / 후 그림</h2><div class=scroll>{side or '<p class=dim>그림 없음</p>'}</div>
+<h2>그림</h2><div class=scroll>{extra}{side or ('' if extra else '<p class=dim>그림 없음</p>')}</div>
 <h2>독립 검사 (Fable, 읽기 전용)</h2><div class=box><b>숫자 ↔ 파일 대조:</b> {e(sp.get('fable_a_ko', ''))}</div>
 <div class=box><b>방향 / 메타인지 검사:</b> {e(sp.get('fable_b_ko', ''))}</div>
 <h2>현재 최고</h2><p>{e(sp.get('best_ko', ''))}</p>
