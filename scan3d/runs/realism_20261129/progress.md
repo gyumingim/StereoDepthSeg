@@ -147,3 +147,14 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 - 2026-11-30 21:12:43 c05s1 eye check (independent, c05s1 vs base_s1 at 7 worst 'behind' poses): 0 clear new defects, 5 slight, 3 poses clearly
   better (base fog gone at 169/147/150) -> part of the 'behind' increase may be fog removal (estimate). Report site/cycle_c05s1.html.
 2026-11-30 21:12:43 ORCH alive (v6): c19b FAIL + c05s1 report done; twin2 training; next g2 noise freeze -> c22 -> c05c
+- 2026-11-30 21:16:11 DECISION (ORCH v6): (a) gate T1 adopted for cycles starting after its commit (file commit 20:59; replaces the chunk-count rule with a
+  pooled-noise mean rule and adds 'behind' as a guard). Disclosed conflict of interest: T1 drops exactly the rule c05bnl missed, and c05c is
+  the same family - so c05c under T1 can at most become a morning-pick candidate, never an automatic promotion. (b) c05bnl2 cancelled (no
+  clean re-test exists). (c) "c19b re-score" cancelled (scoring was valid; only the blind judging was missing; done, FAIL).
+- 2026-11-30 21:16:11 META c19b (fresh Fable): acted on - c05c taken off the live queue until c22 (viewer) and c26 ('behind' decomposition, gate written) are
+  judged; c27 (--exposure 0 twins, gate written) takes the GPU slot after c22; c25 (rolling-shutter 0-min test, gate written) runs on CPU now;
+  plan + summaries corrected; c19b page gets: count by the original gate wording 7/12 (still FAIL), c19's -0.22 dB did not repeat, no-person
+  LPIPS +0.0017 is 2.0 SD (paired z 3.6, subset SD assumed), "38 % outside the person range" comes from the checker's own script.
+  Not acted on: none rejected. Note: gate header times typed by hand were 10-12 min ahead of the real clock (GATE_T1 "21:10" = 20:59 commit,
+  c22 "21:00" = 20:48, c05cnl0 "21:15" = 21:05); git commit times are authoritative; from now on headers use date output.
+2026-11-30 21:16:11 ORCH alive (v6): twin2 training; queue = g2 noise -> c22 export/capture -> c27 twins; c25/c26 tooling being built
