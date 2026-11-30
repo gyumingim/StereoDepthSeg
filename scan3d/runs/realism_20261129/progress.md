@@ -94,3 +94,13 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   pointed this out. 'behind' worse is reported as a caveat. The c05b gate then requires twins G2 + seed 1 before promotion: c05bt (twins)
   is re-gated from "info only" to the promotion test (amended before it ran) and c05s1 (seed 1) is queued. Queue reordered by visible
   gain per GPU hour (critic): c20 -> c05bt -> c05s1 -> c19b -> twin2 (3rd twin, G2 noise) -> c13 -> c12 -> c10.
+2026-11-30 16:50:32 ORCH alive (v5): c05b corrected to stage-1 PASS; c05bt/c05s1 next after c20; c20t0 training
+2026-11-30 16:58:16 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 16:45:19 c20t0 START train try 1; {"step": 10000, "n": 3623827, 
+2026-11-30 17:08:02 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 16:45:19 c20t0 START train try 1; {"step": 18000, "n": 3127837, 
+2026-11-30 17:18:11 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 16:45:19 c20t0 START train try 1; {"step": 27000, "n": 3127837, 
+2026-11-30 17:28:17 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 17:22:11 c20t1 START train try 1; {"step": 5500, "n": 3354313, "
+2026-11-30 17:38:28 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 17:22:11 c20t1 START train try 1; {"step": 12500, "n": 3362297, 
+2026-11-30 17:48:34 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 17:22:11 c20t1 START train try 1; {"step": 21000, "n": 3134247, 
+2026-11-30 17:58:56 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 17:22:11 c20t1 START train try 1; {"step": 29999, "n": 3134247, 
+2026-11-30 18:02:22 ORCH alive (v5): waiting for cmd_score_c20; last: 2026-11-30 18:02:11 c05bt0 START train try 1; hold-frames /home/system/scann
+2026-11-30 18:04:30 ORCH alive (v5): c20 FAIL (G2 ~0, floater +0.025/+0.018 both twins; 4M cap hit at 6700). c05bt0 training
