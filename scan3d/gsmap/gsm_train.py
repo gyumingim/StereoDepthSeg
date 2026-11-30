@@ -106,6 +106,8 @@ def main():
     ap.add_argument("--voxel", type=float, default=0.01); ap.add_argument("--max-gs", type=int, default=3_000_000)
     ap.add_argument("--aniso-max", type=float, default=0, help=">0: penalise log(max_scale/min_scale) above log(this) (anti-spike)")
     ap.add_argument("--aniso-w", type=float, default=1.0)
+    ap.add_argument("--aniso-axes", type=int, default=0, choices=[0, 2], help="realism c02b (off by default): 2 = with --surfel 0 the "
+                    "--aniso-max penalty uses the largest / second-largest of the 3 axes (smallest axis free, thin discs allowed); 0 = max / min")
     ap.add_argument("--gs-per-m2", type=float, default=200000.0,
                     help=">0: stop growth at area_m2 x this (area = coarse 2 cm TSDF mesh area of the fused depth, coarse_area())")
     ap.add_argument("--exposure", type=int, default=0, help="E7: per-image RGB gain + offset (reg 0.01, train loss only)")
@@ -143,6 +145,8 @@ def main():
     a = ap.parse_args()
     if a.surfel and (a.strategy == "mcmc" or a.antialiased):
         ap.error("--strategy mcmc / --antialiased are 3DGS only (use --surfel 0)")
+    if a.surfel and a.aniso_axes:
+        ap.error("--aniso-axes is 3DGS only (use --surfel 0)")
     import torch
     from gsplat import rasterization
     from gsplat.strategy import DefaultStrategy, MCMCStrategy
@@ -408,7 +412,11 @@ def main():
         anl = torch.zeros((), device=dev)
         if a.aniso_max > 0:
             ls = params["scales"][:, :2] if a.surfel else params["scales"]   # 2DGS: only the two in-plane axes exist
-            anl = torch.relu(ls.max(1).values - ls.min(1).values - math.log(a.aniso_max)).mean()
+            if a.aniso_axes == 2:   # c02b: largest / second-largest axis (3DGS only, checked at parse)
+                top2 = ls.topk(2, dim=1).values
+                anl = torch.relu(top2[:, 0] - top2[:, 1] - math.log(a.aniso_max)).mean()
+            else:
+                anl = torch.relu(ls.max(1).values - ls.min(1).values - math.log(a.aniso_max)).mean()
             loss = loss + a.aniso_w * anl
         if expo is not None:
             loss = loss + 0.01 * (expo[c] ** 2).sum()
