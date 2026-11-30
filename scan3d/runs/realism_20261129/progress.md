@@ -347,3 +347,4 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
   "mark c05c / c27 UNCERTAIN"; I re-read them against the pooled baseline) - recorded: until twin0r2 is in, c05c and c27 carry the label
   "FAIL, baseline under check"; against twin0r alone c05c would be -0.0043 (line -0.0044; still a fail, borderline).
 2026-12-01 02:57:07 ORCH alive (v7): c35 verdict + META logged; c36 gate; twin0r2 queued after c02t1; c02t0 training
+2026-12-01 03:13:00 ORCH alive (v7): c36 script written (option name probed at run time; untested), queued before c30; cycle_c35 page + summaries + morning page updated; c02t training
