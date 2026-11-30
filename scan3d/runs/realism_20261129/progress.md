@@ -254,3 +254,5 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
    desktop ratio at 1.5, walk2 at 2); "x2.8 fps" mixes two changes on a DPR-2 headless iGPU - on a DPR-1 monitor the gain is unmeasured.
   Not sent to a second refuting agent (usage); every applied point only narrows a claim or replaces a number the checker recomputed.
 2026-12-01 00:21:25 ORCH alive (v7): c05c/c27 verdicts + 6 META logged; c24 10k runs in queue; next = pages + morning report via worker
+2026-12-01 00:27:07 ORCH alive (v7): pages done (cycle_c05c, cycle_c27, morning report, progress page, pick cosmetics); c24 10k runs training; next = gates for B08 dense init / B07 pose diagnosis
+- 2026-12-01 00:27:48 DECISION (ORCH v7): next branches after c05c/c27 = c29 dense start (B08, gate c29k0/GATE.md, stage A 10k screen queued after c24; stage B 30k twins c29t0/1 prepared, NOT queued until the c24 + stage A outcome) and c30 pose-residual diagnosis (B07 step 0, no training; gate to be written before its script runs). c02 3DGS stays behind the viewer 3rd-axis fix.
