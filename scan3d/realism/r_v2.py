@@ -27,7 +27,9 @@ R5 (record only): 600-frame side-swaying walk (anchors interpolated, +-20 cm sin
   on pixels with alpha > 0.5 in both and depth-consistent (< 3 %), and mean |delta mean luminance| between frames.
 R6 (record only): n Gaussians, splat ply size, grad_ratio (mean Sobel magnitude render / photo) on the 161 G1 frames.
 """
-import hashlib, json, sys, time
+import hashlib, json, os, sys, time
+# 11-30: xformers 0.0.x has no fp32 / sm_120 kernel -> DINOv2 falls back to its plain torch attention (same maths, fp32).
+os.environ.setdefault("XFORMERS_DISABLED", "1")
 from pathlib import Path
 
 import cv2

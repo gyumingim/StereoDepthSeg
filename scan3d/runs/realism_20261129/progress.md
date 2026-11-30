@@ -48,3 +48,6 @@ base_s0 = ffsonly_ba2/b/gs (2DGS, seed 0).
 - Queue order now: seed2 build score_a seed3 seed4 score_b appear_c00 score_c00 viewer_contrib twin0 twin1 g2_twins.
 - 11-30 10:26 alive: fixes applied, seed3 training (resumed at 5000)
 - 11-30 10:48 alive: seed3 done 10:47 (resumed run); score_a 3rd bug (numpy on grad tensor) fixed with no_grad, requeued after seed4
+- 2026-11-30 10:50:03 ORCH alive (v3): took over from v2; seed4 training, score_a (no_grad fix) next
+-  ORCH alive (v4): took over from v3. score_a bug #4 = DINOv2 via xformers has no fp32/sm_120 kernel -> XFORMERS_DISABLED=1 in r_v2.py (smoke test OK). score_b r_v2 part had failed silently too (s3/s4 added to score_a). cmd_test_s0 (base_s0 only) + score_a requeued after c00 (ppisp_s1 mesh running).
+- 2026-11-30 12:05:11 ORCH alive (v4): took over from v3. score_a bug #4 = DINOv2 via xformers has no fp32/sm_120 kernel -> XFORMERS_DISABLED=1 in r_v2.py (DINO smoke test OK). score_b r_v2 part had failed silently too (rc hidden by r_heldout rc 0) -> s3/s4 added to score_a. cmd_test_s0 (base_s0 only) + score_a requeued, run after c00 (ppisp_s1 mesh running).
