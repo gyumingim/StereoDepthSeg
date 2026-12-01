@@ -1,0 +1,179 @@
+{
+ "made": "2026-12-01 11:07:55",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c45_planar.py",
+ "script_sha256": "4d0bfcb948b95594868494e42ca7374cf474ae6aa018c4eab1f8d87e46987c25",
+ "gate": "runs/realism_20261129/c45/GATE.md",
+ "inputs": {
+  "M0_glb": {
+   "path": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c45/m0/tex_m0.glb",
+   "sha256": "12b2e902178c520700eaecdd5f31c3836bb03c04ed37cb7738748a71ca0a233b"
+  },
+  "M1_glb": {
+   "path": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c45/m1/tex_m1.glb",
+   "sha256": "5e47ed701ca6b5d7f28a2ec28402f5464f28590fc7c90fd15ce33a388bd0a3ce"
+  },
+  "M1_ply": {
+   "path": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c45/m1/planar.ply",
+   "sha256": "36ceb3d2f2ace3231a00783e8b213af1854c5a1db6b913f419bfece2e9a355dc"
+  },
+  "planes_aux": {
+   "path": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c45/m1/planes_aux.npz",
+   "sha256": "46211c3fdce3350d059ea9acae6683d22aa8830cb4e9f1e856866ec38a3cff9a"
+  },
+  "side_poses": {
+   "path": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/ruler_v2/side_poses.npz",
+   "sha256": "2ef971a2e34ae552e4297ece9c3e19332817e228b88d9d33d0a0ed1380b69081"
+  },
+  "cu_poses": {
+   "path": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c45/poses.npz",
+   "sha256": "214fa6c3e98ca7e73be815d13b7f0ee6b3c8f20e0a02ff649ea39de3741bc0c1"
+  },
+  "fused": {
+   "path": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba2/fused",
+   "sha256": null
+  },
+  "photos": {
+   "path": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w1/ba3/cache/rec/kflist1847_248_3465_s0.5_vio_lensonly_L602eadd1",
+   "sha256": null
+  }
+ },
+ "definitions": {
+  "valid": "vmask (undistorted valid area, eroded 7x7) of cams(); renders 960x540 with the ruler K, pixel centres",
+  "P1": "pooled share of valid pixels with no hit or a back-face hit (ray . geometric face normal > 0); S = 200 open side poses, CU = c45/poses.npz",
+  "P2": "H = G1 partner frames (appear/common.partner_frames 'partner', ba2 poses), photos REC_IMG; (i) LPIPS(alex, CPU) on the full image: inside the valid area the render (no hit = black), outside = photo (r_heldout rule); PSNR on valid pixels; (ii) both = valid pixels hit by M0 and M1: render there, photo elsewhere, LPIPS(alex, spatial=True) map averaged over both, PSNR over both",
+  "P3": "S poses: plane pixels = valid pixels whose M1 hit face belongs to a plane (all 3 vertices inliers of that plane, or a fill face); angle = arccos |face normal . plane normal| of the face each arm hits at those pixels; RMS in degrees; triangles = glb faces",
+  "P4": "M1 filled cells (2 cm, equal area): share whose centre is seen through by >= 3 set-B keyframes (odd index), same test as step 3b",
+  "P5": "from planes.json (plane step bookkeeping)"
+ },
+ "held_out_check": {
+  "H_frames": 161,
+  "H_frames_in_bake_keyframes": [],
+  "bake_keyframes": "all 494 keyframes of ba_partners2/run/dump_ba (drop-views 0)"
+ },
+ "arms": {
+  "M0": {
+   "P1_S": {
+    "bad_share": 0.09069759443802604,
+    "nohit_share": 0.08197534716001179,
+    "backface_share": 0.008722247278014263,
+    "mean_per_pose": 0.09069759443802602,
+    "n_poses": 200
+   },
+   "P3": {
+    "rms_angle_deg": 24.00940089562891,
+    "n_plane_pixels": 13905000,
+    "triangles": 1360931
+   },
+   "P1_CU": {
+    "bad_share": 0.0612672464508299,
+    "nohit_share": 0.05280954371686543,
+    "backface_share": 0.008457702733964465,
+    "mean_per_pose": 0.0612672464508299,
+    "n_poses": 12
+   },
+   "P2": {
+    "lpips": 0.37209093654007647,
+    "psnr": 16.254025222522653,
+    "lpips_both": 0.3441525430227659,
+    "psnr_both": 18.56931890900328,
+    "n_frames": 161
+   }
+  },
+  "M1": {
+   "P1_S": {
+    "bad_share": 0.08705830929006987,
+    "nohit_share": 0.07833105771824796,
+    "backface_share": 0.008727251571821913,
+    "mean_per_pose": 0.08705830929006987,
+    "n_poses": 200
+   },
+   "P3": {
+    "rms_angle_deg": 0.00023537982452821775,
+    "n_plane_pixels": 14280350,
+    "triangles": 1407620
+   },
+   "P1_CU": {
+    "bad_share": 0.06001033808844214,
+    "nohit_share": 0.05155297858450564,
+    "backface_share": 0.008457359503936505,
+    "mean_per_pose": 0.06001033808844213,
+    "n_poses": 12
+   },
+   "P2": {
+    "lpips": 0.36750130327591984,
+    "psnr": 16.308520211549283,
+    "lpips_both": 0.3422964841867826,
+    "psnr_both": 18.566856515015438,
+    "n_frames": 161
+   }
+  }
+ },
+ "glb_faces_matched_to_planar": 1378981,
+ "P4_n_cells": 22769,
+ "P4_setB_frames": 247,
+ "P2_paired": {
+  "lpips_diff_mean": -0.004589633264156602,
+  "lpips_diff_se": 0.0008940584259573348,
+  "lpips_both_diff_mean": -0.0018560588359832764,
+  "lpips_both_diff_se": 0.0005961499158562613
+ },
+ "margins": "a mesh is deterministic: no seed SD, fixed margins as written in the gate",
+ "lines": {
+  "P1": {
+   "rule": "P1 at S: M1 lower than M0 by >= 30 % relative",
+   "value": -0.04012548701545665,
+   "pass": false
+  },
+  "P2i": {
+   "rule": "P2 (i) LPIPS whole image (no-hit = black): M1 < M0",
+   "value": -0.004589633264156623,
+   "pass": true
+  },
+  "P2ii": {
+   "rule": "P2 (ii) LPIPS on pixels hit by both: M1 - M0 <= 0.005",
+   "value": -0.0018560588359832764,
+   "pass": true
+  },
+  "P4": {
+   "rule": "P4 share of filled area seen through by >= 3 set-B keyframes <= 5 %",
+   "value": 0.00017567745619043436,
+   "pass": true
+  },
+  "P5": {
+   "rule": "P5 veto: vertices moved that are not plane inliers = 0 and the 5 largest non-planar components identical",
+   "value": {
+    "vertices_moved_not_inliers": 0,
+    "before": [
+     177622,
+     116878,
+     72639,
+     52105,
+     34720
+    ],
+    "after": [
+     177622,
+     116878,
+     72639,
+     52105,
+     34720
+    ],
+    "nonplanar_max_shift_m": 0.0
+   },
+   "pass": true
+  },
+  "P6": {
+   "rule": "P6 blind duel >= 9/12 M1 (judge step, not this script)",
+   "value": null,
+   "pass": null
+  }
+ },
+ "pass_by_numbers": {
+  "P1": false,
+  "P2i": true,
+  "P2ii": true,
+  "P4": true,
+  "P5": true,
+  "P6": null
+ },
+ "runtime_s": 138.8
+}
