@@ -1,0 +1,207 @@
+{
+ "cand": "c05m2nl",
+ "rule": "RULER_v3.md point 4 + Amendment 2 (gate T2)",
+ "note": "SD from the v3 baseline twins has n_base-1 degrees of freedom (3 with 4 runs): '3 x SD' is about a 2-3 % one-sided false-pass rate (t with 3 d.o.f.), not 0.1 % (RULER_v3 Amendment 2 a). G1/G3 SDs are the 5-seed RULER_v2 SDs - an assumption at 30 % hold-out.",
+ "n_base": 4,
+ "factor": 0.8660254037844386,
+ "baselines": [
+  "tw3_s0",
+  "tw3_s1",
+  "tw3_s2",
+  "tw3_s3"
+ ],
+ "noise": {
+  "g2_sd": {
+   "lpips": 0.0026800783551864825,
+   "old6_lpips": 0.00307533101329077,
+   "new4_lpips": 0.0027938905962000514,
+   "psnr_al": 0.06107146029481186,
+   "old6_psnr_al": 0.09316934851109132,
+   "new4_psnr_al": 0.08004917465913891,
+   "psnr": 0.06762377786854329,
+   "old6_psnr": 0.07593913280072838,
+   "new4_psnr": 0.0637664912289993,
+   "chunk0_lpips": 0.003564224850159835,
+   "chunk0_psnr_al": 0.15442401692608634,
+   "chunk1_lpips": 0.00853390000355969,
+   "chunk1_psnr_al": 0.15276913673518766,
+   "chunk3_lpips": 0.00483321488781885,
+   "chunk3_psnr_al": 0.08165831767371906,
+   "chunk4_lpips": 0.0034739629891944565,
+   "chunk4_psnr_al": 0.13720268843687652,
+   "chunk6_lpips": 0.006582928894547122,
+   "chunk6_psnr_al": 0.45950954258139937,
+   "chunk7_lpips": 0.005042336062022667,
+   "chunk7_psnr_al": 0.11961742715166652,
+   "chunk9_lpips": 0.005769849718290949,
+   "chunk9_psnr_al": 0.08953862807195676,
+   "chunk10_lpips": 0.0025393714092576624,
+   "chunk10_psnr_al": 0.13513792176901204,
+   "chunk12_lpips": 0.0020975790331749368,
+   "chunk12_psnr_al": 0.1396868389586373,
+   "chunk13_lpips": 0.003866195819260483,
+   "chunk13_psnr_al": 0.20020012183231856
+  },
+  "g3_sd": {
+   "hole": 5.280897503748238e-05,
+   "floater": 0.0011071286554071827,
+   "needle": 0.00014317000592660374,
+   "behind": 0.0002558255546114204
+  },
+  "g1_sd": {
+   "lpips": 0.0008399821426673373,
+   "psnr": 0.047314844182349686
+  },
+  "base_mean_lpips": 0.23034578152000904,
+  "base_g3": {
+   "hole": 0.0007971669067890534,
+   "floater": 0.10994545244224649,
+   "needle": 0.0006804269301025777,
+   "behind": 0.0198653317028935
+  },
+  "base_g1": {
+   "lpips": 0.16495749999999998,
+   "psnr": 25.9423825
+  }
+ },
+ "arms": {
+  "c05m2nl_s0": {
+   "g2_lpips": -0.0028349921852350024,
+   "g2_psnr_al": -0.08616934776306096,
+   "g2_psnr_raw": -0.06374335289001465,
+   "old6_lpips": -0.0016898923863967186,
+   "new4_lpips": -0.00455264188349247,
+   "chunks": {
+    "0": -0.001576764881610876,
+    "1": -0.0020878955721855275,
+    "3": -0.02880064696073531,
+    "4": 0.004699707776308071,
+    "6": 0.010379126667976385,
+    "7": 0.007247118651866918,
+    "9": -0.00360935479402541,
+    "10": -0.010645827651023898,
+    "12": 0.0019712880253791587,
+    "13": -0.00592667311429973
+   },
+   "g3": {
+    "hole": -7.068905298574597e-05,
+    "floater": 0.011092328857474965,
+    "needle": -0.00018694795740378052,
+    "behind": -0.00016131020491906567
+   },
+   "g1": {
+    "lpips": -0.0050374999999999726,
+    "psnr": 0.18554749999999842
+   }
+  },
+  "c05m2nl_s1": {
+   "g2_lpips": -0.0038176149874925847,
+   "g2_psnr_al": 0.03517659187317079,
+   "g2_psnr_raw": 0.06704735755920055,
+   "old6_lpips": -0.004201475158333773,
+   "new4_lpips": -0.003241824731230747,
+   "chunks": {
+    "0": -0.0017644748091697748,
+    "1": 0.005225451290607419,
+    "3": -0.029219152033329004,
+    "4": 0.000567439943552045,
+    "6": 0.0022371411323547363,
+    "7": -0.0022552564740181136,
+    "9": -0.0014086857438087574,
+    "10": -0.006643822789192233,
+    "12": -0.001856614649295818,
+    "13": -0.0030581757426261236
+   },
+   "g3": {
+    "hole": -0.00012735243413767292,
+    "floater": 0.013163602384605233,
+    "needle": -0.00012911026539232215,
+    "behind": 0.0005249157229030785
+   },
+   "g1": {
+    "lpips": -0.004727499999999968,
+    "psnr": 0.10346750000000071
+   }
+  }
+ },
+ "primary": {
+  "mean_d_lpips": -0.0033263035863637935,
+  "limit": -0.006963047819172922,
+  "each_arm_below_base": true,
+  "better": false
+ },
+ "primary_failed": true,
+ "guards": {
+  "g2_psnr_al": {
+   "mean_diff": -0.02549637794494508,
+   "limit": -0.15866830818455926,
+   "worse": false
+  },
+  "g3_hole": {
+   "mean_diff": -9.902074356170945e-05,
+   "limit": 0.00013720174179083404,
+   "worse": false
+  },
+  "g3_floater": {
+   "mean_diff": 0.012127965621040099,
+   "limit": 0.002876404622520984,
+   "worse": true
+  },
+  "g3_needle": {
+   "mean_diff": -0.00015802911139805133,
+   "limit": 0.00037196658657722245,
+   "worse": false
+  },
+  "g3_behind": {
+   "mean_diff": 0.0001818027589920064,
+   "limit": 0.0006646542876921999,
+   "worse": false
+  },
+  "g1_lpips": {
+   "mean_diff": -0.00488249999999997,
+   "limit": 0.002182337622825596,
+   "worse": false
+  },
+  "g1_psnr": {
+   "mean_diff": 0.14450749999999957,
+   "limit": -0.12292757111405155,
+   "worse": false
+  }
+ },
+ "guards_failed": [
+  "g3_floater"
+ ],
+ "chunks_need_look": [],
+ "readings": {
+  "a_old6_mean_d_lpips": -0.0029456837723652457,
+  "b_new4_mean_d_lpips": -0.0038972333073616083,
+  "c_chunks_better_both_arms": [
+   "3"
+  ],
+  "c_chunks_worse_both_arms": []
+ },
+ "replication_new": {
+  "D_new": -0.0038972333073616083,
+  "SD_new": 0.0027938905962000514,
+  "L": 0.007258740695111086,
+  "verdict": "inconclusive",
+  "chunks": [
+   "9",
+   "10",
+   "12",
+   "13"
+  ]
+ },
+ "sd_outside_band": false,
+ "judged": true,
+ "pass_by_numbers": false,
+ "pass_by_numbers_if_sd_accepted": false,
+ "suspicious_sd": false,
+ "inputs": {
+  "v3dir": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/v3/c05m2nl",
+  "heldout": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05m2nl0/heldout.json",
+  "noise": "ruler_v3/g2_noise.json",
+  "baseline_g3": "v3/tw3/<baseline>.json",
+  "baseline_g1": "v3/tw3/heldout_tw3*.json"
+ }
+}

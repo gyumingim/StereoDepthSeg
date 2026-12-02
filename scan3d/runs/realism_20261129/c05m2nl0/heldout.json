@@ -1,0 +1,70 @@
+{
+ "made": "2026-12-02 22:27:21",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_heldout.py",
+ "rules": "realism_20261129 fixed held-out ruler (written before any loop cycle ran; never changed during the loop).\n\nRenders each display splat (gaussians.pt from gsm_train.py: 2DGS when args.surfel, else 3DGS; rasterize_mode 'antialiased' when\nargs.antialiased) at the 161 held-out partner frames of 121801 (appear/common.partner_frames 'partner' list = gsm_rjudge photo rule,\nba2 poses, never used in training: the training views are the 494 keyframes), 960x540, SH 3, near 0.02, far 20. A map with a\nper-image ISP (gsm_isp ppisp/bilagrid) is rendered as a novel view: isp.apply(rgb, None) (per-camera effects only). Per-image RGB\ngain (--exposure) is train-only and never applied here.\nMetrics per frame, on the valid undistorted image area (vmask, eroded 3 px; outside = photo, as gsm_train eval):\n  lpips   LPIPS(alex) on the full 960x540 image, invalid border replaced by the photo (primary realism number, lower = better)\n  psnr    PSNR on valid pixels (blank = black counts against the map)\n  ssim    SSIM (gsm_train ssim) on the same border-filled image\n  psnr_common  PSNR on pixels with alpha > 0.99 in EVERY map of the call (like-for-like)\nDiffs vs the FIRST map: mean over frames, paired se, z = diff / se. Per-frame values saved to OUT.npz.\n  python r_heldout.py OUT.json name=path/gaussians.pt [name=...]\n",
+ "inputs": {
+  "maps": {
+   "c05m2nl_s0": "runs/realism_20261129/c05m2nl0/gs/gaussians.pt",
+   "c05m2nl_s1": "runs/realism_20261129/c05m2nl1/gs/gaussians.pt"
+  },
+  "images": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w1/ba3/cache/rec/kflist1847_248_3465_s0.5_vio_lensonly_L602eadd1",
+  "poses": "ba2 partner"
+ },
+ "n_frames": 161,
+ "info": {
+  "c05m2nl_s0": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1887870
+  },
+  "c05m2nl_s1": {
+   "surfel": true,
+   "rasterize_mode": "classic",
+   "isp": null,
+   "n_gauss": 1877511
+  }
+ },
+ "table": {
+  "c05m2nl_s0": {
+   "lpips": 0.15992,
+   "psnr": 26.12793,
+   "ssim": 0.8564,
+   "psnr_common": 26.6185
+  },
+  "c05m2nl_s1": {
+   "lpips": 0.16023,
+   "psnr": 26.04585,
+   "ssim": 0.857,
+   "psnr_common": 26.5322
+  }
+ },
+ "diffs": {
+  "c05m2nl_s1-c05m2nl_s0": {
+   "lpips": {
+    "diff": 0.00031,
+    "se": 0.00049,
+    "z": 0.63,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.08208,
+    "se": 0.05564,
+    "z": -1.48,
+    "n": 161
+   },
+   "ssim": {
+    "diff": 0.00059,
+    "se": 0.00068,
+    "z": 0.87,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.0863,
+    "se": 0.05519,
+    "z": -1.56,
+    "n": 161
+   }
+  }
+ }
+}
