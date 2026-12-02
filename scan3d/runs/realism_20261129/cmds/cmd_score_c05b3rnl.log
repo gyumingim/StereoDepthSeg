@@ -1,0 +1,65 @@
+runs/realism_20261129/ruler_v3/g2_noise.json: OK
+c05b3rnl_s0 {'open': {'lpips': 0.2204873225092888, 'psnr': 22.262655906677246, 'psnr_al': 23.119317245483398, 'n': 50}}
+c05b3rnl_s1 {'open': {'lpips': 0.21834468066692353, 'psnr': 22.170920143127443, 'psnr_al': 23.049756927490236, 'n': 50}}
+c05b3rnl_s0 {'hole': 0.0005351535897258015, 'floater': 0.1183781413052963, 'needle': 0.0005815071779695747, 'behind': 0.021928123279485325, 'g3': 0.11949480207299168, 'g4_kid': 0.31596961238404636, 'r5_warp_err': 0.010095233487926162, 'r5_lum_jump': 0.006188430576752239, 'r6_grad_ratio': 0.8528767661278293}
+c05b3rnl_s1 {'hole': 0.0006455487732044243, 'floater': 0.12587915440020025, 'needle': 0.0007498718035845572, 'behind': 0.022020507148241823, 'g3': 0.1272745749769892, 'g4_kid': 0.3115443573526657, 'r5_warp_err': 0.01015097436025577, 'r5_lum_jump': 0.006207123449314058, 'r6_grad_ratio': 0.8515315481594631}
+rendered c05b3rnl_s0 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1884938}
+rendered c05b3rnl_s1 {'surfel': True, 'rasterize_mode': 'classic', 'isp': None, 'n_gauss': 1856767}
+{
+ "table": {
+  "c05b3rnl_s0": {
+   "lpips": 0.15364,
+   "psnr": 26.49336,
+   "ssim": 0.8632,
+   "psnr_common": 26.94248
+  },
+  "c05b3rnl_s1": {
+   "lpips": 0.15497,
+   "psnr": 26.4789,
+   "ssim": 0.86302,
+   "psnr_common": 26.90207
+  }
+ },
+ "diffs": {
+  "c05b3rnl_s1-c05b3rnl_s0": {
+   "lpips": {
+    "diff": 0.00132,
+    "se": 0.0005,
+    "z": 2.66,
+    "n": 161
+   },
+   "psnr": {
+    "diff": -0.01446,
+    "se": 0.05381,
+    "z": -0.27,
+    "n": 161
+   },
+   "ssim": {
+    "diff": -0.00018,
+    "se": 0.00059,
+    "z": -0.3,
+    "n": 161
+   },
+   "psnr_common": {
+    "diff": -0.04041,
+    "se": 0.05515,
+    "z": -0.73,
+    "n": 161
+   }
+  }
+ }
+}
+c05b3rnl T2 (n_base 4, F 0.8660): primary mean d_lpips -0.0109 (limit -0.0070) -> better
+  c05b3rnl_s0: g2_lpips -0.0099 g2_psnr_al +0.3570 g2_psnr_raw +0.3419 old6_lpips -0.0091 new4_lpips -0.0109
+  c05b3rnl_s1: g2_lpips -0.0120 g2_psnr_al +0.2875 g2_psnr_raw +0.2501 old6_lpips -0.0102 new4_lpips -0.0147
+  guard g2_psnr_al   mean +0.32224 limit -0.15867 ok
+  guard g3_hole      mean -0.00021 limit +0.00014 ok
+  guard g3_floater   mean +0.01218 limit +0.00288 WORSE
+  guard g3_needle    mean -0.00001 limit +0.00037 ok
+  guard g3_behind    mean +0.00211 limit +0.00066 WORSE
+  guard g1_lpips     mean -0.01065 limit +0.00218 ok
+  guard g1_psnr      mean +0.54375 limit -0.12293 ok
+  readings: {"a_old6_mean_d_lpips": -0.009681393081943171, "b_new4_mean_d_lpips": -0.012802360206842445, "c_chunks_better_both_arms": ["3", "10"], "c_chunks_worse_both_arms": []}
+  replication_new: D_new -0.0128 L 0.0073 -> replicated
+NOT PASS by numbers | primary_failed False | guards_failed ['g3_floater', 'g3_behind']
+  note: SD from the v3 baseline twins has n_base-1 degrees of freedom (3 with 4 runs): '3 x SD' is about a 2-3 % one-sided false-pass rate (t with 3 d.o.f.), not 0.1 % (RULER_v3 Amendment 2 a). G1/G3 SDs are the 5-seed RULER_v2 SDs - an assumption at 30 % hold-out.
