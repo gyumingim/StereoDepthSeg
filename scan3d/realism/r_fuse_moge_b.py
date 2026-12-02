@@ -24,7 +24,7 @@ import numpy as np
 
 S = Path.home() / "scanner/StereoDepthSeg-gsmap/scan3d"
 V2 = S / "runs/gsmap_20261125_121801_v2"; R = S / "runs/realism_20261129"
-FUSED = V2 / "ffsonly_ba2/fused"; MOGE = V2 / "depth_moge_n"; DUMP = V2 / "ba_partners2/run/dump_ba"; C05 = R / "inputs/fused_moge"
+FUSED = Path(__import__("os").environ.get("FUSE_FFS_DIR") or V2 / "ffsonly_ba2/fused"); MOGE = Path(__import__("os").environ.get("FUSE_MOGE_DIR") or V2 / "depth_moge_n"); DUMP = V2 / "ba_partners2/run/dump_ba"; C05 = R / "inputs/fused_moge"
 MESH = R / "ruler_v2/ffs_mesh.ply"
 OFFS = (-12, -6, 6, 12); TOL_A, TOL_R = 0.03, 0.03
 
@@ -165,12 +165,14 @@ def measure(d, offs=OFFS, tol=(0.05, 0.05), mesh=True):
     return res
 
 
+# 12-01 c05b3: FUSE_MOGE_DIR=<dir> -> per-frame MoGe depth read from that dir (MoGe-3 variant); unset -> depth_moge_n as before.
 # 11-30 ORCH v5 c05bnl: FUSE_EXCLUDE=<frames file> -> those keyframes are never used as free-space testers (leak-free twins)
 import os as _os
 EXCL = {int(x) for x in Path(_os.environ["FUSE_EXCLUDE"]).read_text().split()} if _os.environ.get("FUSE_EXCLUDE") else set()
 # 11-30 c05c: FUSE_TWOSIDED=1 -> after the in-front (free-space) drop, also drop a fill px when >= 1 tester (same testers g, same tol
 # max(TOL_A, TOL_R * Z_ffs_nb)) has it BEHIND its FFS depth (z_proj > Z_ffs_nb + tol) and NO tester agrees (|z_proj - Z_ffs_nb| <= tol).
 # Unset / != "1" -> code path, npz outputs and meta keys identical to before (docstring deliberately unchanged: meta["rules"] = __doc__).
+# 12-02 c05b3r: FUSE_FFS_DIR=<dir> -> FFS source (Z, F, S) read from that dir (e.g. ffsonly_ba3/fused); unset -> ffsonly_ba2/fused as before.
 TWO = _os.environ.get("FUSE_TWOSIDED") == "1"
 TWO_D = {"drop": [], "keep_confirmed": []}  # per-px max behind distance (z_proj - Z_ffs_nb, m) over behind testers
 
