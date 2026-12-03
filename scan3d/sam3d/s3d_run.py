@@ -219,7 +219,7 @@ for b in boxes:
     rec["stages"] = dict(STAGE)
     rec["peak_stage_alloc_mib"] = max([v["peak_alloc_mib"] for v in STAGE.values()] or [0])
     rec["peak_stage_smi_mib"] = max([v["smi_mib"] for v in STAGE.values()] or [0])
-    rec["smi_poll_peak_mib"] = SMI_PEAK[0]  # whole-GPU incl. ~4.7 GB of Windows desktop apps
+    rec["smi_poll_peak_mib"] = SMI_PEAK[0]  # whole-GPU incl. ~3.4-4.6 GB of Windows desktop apps
     logger.info(f"RESULT {json.dumps(rec)[:1500]}")
     results.append(rec)
     torch.cuda.empty_cache()
