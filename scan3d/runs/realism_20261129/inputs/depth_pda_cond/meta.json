@@ -1,0 +1,19 @@
+{
+ "made": "2026-12-03 12:57:59",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c05pc_promptda.py",
+ "rules": "realism_20261129 c05pc (2026-12-03, EXPLORATORY after the c05p honesty fail; GATE runs/realism_20261129/c05pc/GATE.md):\nmethod C depth for every keyframe = PromptDA-L (DepthAnything/PromptDA git 9161547, weights depth-anything/prompt-depth-anything-vitl,\nApache-2.0) with prompt = a conditioned MapAnything depth dir (CC-BY-NC 4.0, research use only).  Model call copied verbatim from\nr_c05p_honesty.py Models.run \"C\": prompt NaN nearest-filled (cv2 distance-transform labels), INTER_AREA to 518x294; RGB INTER_AREA to\n952x532 (/255); PromptDA.predict; output bilinear back to 960x540.  Raw PromptDA metric depth is saved (no fit: r_fuse_moge_b.py fits\nevery fill per view).  A keyframe whose prompt has no finite value (leak-free run: held-out frames) gets an all-NaN Z (= no fill),\nsame as its prompt.  Output OUT/<kf>.npz {Z float32 HxW} like inputs/depth_mapany_cond, plus OUT/meta.json.\n  ~/scanner/dc_venv/bin/python -I r_c05pc_promptda.py run PROMPT_DIR OUT\n  ~/scanner/dc_venv/bin/python -I r_c05pc_promptda.py sanity OUT_JSON DIR [DIR ...]   (CPU: C vs FFS on FFS-valid px, 3 frames + all-frame NaN/inf scan)\n",
+ "prompt_dir": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/inputs/depth_mapany_cond",
+ "dump": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/run/dump_ba",
+ "model": "PromptDA-L git 9161547 (Apache-2.0)",
+ "ckpt": "/home/system/scanner/models_dc/promptda_vitl/model.ckpt",
+ "prompt_license": "MapAnything CC-BY-NC-4.0 (research use only)",
+ "n_kf": 494,
+ "n_run": 494,
+ "n_all_nan_prompt": 0,
+ "n_nonfinite_output": 0,
+ "load_s": 5.4,
+ "per_frame_s_median": 0.154,
+ "gpu_max_alloc_gb": 2.34,
+ "runtime_s": 126.1,
+ "torch": "2.11.0+cu128"
+}
