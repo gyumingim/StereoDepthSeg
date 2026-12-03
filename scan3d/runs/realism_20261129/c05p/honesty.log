@@ -1,0 +1,78 @@
+[gpu_guard] torch memory cap 0.75 x 15.9 GB = 11.9 GB
+xFormers not available
+xFormers not available
+[1;32m[INFO][0;0m Loading checkpoint from /home/system/scanner/models_dc/promptda_vitl/model.ckpt
+C honesty runs done 0.164s/frame
+C full 0/494 22s
+C full 50/494 35s
+C full 100/494 48s
+C full 150/494 60s
+C full 200/494 73s
+C full 250/494 86s
+C full 300/494 99s
+C full 350/494 112s
+C full 400/494 124s
+C full 450/494 137s
+C {'s_per_frame_median': 0.155, 'n': 574} 2.34
+xFormers not available
+xFormers not available
+Loading pretrained fmde from /home/system/scanner/models_dc/priorda_v1_1/depth_anything_v2_vitb.pth...
+Freezing the encoder now.
+Freezing the decoder now.
+Loading checkpoint from /home/system/scanner/models_dc/priorda_v1_1/prior_depth_anything_vitb_1_1.pth...
+D1 honesty runs done 0.295s/frame
+D1 full 0/494 178s
+D1 full 50/494 197s
+D1 full 100/494 217s
+D1 full 150/494 236s
+D1 full 200/494 253s
+D1 full 250/494 276s
+D1 full 300/494 296s
+D1 full 350/494 319s
+D1 full 400/494 338s
+D1 full 450/494 357s
+D1 {'s_per_frame_median': 0.297, 'n': 568} 1.37
+Loading pretrained fmde from /home/system/scanner/models_dc/priorda_v1_1/depth_anything_v2_vitb.pth...
+Freezing the encoder now.
+Freezing the decoder now.
+Loading checkpoint from /home/system/scanner/models_dc/priorda_v1_1/prior_depth_anything_vitb_1_1.pth...
+D2 honesty runs done 0.247s/frame
+D2 full 0/494 402s
+D2 full 50/494 419s
+D2 full 100/494 438s
+D2 full 150/494 455s
+D2 full 200/494 470s
+D2 full 250/494 492s
+D2 full 300/494 510s
+D2 full 350/494 531s
+D2 full 400/494 548s
+D2 full 450/494 565s
+D2 {'s_per_frame_median': 0.259, 'n': 568} 1.37
+scored 248
+scored 458
+scored 630
+scored 869
+scored 1012
+scored 1177
+scored 1332
+scored 1486
+scored 1694
+scored 1835
+scored 2037
+scored 2323
+scored 2499
+scored 2614
+scored 2750
+scored 2880
+scored 3047
+scored 3205
+scored 3332
+scored 3464
+rand20 A 0.0141/0.0902 fly 0.386 F1 0.227/0.226 | B 0.0066/0.0245 fly 0.277 F1 0.000/0.000 | C 0.0078/0.0346 fly 0.279 F1 0.172/0.172 | D1 0.0231/0.0997 fly 0.470 F1 0.043/0.043 | D2 0.0227/0.0990 fly 0.469 F1 0.043/0.044
+blk64 A 0.0130/0.1305 fly 0.431 F1 0.163/0.343 | B 0.0070/0.0327 fly 0.320 F1 0.000/0.000 | C 0.0071/0.0434 fly 0.305 F1 0.120/0.248 | D1 0.0340/0.1418 fly 0.590 F1 0.033/0.051 | D2 0.0321/0.1555 fly 0.581 F1 0.033/0.032
+blk64w A 0.0130/0.1296 fly 0.432 F1 0.166/0.393 | B 0.0074/0.0338 fly 0.328 F1 0.000/0.000 | C 0.0072/0.0436 fly 0.307 F1 0.125/0.325 | D1 0.0340/0.1405 fly 0.593 F1 0.033/0.051 | D2 0.0321/0.1555 fly 0.589 F1 0.033/0.026
+blk128w A 0.0146/0.2007 fly 0.443 F1 0.196/0.375 | B 0.0097/0.0449 fly 0.365 F1 0.000/0.000 | C 0.0092/0.0505 fly 0.329 F1 0.150/0.336 | D1 0.0380/0.1730 fly 0.550 F1 0.032/0.036 | D2 0.0372/0.1826 fly 0.524 F1 0.032/0.059
+FLY {"A": 0.4184, "B": 0.3203, "C": 0.3037, "D1": 0.5323, "D2": 0.5213}
+BA {"A": {"all": {"median": 0.025579178068982855, "p90": 0.149047412751018, "n": 1077363}, "aisle": {"median": 0.021881284683810957, "p90": 0.07444719854044587, "n": 38581}, "targets": {"median": 0.033848724278402256, "p90": 0.16614305010021135, "n": 34144}}, "B": {"all": {"median": 0.019793803727134896, "p90": 0.09397503824475449, "n": 1077363}, "aisle": {"median": 0.026990390392927315, "p90": 0.08904808135557817, "n": 38581}, "targets": {"median": 0.02230341902536318, "p90": 0.10745818721943018, "n": 34144}}, "C": {"all": {"median": 0.0208320628549329, "p90": 0.10435527447760158, "n": 1077363}, "aisle": {"median": 0.028083787602126143, "p90": 0.0877861055561585, "n": 38581}, "targets": {"median": 0.027293814694342326, "p90": 0.12975239945687864, "n": 34144}}, "D1": {"all": {"median": 0.06378870890431367, "p90": 0.2765258316276056, "n": 1077363}, "aisle": {"median": 0.08328310776267892, "p90": 0.242649230192138, "n": 38581}, "targets": {"median": 0.07900372138138444, "p90": 0.306286673410191, "n": 34144}}, "D2": {"all": {"median": 0.059383555270452165, "p90": 0.26079582141879515, "n": 1077363}, "aisle": {"median": 0.07952396071534182, "p90": 0.23866304035506852, "n": 38581}, "targets": {"median": 0.07924392906679587, "p90": 0.2891277364247936, "n": 34144}}} ffs_ref {'median': 0.014604209018857268, 'p90': 0.11675448634174007, 'n': 13880}
+TIME {"C": {"s_per_frame_median": 0.155, "n": 574, "note": "PromptDA only; C also needs B"}, "D1": {"s_per_frame_median": 0.297, "n": 568}, "D2": {"s_per_frame_median": 0.259, "n": 568}, "B": {"s_per_frame_median": 0.14, "note": "one 32-view MapAnything window / 32 (cache runs)"}, "A": {"s_per_frame_median": 0.847, "note": "from depth_moge3_vitg/meta.json (not re-measured)"}} VRAM {"C": 2.34, "D1": 1.37, "D2": 1.37, "A": 7.31, "B": 9.14}
+VERDICT {"B": {"p90_ok": {"rand20": true, "blk64": true, "blk64w": true, "blk128w": false}, "flying_ok": true, "ba_empty_ok": true, "PASS": false}, "C": {"p90_ok": {"rand20": true, "blk64": false, "blk64w": false, "blk128w": false}, "flying_ok": true, "ba_empty_ok": true, "PASS": false}, "D1": {"p90_ok": {"rand20": false, "blk64": false, "blk64w": false, "blk128w": false}, "flying_ok": false, "ba_empty_ok": false, "PASS": false}, "D2": {"p90_ok": {"rand20": false, "blk64": false, "blk64w": false, "blk128w": false}, "flying_ok": false, "ba_empty_ok": false, "PASS": false}} CHOSEN None
