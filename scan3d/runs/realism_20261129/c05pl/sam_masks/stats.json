@@ -1,0 +1,27 @@
+{
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c05pl_sam.py",
+ "made": "2026-12-03 15:06:13",
+ "mode": "image (per frame, no tracking)",
+ "ckpt": "/home/system/scanner/models_dc/sam3.1/sam3.1_multiplex.pt",
+ "thr": 0.5,
+ "prompts": [
+  "floor",
+  "wall",
+  "ceiling",
+  "door"
+ ],
+ "n_kf": 494,
+ "img_dir": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/run/dump_ba/img",
+ "load_s": 11.1,
+ "total_s": 155.6,
+ "sec_per_frame": 0.298,
+ "n_inst_this_run": {
+  "floor": 351,
+  "wall": 1439,
+  "ceiling": 27,
+  "door": 371
+ },
+ "peak_alloc_GB": 3.91,
+ "torch": "2.11.0+cu128",
+ "autocast": "bf16"
+}

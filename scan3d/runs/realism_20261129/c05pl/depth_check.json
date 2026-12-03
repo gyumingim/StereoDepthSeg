@@ -1,0 +1,66 @@
+{
+ "a_ba_ffs_empty": {
+  "plane": {
+   "n": 15297,
+   "median": 0.0060081380068323885,
+   "p90": 0.015948471210956168
+  },
+  "moge": {
+   "n": 15297,
+   "median": 0.017076237376123952,
+   "p90": 0.08977894272788071
+  }
+ },
+ "a_subset_c05b3r_F2": {
+  "plane": {
+   "n": 931,
+   "median": 0.006211566112512611,
+   "p90": 0.01958938419902331
+  },
+  "moge": {
+   "n": 931,
+   "median": 0.017228727228974946,
+   "p90": 0.08038371845434986
+  }
+ },
+ "b_hidden_ffs": {
+  "plane": {
+   "n": 1574128,
+   "median": 0.00476570220319755,
+   "p90": 0.014279639433622756
+  },
+  "moge": {
+   "n": 1574128,
+   "median": 0.007977450788533538,
+   "p90": 0.03541443650356914
+  }
+ },
+ "views": {
+  "views": 328,
+  "skipped_no_fit": 7
+ },
+ "pass_a": true,
+ "pass_b": true,
+ "PASS": true,
+ "planarity": {
+  "c05b3r_fill_rms_to_own_plane": {
+   "n_inst": 60,
+   "median_cm": 0.15251924692030105,
+   "p90_cm": 0.5800358494902836
+  },
+  "plane_fill_rms_to_own_plane": {
+   "n_inst": 60,
+   "median_cm": 3.077981235420671e-13,
+   "p90_cm": 2.389409373359954e-12
+  },
+  "c05b3r_fill_rms_to_assigned_global_plane": {
+   "n_inst": 60,
+   "median_cm": 2.5451916247425146,
+   "p90_cm": 25.88403099327312
+  },
+  "note": "per mask instance (3-px eroded) with >= 200 c05b3r F == 2 px that also have a plane depth; every 5th non-hold keyframe; nl planes"
+ },
+ "made": "2026-12-03 15:09:11",
+ "gate": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/GATE.md",
+ "rule": "PASS = (a) and (b): plane median <= MoGe median and plane p90 <= MoGe p90"
+}

@@ -1,0 +1,36 @@
+lift 0/494 0s
+lift 100/494 2s
+lift 200/494 4s
+lift 300/494 6s
+lift 400/494 9s
+points 3860143 ffs 3693973 ba 166170
+chk planes [('floor', 11491, 109, 0.83), ('ceiling', 1864, 15, 0.52), ('wall', 6032, 19, 0.96), ('wall', 5125, 90, 1.63)] {"n_pts": 1999870, "n_floor_pts": 886341, "n_ceiling_pts": 15966, "n_wall_pts": 1097563, "wall_left_unexplained": 29702, "floor_ceiling_dist_m": 2.7094016103360423, "floor_ceiling_angle_deg": 0.7518716622661599, "cams_height_above_floor_m": [1.1904439616662712, 1.5123521958361785, 1.6587045008797692]}
+nl planes [('floor', 14169, 112, 0.83), ('ceiling', 2369, 15, 0.55), ('wall', 6532, 19, 0.94), ('wall', 5869, 90, 1.65), ('wall', 1881, 9, 1.44), ('wall', 1558, 31, 1.42)] {"n_pts": 2529021, "n_floor_pts": 1160128, "n_ceiling_pts": 18307, "n_wall_pts": 1350586, "wall_left_unexplained": 43470, "floor_ceiling_dist_m": 2.705260897335018, "floor_ceiling_angle_deg": 0.6913025683460179, "cams_height_above_floor_m": [1.1903626761701, 1.5132378951831484, 1.6597196162472931]}
+full planes [('floor', 15882, 180, 0.81), ('ceiling', 3346, 19, 0.77), ('wall', 7887, 35, 1.01), ('wall', 6774, 134, 1.4), ('wall', 1893, 10, 1.47), ('wall', 1605, 49, 1.24)] {"n_pts": 3860143, "n_floor_pts": 1992269, "n_ceiling_pts": 27694, "n_wall_pts": 1840180, "wall_left_unexplained": 29818, "floor_ceiling_dist_m": 2.716851562072157, "floor_ceiling_angle_deg": 0.918771707641531, "cams_height_above_floor_m": [1.191813395098975, 1.5146779661788503, 1.661340381310016]}
+check 0/494 0s
+check 100/494 5s
+check 400/494 17s
+CHECK {"a_ba_ffs_empty": {"plane": {"n": 15297, "median": 0.0060081380068323885, "p90": 0.015948471210956168}, "moge": {"n": 15297, "median": 0.017076237376123952, "p90": 0.08977894272788071}}, "a_subset_c05b3r_F2": {"plane": {"n": 931, "median": 0.006211566112512611, "p90": 0.01958938419902331}, "moge": {"n": 931, "median": 0.017228727228974946, "p90": 0.08038371845434986}}, "b_hidden_ffs": {"plane": {"n": 1574128, "median": 0.00476570220319755, "p90": 0.014279639433622756}, "moge": {"n": 1574128, "median": 0.007977450788533538, "p90": 0.03541443650356914}}, "views": {"views": 328, "skipped_no_fit": 7}, "pass_a": true, "pass_b": true, "PASS": true, "planarity": {"c05b3r_fill_rms_to_own_plane": {"n_inst": 60, "median_cm": 0.15251924692030105, "p90_cm": 0.5800358494902836}, "plane_fill_rms_to_own_plane": {"n_inst": 60, "median_cm": 3.077981235420671e-13, "p90_cm": 2.389409373359954e-12}, "c05b3r_fill_rms_to_assigned_global_plane": {"n_inst": 60, "median_cm": 2.5451916247425146, "p90_cm": 25.88403099327312}, "note": "per mask instance (3-px eroded) with >= 200 c05b3r F == 2 px that also have a plane depth; every 5th non-hold keyframe; nl planes"}, "made": "2026-12-03 15:09:11", "gate": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/GATE.md", "rule": "PASS = (a) and (b): plane median <= MoGe median and plane p90 <= MoGe p90"}
+fuse nl 0/494 rep 3286/252646 0s
+fuse nl 50/494 rep 74189/106135 7s
+fuse nl 100/494 rep 13589/24837 13s
+fuse nl 150/494 rep 684/54300 19s
+fuse nl 200/494 rep 0/53506 25s
+fuse nl 250/494 rep 0/74371 30s
+fuse nl 300/494 rep 5857/69023 34s
+fuse nl 350/494 rep 217/52527 39s
+fuse nl 400/494 rep 0/66801 44s
+fuse nl 450/494 rep 7674/13232 50s
+FUSE nl {"made": "2026-12-03 15:10:07", "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c05pl_planes.py", "variant": "nl", "inputs": {"c05b3r": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/inputs/fused_moge3brnl3", "ffs": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba3/fused", "sam": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/sam_masks", "planes": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/planes_nl.json", "cams": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/run/dump_ba/cams.npz", "excluded_testers": 147}, "n_kf": 494, "fill_share": 0.12784282141875344, "fill_share_c05b3r": 0.12784282141875344, "ffs_share": 0.3380135038673964, "F2_px": 32739217, "plane_assigned_F2_px": 5638938, "replaced_px": 5499964, "replaced_share_of_F2": 0.16799314412436925, "revert_violation_px": 44816, "revert_untestable_px": 94158, "empty_in_mask_px": 31241100, "empty_fillable_P2_px": 17591251, "replaced_rel_change_vs_moge": {"median": -0.005288240505036899, "median_abs": 0.010423384629534682, "p10": -0.030683430115245384, "p90": 0.017023654717232276}, "assign_stats_px": {"px": 49362113, "supported": 18983872, "fallback": 18527562, "skipped": 11850679}, "build_s": 55.9}
+fuse full 0/494 rep 3290/252646 0s
+fuse full 50/494 rep 90752/135102 8s
+fuse full 100/494 rep 15033/33434 13s
+fuse full 150/494 rep 693/70013 19s
+fuse full 200/494 rep 1127/122011 26s
+fuse full 250/494 rep 0/148389 30s
+fuse full 300/494 rep 5784/169047 35s
+fuse full 350/494 rep 4871/109625 40s
+fuse full 400/494 rep 0/118017 45s
+fuse full 450/494 rep 53463/86853 52s
+FUSE full {"made": "2026-12-03 15:11:05", "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c05pl_planes.py", "variant": "full", "inputs": {"c05b3r": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/inputs/fused_moge3br_vitg", "ffs": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba3/fused", "sam": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/sam_masks", "planes": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/planes_full.json", "cams": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/run/dump_ba/cams.npz", "excluded_testers": 0}, "n_kf": 494, "fill_share": 0.16612532879117312, "fill_share_c05b3r": 0.16612532879117312, "ffs_share": 0.3380135038673964, "F2_px": 42542969, "plane_assigned_F2_px": 7289331, "replaced_px": 7134562, "replaced_share_of_F2": 0.16770249391856032, "revert_violation_px": 53097, "revert_untestable_px": 101672, "empty_in_mask_px": 29085288, "empty_fillable_P2_px": 15958257, "replaced_rel_change_vs_moge": {"median": -0.004935813412163672, "median_abs": 0.010169372796908802, "p10": -0.028357007545359317, "p90": 0.016695558925846475}, "assign_stats_px": {"px": 49362113, "supported": 30145429, "fallback": 7382005, "skipped": 11834679}, "build_s": 57.5}
+ALLDONE {"lift_s": 10.618654489517212, "fit_chk_s": 6.2, "fit_nl_s": 7.2, "fit_full_s": 10.6, "check_s": 20.2, "planarity_s": 2.8, "fuse_nl_s": 56.0, "fuse_full_s": 57.7, "total_s": 171.6}
