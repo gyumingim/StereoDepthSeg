@@ -1,0 +1,41 @@
+{
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/realism/r_c05pl_sam.py",
+ "made": "2026-12-03 17:25:01",
+ "mode": "image (per frame, no tracking)",
+ "ckpt": "/home/system/scanner/models_dc/sam3.1/sam3.1_multiplex.pt",
+ "thr": 0.4,
+ "prompts": [
+  "shelf",
+  "cabinet",
+  "bookshelf",
+  "locker",
+  "desk",
+  "table",
+  "box",
+  "refrigerator",
+  "whiteboard",
+  "monitor",
+  "chair"
+ ],
+ "n_kf": 494,
+ "img_dir": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/run/dump_ba/img",
+ "load_s": 14.5,
+ "total_s": 366.2,
+ "sec_per_frame": 0.713,
+ "n_inst_this_run": {
+  "shelf": 3801,
+  "cabinet": 409,
+  "bookshelf": 22,
+  "locker": 0,
+  "desk": 1107,
+  "table": 954,
+  "box": 10891,
+  "refrigerator": 38,
+  "whiteboard": 6,
+  "monitor": 292,
+  "chair": 451
+ },
+ "peak_alloc_GB": 4.04,
+ "torch": "2.11.0+cu128",
+ "autocast": "bf16"
+}

@@ -13,6 +13,9 @@ V2 = H0 / "StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2"
 DUMP = V2 / "ba_partners2/run/dump_ba"
 OUT = H0 / "StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/sam_masks"
 PROMPTS = ["floor", "wall", "ceiling", "door"]; THR = 0.5
+# 12-03 P2 fix: SAM_PROMPTS="a,b,..." SAM_THR=0.4 SAM_OUT=<dir> (furniture masks); unset = planar run as before
+if os.environ.get("SAM_PROMPTS"):
+    PROMPTS = os.environ["SAM_PROMPTS"].split(","); THR = float(os.environ.get("SAM_THR", "0.4")); OUT = Path(os.environ["SAM_OUT"])
 
 
 def main():
