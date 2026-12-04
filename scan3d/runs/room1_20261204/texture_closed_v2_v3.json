@@ -1,0 +1,1050 @@
+{
+ "made": "2026-12-04 13:14:50",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/room1/r1_inpaint.py",
+ "inputs": [
+  "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/room1_20261204/tex_closed_v2_bleedfix",
+  "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/room1_20261204/surfaces_closed_v2.npz",
+  "/home/system/scanner/models_dc/objectclear/ObjectClear"
+ ],
+ "license": "ObjectClear: NTU S-Lab License 1.0 (non-commercial research only) -> research use only",
+ "params": {
+  "tile": 512,
+  "stride": 384,
+  "hmax_tile": 0.6,
+  "hmax_surf": 0.85,
+  "min_w": 256,
+  "passes": 3,
+  "dil": 4,
+  "steps": 20,
+  "guidance": 2.5,
+  "fp16": true
+ },
+ "area_weighted": {
+  "hole_before": 0.7502,
+  "hole_dilated": 0.782,
+  "objectclear": 0.1814,
+  "fallback": 0.6006,
+  "hole_after": 0.0
+ },
+ "area_weighted_hole_share": 0.0,
+ "surfaces": [
+  {
+   "id": 0,
+   "type": "floor",
+   "source": "footprint",
+   "area_m2": 53.49,
+   "method": "objectclear",
+   "tex_wh": [
+    1908,
+    1440
+   ],
+   "hole_share_before": 0.6643,
+   "hole_share_dilated": 0.7083,
+   "filled_objectclear": 0.2328,
+   "filled_fallback": 0.4755,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 7,
+   "tiles": [
+    {
+     "p": 0,
+     "y": 0,
+     "x": 0,
+     "frac": 0.78,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 384,
+     "frac": 0.76,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 768,
+     "frac": 0.6,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 1152,
+     "frac": 0.66,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 1396,
+     "frac": 0.73,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 384,
+     "x": 0,
+     "frac": 0.45,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 384,
+     "x": 384,
+     "frac": 0.74,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 384,
+     "x": 768,
+     "frac": 0.82,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 384,
+     "x": 1152,
+     "frac": 0.73,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 384,
+     "x": 1396,
+     "frac": 0.69,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 768,
+     "x": 0,
+     "frac": 0.37,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 768,
+     "x": 384,
+     "frac": 0.32,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 768,
+     "x": 768,
+     "frac": 0.9,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 768,
+     "x": 1152,
+     "frac": 0.92,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 768,
+     "x": 1396,
+     "frac": 0.79,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 928,
+     "x": 0,
+     "frac": 0.33,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 928,
+     "x": 384,
+     "frac": 0.3,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 928,
+     "x": 768,
+     "frac": 0.87,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 928,
+     "x": 1152,
+     "frac": 0.98,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 928,
+     "x": 1396,
+     "frac": 0.93,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 0,
+     "frac": 0.71,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 384,
+     "frac": 0.74,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 768,
+     "frac": 0.6,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 1152,
+     "frac": 0.66,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 1396,
+     "frac": 0.73,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 384,
+     "x": 384,
+     "frac": 0.5,
+     "run": true
+    },
+    {
+     "p": 1,
+     "y": 384,
+     "x": 768,
+     "frac": 0.76,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 384,
+     "x": 1152,
+     "frac": 0.73,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 384,
+     "x": 1396,
+     "frac": 0.69,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 768,
+     "x": 768,
+     "frac": 0.74,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 768,
+     "x": 1152,
+     "frac": 0.92,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 768,
+     "x": 1396,
+     "frac": 0.79,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 928,
+     "x": 768,
+     "frac": 0.73,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 928,
+     "x": 1152,
+     "frac": 0.98,
+     "run": false
+    },
+    {
+     "p": 1,
+     "y": 928,
+     "x": 1396,
+     "frac": 0.93,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 0,
+     "x": 0,
+     "frac": 0.71,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 0,
+     "x": 384,
+     "frac": 0.61,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 0,
+     "x": 768,
+     "frac": 0.57,
+     "run": true
+    },
+    {
+     "p": 2,
+     "y": 0,
+     "x": 1152,
+     "frac": 0.66,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 0,
+     "x": 1396,
+     "frac": 0.73,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 384,
+     "x": 768,
+     "frac": 0.6,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 384,
+     "x": 1152,
+     "frac": 0.73,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 384,
+     "x": 1396,
+     "frac": 0.69,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 768,
+     "x": 768,
+     "frac": 0.74,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 768,
+     "x": 1152,
+     "frac": 0.92,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 768,
+     "x": 1396,
+     "frac": 0.79,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 928,
+     "x": 768,
+     "frac": 0.73,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 928,
+     "x": 1152,
+     "frac": 0.98,
+     "run": false
+    },
+    {
+     "p": 2,
+     "y": 928,
+     "x": 1396,
+     "frac": 0.93,
+     "run": false
+    }
+   ],
+   "ref": "own",
+   "noise_std": 6.8,
+   "sec": 39.9,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 1,
+   "type": "ceiling",
+   "source": "footprint lifted to ceiling plane",
+   "area_m2": 53.49,
+   "method": "fallback",
+   "tex_wh": [
+    1908,
+    1440
+   ],
+   "hole_share_before": 0.9008,
+   "hole_share_dilated": 0.9078,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.9078,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 3.72,
+   "sec": 0.7,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 2,
+   "type": "wall",
+   "source": "merged line",
+   "area_m2": 5.41,
+   "method": "objectclear",
+   "tex_wh": [
+    400,
+    700
+   ],
+   "hole_share_before": 0.3861,
+   "hole_share_dilated": 0.5033,
+   "filled_objectclear": 0.5033,
+   "filled_fallback": 0.0,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 2,
+   "tiles": [
+    {
+     "p": 0,
+     "y": 0,
+     "x": 0,
+     "frac": 0.51,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 0,
+     "frac": 0.37,
+     "run": true
+    }
+   ],
+   "ref": "own",
+   "noise_std": 13.43,
+   "sec": 7.1,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 3,
+   "type": "wall",
+   "source": "merged line",
+   "area_m2": 7.2,
+   "method": "objectclear",
+   "tex_wh": [
+    540,
+    700
+   ],
+   "hole_share_before": 0.2885,
+   "hole_share_dilated": 0.3367,
+   "filled_objectclear": 0.3367,
+   "filled_fallback": 0.0,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 4,
+   "tiles": [
+    {
+     "p": 0,
+     "y": 0,
+     "x": 0,
+     "frac": 0.32,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 28,
+     "frac": 0.3,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 0,
+     "frac": 0.17,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 28,
+     "frac": 0.17,
+     "run": true
+    }
+   ],
+   "ref": "own",
+   "noise_std": 13.79,
+   "sec": 14.1,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 4,
+   "type": "wall",
+   "source": "merged line",
+   "area_m2": 1.36,
+   "method": "fallback",
+   "tex_wh": [
+    100,
+    700
+   ],
+   "hole_share_before": 0.9311,
+   "hole_share_dilated": 0.9749,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.9749,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 14.86,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 5,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.36,
+   "method": "fallback",
+   "tex_wh": [
+    100,
+    700
+   ],
+   "hole_share_before": 0.9692,
+   "hole_share_dilated": 0.9844,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.9844,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 3.47,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 6,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.37,
+   "method": "fallback",
+   "tex_wh": [
+    100,
+    700
+   ],
+   "hole_share_before": 0.6934,
+   "hole_share_dilated": 0.7329,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.7329,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 12.84,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 7,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.42,
+   "method": "fallback",
+   "tex_wh": [
+    104,
+    700
+   ],
+   "hole_share_before": 0.7555,
+   "hole_share_dilated": 0.7988,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.7988,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 8.26,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 8,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.42,
+   "method": "fallback",
+   "tex_wh": [
+    104,
+    700
+   ],
+   "hole_share_before": 0.7788,
+   "hole_share_dilated": 0.7959,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.7959,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 4.95,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 9,
+   "type": "wall",
+   "source": "merged line",
+   "area_m2": 7.13,
+   "method": "fallback",
+   "tex_wh": [
+    540,
+    700
+   ],
+   "hole_share_before": 0.8871,
+   "hole_share_dilated": 0.9184,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.9184,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 13.25,
+   "sec": 0.1,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 10,
+   "type": "wall",
+   "source": "user hint",
+   "area_m2": 8.08,
+   "method": "fallback",
+   "tex_wh": [
+    600,
+    700
+   ],
+   "hole_share_before": 1.0,
+   "hole_share_dilated": 1.0,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 1.0,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "all seen wall",
+   "noise_std": null,
+   "sec": 0.1,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 11,
+   "type": "wall",
+   "source": "merged line",
+   "area_m2": 1.38,
+   "method": "fallback",
+   "tex_wh": [
+    104,
+    700
+   ],
+   "hole_share_before": 0.5,
+   "hole_share_dilated": 0.6163,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.6163,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 11.35,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 12,
+   "type": "wall",
+   "source": "merged line",
+   "area_m2": 22.59,
+   "method": "objectclear",
+   "tex_wh": [
+    1716,
+    700
+   ],
+   "hole_share_before": 0.5582,
+   "hole_share_dilated": 0.6083,
+   "filled_objectclear": 0.6083,
+   "filled_fallback": 0.0,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 10,
+   "tiles": [
+    {
+     "p": 0,
+     "y": 0,
+     "x": 0,
+     "frac": 0.64,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 384,
+     "frac": 0.7,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 768,
+     "frac": 0.66,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 1152,
+     "frac": 0.38,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 0,
+     "x": 1204,
+     "frac": 0.39,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 0,
+     "frac": 0.57,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 384,
+     "frac": 0.66,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 768,
+     "frac": 0.5,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 1152,
+     "frac": 0.12,
+     "run": true
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 1204,
+     "frac": 0.12,
+     "run": true
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 0,
+     "frac": 0.29,
+     "run": true
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 384,
+     "frac": 0.52,
+     "run": true
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 768,
+     "frac": 0.27,
+     "run": true
+    },
+    {
+     "p": 1,
+     "y": 188,
+     "x": 384,
+     "frac": 0.37,
+     "run": true
+    }
+   ],
+   "ref": "own",
+   "noise_std": 11.02,
+   "sec": 35.3,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 13,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.13,
+   "method": "fallback",
+   "tex_wh": [
+    84,
+    700
+   ],
+   "hole_share_before": 0.4698,
+   "hole_share_dilated": 0.5659,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.5659,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 10.45,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 14,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 0.96,
+   "method": "fallback",
+   "tex_wh": [
+    72,
+    700
+   ],
+   "hole_share_before": 1.0,
+   "hole_share_dilated": 1.0,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 1.0,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "all seen wall",
+   "noise_std": null,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 15,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 0.96,
+   "method": "fallback",
+   "tex_wh": [
+    72,
+    700
+   ],
+   "hole_share_before": 0.5085,
+   "hole_share_dilated": 0.5959,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.5959,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 12.53,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 16,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.14,
+   "method": "fallback",
+   "tex_wh": [
+    84,
+    700
+   ],
+   "hole_share_before": 0.9462,
+   "hole_share_dilated": 0.9831,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.9831,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 2.27,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 17,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.69,
+   "method": "fallback",
+   "tex_wh": [
+    124,
+    700
+   ],
+   "hole_share_before": 0.9683,
+   "hole_share_dilated": 0.9853,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.9853,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 2.35,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 18,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.37,
+   "method": "fallback",
+   "tex_wh": [
+    100,
+    700
+   ],
+   "hole_share_before": 0.723,
+   "hole_share_dilated": 0.8499,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.8499,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 14.82,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 19,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 5.48,
+   "method": "objectclear",
+   "tex_wh": [
+    400,
+    700
+   ],
+   "hole_share_before": 0.6388,
+   "hole_share_dilated": 0.6802,
+   "filled_objectclear": 0.6802,
+   "filled_fallback": 0.0,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 2,
+   "tiles": [
+    {
+     "p": 0,
+     "y": 0,
+     "x": 0,
+     "frac": 0.66,
+     "run": false
+    },
+    {
+     "p": 0,
+     "y": 188,
+     "x": 0,
+     "frac": 0.53,
+     "run": true
+    },
+    {
+     "p": 1,
+     "y": 0,
+     "x": 0,
+     "frac": 0.35,
+     "run": true
+    }
+   ],
+   "ref": "own",
+   "noise_std": 8.57,
+   "sec": 7.1,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 20,
+   "type": "wall",
+   "source": "user hint",
+   "area_m2": 13.55,
+   "method": "fallback",
+   "tex_wh": [
+    996,
+    700
+   ],
+   "hole_share_before": 1.0,
+   "hole_share_dilated": 1.0,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 1.0,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "all seen wall",
+   "noise_std": null,
+   "sec": 0.1,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  },
+  {
+   "id": 21,
+   "type": "wall",
+   "source": "closure (floor extent, no wall seen)",
+   "area_m2": 1.37,
+   "method": "fallback",
+   "tex_wh": [
+    100,
+    700
+   ],
+   "hole_share_before": 0.744,
+   "hole_share_dilated": 0.7709,
+   "filled_objectclear": 0.0,
+   "filled_fallback": 0.7709,
+   "hole_share_after": 0.0,
+   "n_tiles_run": 0,
+   "tiles": [],
+   "ref": "own",
+   "noise_std": 6.17,
+   "sec": 0.0,
+   "seen_share": 1.0,
+   "hole_share": 0.0
+  }
+ ],
+ "glb": "/mnt/c/Users/a3162/scan3d_handoff/site/room1/shell_v3.glb",
+ "glb_mb": 1.0,
+ "runtime_s": 105.2
+}

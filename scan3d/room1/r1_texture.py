@@ -17,6 +17,12 @@ import numpy as np
 from r1_common import *  # noqa
 
 TAG = os.environ.get("SURF", ""); SFX = "_" + TAG if TAG else ""   # SURF=closed -> surfaces_closed.*, tex_closed/, texture_closed.json
+# 2026-12-04 pm: BLEED=1 -> stricter bleed rule (a pixel paints a surface only if (a) FFS depth exists and |Z - plane z| <= 4 cm (fixed) and outside
+#   furniture masks dilated 5 px, or (b) no FFS depth AND SAM planar group matches AND outside furniture/person masks dilated 10 px AND no FFS
+#   depth > 5 cm in front of the plane within +-4 px). OTAG=v3 -> writes tex<SFX>_<OTAG>/, texture<SFX>_<OTAG>.json, site/room1/shell_<OTAG>.glb
+#   (shell.glb untouched).
+BLEED = os.environ.get("BLEED", "0") == "1"; OTAG = os.environ.get("OTAG", ""); OSFX = SFX + ("_" + OTAG if OTAG else "")
+TOL_A = 0.04; FRONT = 0.05; OBJ_DIL_B = 10
 TEX_M = 0.005; MAXSIDE = 4096; HOLE_RGB = (176, 128, 184)
 GID = {"floor": 1, "wall": 2, "door": 2, "ceiling": 3}
 
@@ -31,6 +37,8 @@ def load_views(kf, H, W, hold):
         grp = np.zeros_like(cls); grp[cls == 1] = 1; grp[(cls == 2) | (cls == 4)] = 2; grp[cls == 3] = 3
         V[ci] = dict(rgb=bgr[..., ::-1].copy(), Z=np.where(mt, Z, 0).astype(np.float32), obj=object_union(i, H, W, dil=5), grp=grp,
                      sharp=float(cv2.Laplacian(g, cv2.CV_64F).var()))
+        if BLEED:
+            V[ci]["obj10"] = object_union(i, H, W, dil=OBJ_DIL_B)
     med = np.median([v["sharp"] for v in V.values()])
     for v in V.values():
         v["sk"] = float(np.clip(v["sharp"] / med, 0.5, 1.5))
@@ -72,8 +80,19 @@ def texture_surface(k, Sf, typ, V, T, K, W, H, vm):
             continue
         xi = np.round(x[idx]).astype(np.int64); yi = np.round(y[idx]).astype(np.int64); zz = z[idx]
         good = vm[yi, xi] & ~v["obj"][yi, xi]
-        Zp = v["Z"][yi, xi]; has = Zp > 0; tol = np.maximum(0.04, 0.03 * zz)
-        good &= np.where(has, np.abs(Zp - zz) <= tol, v["grp"][yi, xi] == g)
+        Zp = v["Z"][yi, xi]; has = Zp > 0
+        if BLEED:
+            # plane depth per (half-res) pixel; FFS depth > 5 cm in front of it = something real in front; dilate +-2 half-res px (+-4 px)
+            Zh = v["Z"][::2, ::2]; hh, ww = Zh.shape
+            yy, xx = np.mgrid[0:hh, 0:ww]; dcam = np.stack([(2 * xx - K[0, 2]) / K[0, 0], (2 * yy - K[1, 2]) / K[1, 1], np.ones_like(xx, float)], -1)
+            den = dcam.reshape(-1, 3) @ (Tc[:3, :3].T @ n); zpl = (-(C @ n + o) / np.where(np.abs(den) > 1e-9, den, -1e-9)).reshape(hh, ww)
+            front = (Zh > 0) & (zpl > 0) & (Zh < zpl - FRONT)
+            front = cv2.dilate(front.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+            ruleb = (v["grp"][yi, xi] == g) & ~v["obj10"][yi, xi] & ~front[np.minimum(yi // 2, hh - 1), np.minimum(xi // 2, ww - 1)]
+            good &= np.where(has, np.abs(Zp - zz) <= TOL_A, ruleb)
+        else:
+            tol = np.maximum(0.04, 0.03 * zz)
+            good &= np.where(has, np.abs(Zp - zz) <= tol, v["grp"][yi, xi] == g)
         idx = idx[good]
         if not len(idx):
             continue
@@ -128,7 +147,7 @@ def write_glb_tex(path, prims):
 def main():
     t0 = time.time(); Sf = np.load(OUT / f"surfaces{SFX}.npz"); info = json.loads((OUT / f"surfaces{SFX}.json").read_text())
     kf, T, K, W, H, vm = cams(); hold = hold_set(); V = load_views(kf, H, W, hold); t_load = time.time() - t0
-    TD = OUT / f"tex{SFX}"; TD.mkdir(exist_ok=True); prims = []; rows = []
+    TD = OUT / f"tex{OSFX}"; TD.mkdir(exist_ok=True); prims = []; rows = []
     for r in info["surfaces"]:
         k = r["id"]; t1 = time.time()
         rgba, vis, st = texture_surface(k, Sf, r["type"], {} if r.get("source") == "user hint" else V, T, K, W, H, vm)   # user-hint walls: forced never-seen
@@ -141,15 +160,16 @@ def main():
             prims.append((V3, UV, F, jpg.tobytes(), f"s{k:02d}_{r['type']}"))
         st.update(area_m2=r["area_m2"], sec=round(time.time() - t1, 1)); rows.append(st); print(st, flush=True)
     (SITE / "room1").mkdir(exist_ok=True)
-    if TAG and not (SITE / "room1" / "shell_v0.glb").exists():   # keep the pre-closure shell
+    if TAG and not OTAG and not (SITE / "room1" / "shell_v0.glb").exists():   # keep the pre-closure shell
         shutil.copy2(SITE / "room1" / "shell.glb", SITE / "room1" / "shell_v0.glb")
-    write_glb_tex(SITE / "room1" / "shell.glb", prims)
+    GLB = SITE / "room1" / (f"shell_{OTAG}.glb" if OTAG else "shell.glb")
+    write_glb_tex(GLB, prims)
     A = np.array([r["area_m2"] for r in rows]); hs = np.array([r["hole_share"] for r in rows])
     res = dict(made=time.strftime("%F %T"), script=__file__, inputs=[str(OUT / f"surfaces{SFX}.npz"), str(DUMP / "img"), str(FFS), str(SAM_FURN), str(SAM_EXTRA)],
                held_out_views=sorted(hold), n_views_used=len(V), texel_m=TEX_M, area_weighted_hole_share=round(float((A * hs).sum() / A.sum()), 4),
-               surfaces=rows, glb=str(SITE / "room1" / "shell.glb"), glb_mb=round((SITE / "room1" / "shell.glb").stat().st_size / 1e6, 1),
+               surfaces=rows, glb=str(GLB), glb_mb=round(GLB.stat().st_size / 1e6, 1), bleed_rule=BLEED,
                load_s=round(t_load, 1), runtime_s=round(time.time() - t0, 1))
-    jdump(res, OUT / f"texture{SFX}.json"); print("DONE hole share (area-weighted)", res["area_weighted_hole_share"], res["glb_mb"], "MB", res["runtime_s"], "s", flush=True)
+    jdump(res, OUT / f"texture{OSFX}.json"); print("DONE hole share (area-weighted)", res["area_weighted_hole_share"], res["glb_mb"], "MB", res["runtime_s"], "s", flush=True)
 
 
 if __name__ == "__main__":

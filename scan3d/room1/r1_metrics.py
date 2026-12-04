@@ -20,7 +20,8 @@ import trimesh
 from r1_common import *  # noqa
 
 C05 = SITE / "c05pl" / "c05pl_tex.glb"
-TAG = os.environ.get("SURF", ""); SFX = "_" + TAG if TAG else ""   # SURF=closed -> closed shell
+TAG = os.environ.get("SURF", ""); SFX = "_" + TAG if TAG else ""
+TSFX = SFX + ("_" + os.environ["OTAG"] if os.environ.get("OTAG") else "")   # texture / output version (e.g. OTAG=v3 -> tex_closed_v2_v3)   # SURF=closed -> closed shell
 
 
 def load_c05():
@@ -40,7 +41,7 @@ def ray_scene(V, F):
 
 def main():
     t0 = time.time(); Sf = np.load(OUT / f"surfaces{SFX}.npz"); info = json.loads((OUT / f"surfaces{SFX}.json").read_text())
-    tex = json.loads((OUT / f"texture{SFX}.json").read_text())
+    tex = json.loads((OUT / f"texture{TSFX}.json").read_text())
     Vc, Fc, uvc, imgc = load_c05(); scC = ray_scene(Vc, Fc); print("c05pl mesh", Vc.shape, Fc.shape, imgc.shape, f"{time.time() - t0:.0f}s", flush=True)
     cell = float(Sf["cell"]); rows = []; cov_num = cov_den = 0; fl_in = fl_n = 0; cs_num = []; cs_den = []
     for r in info["surfaces"]:
@@ -48,7 +49,7 @@ def main():
         rr, cc = np.nonzero(m[::2, ::2]); rr, cc = rr * 2, cc * 2   # 4 cm samples
         X = p0 + (u0 + (cc + 0.5) * cell)[:, None] * t1 + (v0 + (rr + 0.5) * cell)[:, None] * t2
         d = scC.compute_distance(o3d.core.Tensor(X.astype(np.float32))).numpy(); cov = float((d < 0.05).mean())
-        al = cv2.imread(str(OUT / f"tex{SFX}" / f"s{k:02d}_rgba.png"), cv2.IMREAD_UNCHANGED)[..., 3]; fct = al.shape[0] // m.shape[0]
+        al = cv2.imread(str(OUT / f"tex{TSFX}" / f"s{k:02d}_rgba.png"), cv2.IMREAD_UNCHANGED)[..., 3]; fct = al.shape[0] // m.shape[0]
         seen = al[np.minimum(rr * fct + fct // 2, al.shape[0] - 1), np.minimum(cc * fct + fct // 2, al.shape[1] - 1)] > 0
         cov_seen = float((d[seen] < 0.05).mean()) if seen.any() else None; cs_num.append((d[seen] < 0.05).sum()); cs_den.append(seen.sum())
         # flatness of c05pl vertices inside this polygon
@@ -69,7 +70,7 @@ def main():
         k = r["id"]; F = Sf[f"s{k}_F"]
         if not len(F):
             continue
-        V2 = Sf[f"s{k}_V2"]; nv, nu = Sf[f"s{k}_mask"].shape; rgba = cv2.cvtColor(cv2.imread(str(OUT / f"tex{SFX}" / f"s{k:02d}_rgba.png"), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
+        V2 = Sf[f"s{k}_V2"]; nv, nu = Sf[f"s{k}_mask"].shape; rgba = cv2.cvtColor(cv2.imread(str(OUT / f"tex{TSFX}" / f"s{k:02d}_rgba.png"), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
         Vs.append(Sf[f"s{k}_V"]); Fs.append(F + off); UVs.append(np.stack([V2[:, 0] / nu, V2[:, 1] / nv], 1)); off += len(V2)
         prim += [len(texs)] * len(F); texs.append(rgba)
     Vsh = np.concatenate(Vs); Fsh = np.concatenate(Fs); UVsh = np.concatenate(UVs); prim = np.array(prim); scS = ray_scene(Vsh, Fsh)
@@ -106,7 +107,7 @@ def main():
         side = np.concatenate([photo, outs["c05pl"][0], outs["shell"][0]], 1).copy()
         for xo, t in ((0, "photo (held out)"), (W, "c05pl TSDF mesh"), (2 * W, "room1 plane shell")):
             cv2.putText(side, t, (xo + 10, 28), 0, 0.8, (0, 0, 0), 4); cv2.putText(side, t, (xo + 10, 28), 0, 0.8, (255, 255, 255), 2)
-        cv2.imwrite(str(SITE / "room1" / f"render{SFX}_{i:05d}.jpg"), cv2.resize(side, None, fx=0.5, fy=0.5)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 85])
+        cv2.imwrite(str(SITE / "room1" / f"render{TSFX}_{i:05d}.jpg"), cv2.resize(side, None, fx=0.5, fy=0.5)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 85])
         print(per[-1], flush=True)
     agg = {}
     for name in ("c05pl", "shell"):
@@ -121,7 +122,7 @@ def main():
                per_surface=rows, render=dict(held_out_kfs=pick, per_view=per, mean=agg,
                                              note="c05pl_tex used these held-out photos for its texture (skip_held 0); the shell did not."),
                runtime_s=round(time.time() - t0, 1))
-    jdump(res, OUT / f"metrics{SFX}.json"); print("DONE", {k: v for k, v in res.items() if k not in ("per_surface", "render")}, agg, flush=True)
+    jdump(res, OUT / f"metrics{TSFX}.json"); print("DONE", {k: v for k, v in res.items() if k not in ("per_surface", "render")}, agg, flush=True)
 
 
 if __name__ == "__main__":
