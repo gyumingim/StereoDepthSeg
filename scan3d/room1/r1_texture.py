@@ -11,11 +11,12 @@
 Out: OUT/tex/*, OUT/texture.json, site/room1/shell.glb (unlit, one textured primitive per surface, BA2 world frame like c05pl_tex.glb).
   py.sh r1_texture.py
 """
-import json, time
+import json, os, shutil, time
 import cv2
 import numpy as np
 from r1_common import *  # noqa
 
+TAG = os.environ.get("SURF", ""); SFX = "_" + TAG if TAG else ""   # SURF=closed -> surfaces_closed.*, tex_closed/, texture_closed.json
 TEX_M = 0.005; MAXSIDE = 4096; HOLE_RGB = (176, 128, 184)
 GID = {"floor": 1, "wall": 2, "door": 2, "ceiling": 3}
 
@@ -125,28 +126,30 @@ def write_glb_tex(path, prims):
 
 
 def main():
-    t0 = time.time(); Sf = np.load(OUT / "surfaces.npz"); info = json.loads((OUT / "surfaces.json").read_text())
+    t0 = time.time(); Sf = np.load(OUT / f"surfaces{SFX}.npz"); info = json.loads((OUT / f"surfaces{SFX}.json").read_text())
     kf, T, K, W, H, vm = cams(); hold = hold_set(); V = load_views(kf, H, W, hold); t_load = time.time() - t0
-    (OUT / "tex").mkdir(exist_ok=True); prims = []; rows = []
+    TD = OUT / f"tex{SFX}"; TD.mkdir(exist_ok=True); prims = []; rows = []
     for r in info["surfaces"]:
         k = r["id"]; t1 = time.time()
         rgba, vis, st = texture_surface(k, Sf, r["type"], V, T, K, W, H, vm)
-        cv2.imwrite(str(OUT / "tex" / f"s{k:02d}_rgba.png"), cv2.cvtColor(rgba, cv2.COLOR_RGBA2BGRA))
+        cv2.imwrite(str(TD / f"s{k:02d}_rgba.png"), cv2.cvtColor(rgba, cv2.COLOR_RGBA2BGRA))
         ok, jpg = cv2.imencode(".jpg", vis[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])
-        cv2.imwrite(str(OUT / "tex" / f"s{k:02d}_vis.jpg"), vis[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])
+        cv2.imwrite(str(TD / f"s{k:02d}_vis.jpg"), vis[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])
         V3 = Sf[f"s{k}_V"]; V2 = Sf[f"s{k}_V2"]; F = Sf[f"s{k}_F"]; nv, nu = Sf[f"s{k}_mask"].shape
         UV = np.stack([V2[:, 0] / nu, V2[:, 1] / nv], 1)
         if len(F):
             prims.append((V3, UV, F, jpg.tobytes(), f"s{k:02d}_{r['type']}"))
         st.update(area_m2=r["area_m2"], sec=round(time.time() - t1, 1)); rows.append(st); print(st, flush=True)
     (SITE / "room1").mkdir(exist_ok=True)
+    if TAG and not (SITE / "room1" / "shell_v0.glb").exists():   # keep the pre-closure shell
+        shutil.copy2(SITE / "room1" / "shell.glb", SITE / "room1" / "shell_v0.glb")
     write_glb_tex(SITE / "room1" / "shell.glb", prims)
     A = np.array([r["area_m2"] for r in rows]); hs = np.array([r["hole_share"] for r in rows])
-    res = dict(made=time.strftime("%F %T"), script=__file__, inputs=[str(OUT / "surfaces.npz"), str(DUMP / "img"), str(FFS), str(SAM_FURN), str(SAM_EXTRA)],
+    res = dict(made=time.strftime("%F %T"), script=__file__, inputs=[str(OUT / f"surfaces{SFX}.npz"), str(DUMP / "img"), str(FFS), str(SAM_FURN), str(SAM_EXTRA)],
                held_out_views=sorted(hold), n_views_used=len(V), texel_m=TEX_M, area_weighted_hole_share=round(float((A * hs).sum() / A.sum()), 4),
                surfaces=rows, glb=str(SITE / "room1" / "shell.glb"), glb_mb=round((SITE / "room1" / "shell.glb").stat().st_size / 1e6, 1),
                load_s=round(t_load, 1), runtime_s=round(time.time() - t0, 1))
-    jdump(res, OUT / "texture.json"); print("DONE hole share (area-weighted)", res["area_weighted_hole_share"], res["glb_mb"], "MB", res["runtime_s"], "s", flush=True)
+    jdump(res, OUT / f"texture{SFX}.json"); print("DONE hole share (area-weighted)", res["area_weighted_hole_share"], res["glb_mb"], "MB", res["runtime_s"], "s", flush=True)
 
 
 if __name__ == "__main__":

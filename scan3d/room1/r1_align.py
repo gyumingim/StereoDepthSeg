@@ -6,6 +6,8 @@
           s * v_local @ R(q) + t); 3 other conventions are tried and used only if their projected-mesh mask IoU is > 0.15 higher (logged).
   fit   : robust similarity ICP (Umeyama, 40 it): measured points (FFS of all the object's views, 1 cm voxels) -> nearest of 60k mesh surface
           samples; pairs trimmed to the best 80 % and < max(3 x median, 2 cm); scale step clamped to x0.8..1.25 per iteration.
+  check : silhouette IoU (vertex splat, under-estimates) of the fitted mesh vs the SAM mask in the best view; 'suspect' if it fell below
+          0.6 x the initial IoU (one-sided point->mesh error cannot see a mesh that grew too big).
   error : median / p90 exact point-to-mesh distance (open3d RaycastingScene) of the measured points; reject if median > 5 cm (kept listed).
 Out: OUT/align.json, site/room1/objects/obj_XXX.glb (SAM 3D textured GLB, texture downsized to 512 px), site/room1/scene.json.
   sam3d_env/bin/python r1_align.py
@@ -115,10 +117,13 @@ def main():
             sc.add_triangles(o3d.core.Tensor(Vw), o3d.core.Tensor(np.asarray(tm.faces, np.uint32)))
             return sc.compute_distance(o3d.core.Tensor(Pm.astype(np.float32))).numpy()
         d0 = p2m(M_init); d1 = p2m(Mcur)
+        pmf, _ = proj_mask(apply(Mcur, Vg), Tc, K, W, H); iou1 = float((pmf & mask).sum() / max(1, (pmf | mask).sum()))
+        pmi, _ = proj_mask(apply(M_init, Vg), Tc, K, W, H); iou_i = float((pmi & mask).sum() / max(1, (pmi | mask).sum()))
         s_tot = float(np.cbrt(abs(np.linalg.det(Mcur[:3, :3])))); s_init = float(np.cbrt(abs(np.linalg.det(M_init[:3, :3]))))
         ext = (apply(Mcur, Vg).max(0) - apply(Mcur, Vg).min(0))
         med = float(np.median(d1) * 100)
-        row.update(conv=conv, init_mask_iou=round(float(iou0), 3), ious=ious, depth_ratio=round(r, 3), n_meas=int(len(Pm)),
+        row.update(conv=conv, init_mask_iou=round(float(iou0), 3), ious=ious, final_mask_iou=round(iou1, 3),
+                   suspect=bool(iou1 < 0.6 * iou_i), depth_ratio=round(r, 3), n_meas=int(len(Pm)),
                    init_med_cm=round(float(np.median(d0) * 100), 2), fit_med_cm=round(med, 2), fit_p90_cm=round(float(np.percentile(d1, 90) * 100), 2),
                    within_2cm=round(float((d1 < 0.02).mean()), 3), scale_sam3d=round(s0, 4), scale_init=round(s_init, 4), scale_final=round(s_tot, 4),
                    icp_scale_factor=round(s_tot / s_init, 3), icp_iters=len(hist), mesh_extent_m=np.round(ext, 3).tolist(),
@@ -133,7 +138,7 @@ def main():
             except Exception:
                 pass
         fn = f"obj_{oid:03d}.glb"; g.export(dst / fn)
-        scene.append(dict(id=oid, file=f"objects/{fn}", label=o["g"], status=row["status"], fit_med_cm=row["fit_med_cm"],
+        scene.append(dict(id=oid, file=f"objects/{fn}", label=o["g"], status=row["status"], fit_med_cm=row["fit_med_cm"], suspect=row["suspect"],
                           M_world_from_glb_rowmajor=np.round(Mcur, 6).tolist(), size_m=np.round(ext, 3).tolist(), n_views=o["n_views"], kf=res["kf"]))
         rows.append(row); print(row, flush=True)
     ok = [r for r in rows if r.get("status") == "ok"]
@@ -141,6 +146,7 @@ def main():
                 n_failed=sum(1 for r in rows if r.get("status") == "SAM 3D failed"),
                 fit_med_cm_median_all=round(float(np.median([r["fit_med_cm"] for r in rows if "fit_med_cm" in r])), 2) if rows else None,
                 fit_med_cm_median_ok=round(float(np.median([r["fit_med_cm"] for r in ok])), 2) if ok else None,
+                n_suspect=sum(1 for r in rows if r.get("suspect")),
                 conv_counts={c: sum(1 for r in rows if r.get("conv") == c) for c in ("A,R", "A,R^T", "I,R", "I,R^T")})
     jdump(dict(made=time.strftime("%F %T"), script=__file__, inputs=[str(OUT / "s3d_out"), str(OUT / "objects")], reject_cm=REJECT_CM, summary=summ,
                objects=rows, runtime_s=round(time.time() - t0, 1)), OUT / ("align.json" if not only else "align_test.json"))
