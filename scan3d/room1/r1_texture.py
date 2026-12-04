@@ -131,7 +131,7 @@ def main():
     TD = OUT / f"tex{SFX}"; TD.mkdir(exist_ok=True); prims = []; rows = []
     for r in info["surfaces"]:
         k = r["id"]; t1 = time.time()
-        rgba, vis, st = texture_surface(k, Sf, r["type"], V, T, K, W, H, vm)
+        rgba, vis, st = texture_surface(k, Sf, r["type"], {} if r.get("source") == "user hint" else V, T, K, W, H, vm)   # user-hint walls: forced never-seen
         cv2.imwrite(str(TD / f"s{k:02d}_rgba.png"), cv2.cvtColor(rgba, cv2.COLOR_RGBA2BGRA))
         ok, jpg = cv2.imencode(".jpg", vis[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])
         cv2.imwrite(str(TD / f"s{k:02d}_vis.jpg"), vis[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])

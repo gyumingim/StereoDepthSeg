@@ -8,6 +8,7 @@ from r1_common import OUT, SITE
 J = lambda n: json.loads((OUT / n).read_text()) if (OUT / n).exists() else None
 segs, surf, tex, met, objs, al = J("segs.json"), J("surfaces.json"), J("texture.json"), J("metrics.json"), J("objects.json"), J("align.json")
 lay, texc, metc = J("surfaces_closed.json"), J("texture_closed.json"), J("metrics_closed.json")
+lay2, texc2, metc2 = J("surfaces_closed_v2.json"), J("texture_closed_v2.json"), J("metrics_closed_v2.json")
 sam_extra = json.loads((OUT / "sam_extra" / "stats.json").read_text())
 s3d = json.loads((OUT / "s3d_out" / "stats_gaussian_mesh_fp32_ds1_tex.json").read_text()) if (OUT / "s3d_out" / "stats_gaussian_mesh_fp32_ds1_tex.json").exists() else None
 TYPE_KO = {"floor": "바닥", "wall": "벽", "door": "문", "ceiling": "천장"}
@@ -38,10 +39,13 @@ wp = surf["wall_px_by_source"]; fb = surf["fallback"]
 renders = sorted(p.name for p in (SITE / "room1").glob("render_0*.jpg"))
 rv = met["render"]["mean"]
 bytype = surf["totals"]["by_type"]
-rvc = metc["render"]["mean"]
+rvc = metc["render"]["mean"]; rv2 = metc2["render"]["mean"]; uh = lay2["user_hint"]
+seen2 = sum(1 for r in lay2["surfaces"] if r["type"] == "wall" and r["source"] == "merged line"); hint2 = sum(1 for r in lay2["surfaces"] if r["type"] == "wall" and r["source"] == "user hint")
 seen_walls = sum(1 for r in lay["surfaces"] if r["type"] == "wall" and r["source"] == "merged line")
 conclusion = f"""
-<li><b>닫힌 방 (A2, 지금 3D 보기의 기본):</b> 벽 조각 {lay['walls_before']}개(문 포함) → 맨해튼 방향(주 방향 {lay['dominant_dir_deg']}°)으로 맞추고 8 cm 안 평행선 합침 → 선 {lay['n_merged_lines']}개 → 바닥 윤곽(닫힌 다각형) 벽 {lay['walls_after']}개. 그중 실제로 본 벽 선에서 온 것 {seen_walls}개, 나머지 {lay['walls_after'] - seen_walls}개는 벽을 못 본 쪽을 바닥 범위(0.5 m 계단)로 닫은 것. 윤곽 넓이 {lay['footprint_area_m2']:.1f} m², 크기 {lay['footprint_extent_m'][0]:.1f} × {lay['footprint_extent_m'][1]:.1f} m, 천장 높이 약 2.6~2.7 m (바닥·천장 평면이 0.9° 기울어 위치마다 다름; 천장 평면은 한 구석 5 m² 에서만 측정 → 나머지는 연장, 추정). 닫힌 껍데기 텍스처 구멍 {texc['area_weighted_hole_share'] * 100:.0f}% (벽을 천장까지 올리고 가구 밑 바닥까지 넣어서 늘어남), 빼 둔 사진 색 비율 {rvc['shell']['coverage_mean'] * 100:.0f}%, PSNR {rvc['shell']['psnr_common_mean']:.1f} dB.</li>
+<li><b>사용자 수정 반영 v2 (지금 3D 보기의 기본, shell.glb):</b> 긴 쪽 왼편의 닫는 벽은 실제 벽이 아니라 열린 곳 → 사용자가 그린 파란 길(긴 쪽 윗벽 선을 그대로 늘린 벽 + 작은 쪽 바깥 선으로 내려오는 벽)로 바꿈 (기록: layout_hint_user.json). 방이 하나로 이어짐: 윤곽 {lay2['footprint_area_m2']:.1f} m² (v1 {lay['footprint_area_m2']:.1f} m²), 축 방향 크기 {lay2['footprint_extent_m'][0]:.1f} × {lay2['footprint_extent_m'][1]:.1f} m, 벽 {lay2['walls_after']}개 (본 벽 선 {seen2}, 사용자 힌트 {hint2} — 사진 근거 없음이라 보라색, 나머지 {lay2['walls_after'] - seen2 - hint2}개는 바닥 범위 계단). v1 벽 중 {len(uh['removed_v1_walls'])}개가 방 안쪽이 되어 뺌 (목록만: {uh['removed_v1_walls']}). 텍스처 구멍 {texc2['area_weighted_hole_share'] * 100:.0f}%, 빼 둔 사진 색 비율 {rv2['shell']['coverage_mean'] * 100:.0f}%, PSNR {rv2['shell']['psnr_common_mean']:.1f} dB (c05pl {rv2['c05pl']['psnr_common_mean']:.1f}).</li>
+<li><b>교훈:</b> 벽을 못 본 쪽을 벽으로 닫으면 틀림 — 바닥이 이어지는데 닫아 버렸음. 보지 못한 경계는 근거(본 벽 점)가 없으면 '모름'으로 두어야 함. 아직 남은 계단 모양 닫힘 벽 {lay2['walls_after'] - seen2 - hint2}개도 같은 종류 (근거 없음).</li>
+<li><b>닫힌 방 v1 (A2 자동, shell_v1.glb):</b> 벽 조각 {lay['walls_before']}개(문 포함) → 맨해튼 방향(주 방향 {lay['dominant_dir_deg']}°)으로 맞추고 8 cm 안 평행선 합침 → 선 {lay['n_merged_lines']}개 → 바닥 윤곽(닫힌 다각형) 벽 {lay['walls_after']}개. 그중 실제로 본 벽 선에서 온 것 {seen_walls}개, 나머지 {lay['walls_after'] - seen_walls}개는 벽을 못 본 쪽을 바닥 범위(0.5 m 계단)로 닫은 것. 윤곽 넓이 {lay['footprint_area_m2']:.1f} m², 크기 {lay['footprint_extent_m'][0]:.1f} × {lay['footprint_extent_m'][1]:.1f} m, 천장 높이 약 2.6~2.7 m (바닥·천장 평면이 0.9° 기울어 위치마다 다름; 천장 평면은 한 구석 5 m² 에서만 측정 → 나머지는 연장, 추정). 닫힌 껍데기 텍스처 구멍 {texc['area_weighted_hole_share'] * 100:.0f}% (벽을 천장까지 올리고 가구 밑 바닥까지 넣어서 늘어남), 빼 둔 사진 색 비율 {rvc['shell']['coverage_mean'] * 100:.0f}%, PSNR {rvc['shell']['psnr_common_mean']:.1f} dB.</li>
 <li><b>방 껍데기 v0 (닫기 전, shell_v0.glb):</b> 면 {surf['n_surfaces']}개 (바닥 {bytype['floor']}, 벽 {bytype['wall']}, 문 {bytype['door']}, 천장 {bytype['ceiling']}), 넓이 합 {surf['totals']['area_m2']:.0f} m² — 그중 사진 광선이 직접 닿은 곳은 {sum(r['raw_support_m2'] for r in surf['surfaces']):.0f} m², 나머지는 벽을 바닥까지 내리기·구멍 메우기·모서리 잇기로 채운 것. 3 cm 안 점들의 평면 오차(inlier RMS) {min(r['rms_cm'] for r in surf['surfaces']):.1f}~{max(r['rms_cm'] for r in surf['surfaces']):.1f} cm (3 cm 안 점 비율 {min(r['inlier_share_3cm'] for r in surf['surfaces']) * 100:.0f}~100%).</li>
 <li><b>v0 텍스처 구멍(어느 사진에도 안 보인 곳):</b> 넓이 가중 {tex['area_weighted_hole_share'] * 100:.0f}% — 대부분 선반·책상 뒤 벽, 가구 밑 바닥. 보라색으로 칠해 둠 → 단계 C(ObjectClear) 몫.</li>
 <li><b>v0, 빼 둔 사진 {len(met['render']['held_out_kfs'])}장에서 c05pl 메시와 비교 (벽·바닥 화소만):</b> 색이 나오는 비율 c05pl {rv['c05pl']['coverage_mean'] * 100:.0f}% → 새 껍데기 {rv['shell']['coverage_mean'] * 100:.0f}%, 사진 닮음 PSNR {rv['c05pl']['psnr_common_mean']:.1f} → {rv['shell']['psnr_common_mean']:.1f} dB (둘 다 색이 있는 화소). 단 c05pl 텍스처는 이 사진들도 썼고 새 껍데기 색은 안 썼음 (모양·테두리 계산엔 전 장 사용). c05pl '색 비율'에는 이웃 색으로 메운 면(약 22%)도 들어가고, 껍데기는 사진이 실제로 본 텍셀만 셈.</li>
@@ -60,19 +64,20 @@ th{{background:#eee}} #view{{width:100%;height:620px;background:#222;position:re
 <h3>결론</h3><ul>{conclusion}</ul>
 <h3>3D 보기 (마우스로 돌리기)</h3>
 <div><button class="bt" id="bObj">물체 켜기/끄기</button><button class="bt" id="bShell">껍데기 켜기/끄기</button><button class="bt" id="bC05">c05pl TSDF 메시 (78 MB) 켜기/끄기</button>
-<button class="bt" id="bRej">버린 물체도 보기</button><button class="bt" id="bCeil">천장 켜기/끄기</button><button class="bt" id="bV0">v0 껍데기 (닫기 전) 켜기/끄기</button> <span id="st"></span></div>
+<button class="bt" id="bRej">버린 물체도 보기</button><button class="bt" id="bCeil">천장 켜기/끄기</button><button class="bt" id="bV0">v0 껍데기 (닫기 전) 켜기/끄기</button><button class="bt" id="bV1">v1 껍데기 (자동 닫기) 켜기/끄기</button> <span id="st"></span></div>
 <div id="view"></div>
 <p class="note">보라색 = 어느 사진에도 안 보인 곳(단계 C 에서 채움). 천장은 위에서 보기 쉽게 처음엔 꺼 둠. 물체 = SAM 3D 생성 메시를 우리 측정점에 맞춰 놓은 것 (뒷면은 생성 모델이 지어낸 것, 측정 아님).</p>
-<h3>A2 방 닫기: 위에서 본 모습 (왼쪽 v0, 오른쪽 닫은 뒤; 빨강 = 카메라 길, 파랑 = 벽, 주황 선 = 바닥)</h3>
-<p><img src="room1/topview_v0.png" style="width:49%"> <img src="room1/topview_closed.png" style="width:49%"></p>
+<h3>A2 방 닫기: 위에서 본 모습 (v0 | v1 자동 닫기 | v2 사용자 수정; 빨강 = 카메라 길, 파랑 = 벽, 주황 선 = 바닥)</h3>
+<p><img src="room1/topview_v0.png" style="width:32%"> <img src="room1/topview_closed.png" style="width:32%"> <img src="room1/topview_closed_v2.png" style="width:32%"></p>
 <p class="note">빠진 조각(지우지 않고 목록만): 축에서 10° 넘게 벗어남 {', '.join(f"#{o['id']}({o['dev_deg']}°, {o['area']} m²)" for o in lay['off_axis'])} · 방 안쪽 선(양쪽 다 방) {', '.join(f"조각 {i['members']} (길이 {i['span_m']} m)" for i in lay['interior_lines'])}.
 방법: 벽 법선을 바닥에 투영 → 주 방향 ±10° 안이면 맞춤 → 8 cm 안 평행선 합침 → 3 키프레임 이상·0.5 m 이상 선 + 0.5 m 격자로 바닥을 직사각형으로 자름 → 바닥 증거(3 장 이상에서 본 바닥 점 + 카메라 길 0.4 m, 0.5 m 닫기)가 35% 넘는 칸 = 방 → 본 벽 쪽으로는 2.5 m 안 가구 밑 바닥 채움, 벽 너머 약한 바닥(문 너머로 보인 것)은 자름 → 윤곽 경계가 벽 (벽끼리 꼭 만남) → 바닥~천장 평면 사이로 세움. 문은 따로 뚫지 않고 벽 텍스처에 사진으로 남음.</p>
-<table><tr><th>항목</th><th>v0</th><th>닫은 뒤</th></tr>
-<tr><td>벽(문 포함) 수</td><td>{lay['walls_before']}</td><td>{lay['walls_after']} (본 벽 선 {seen_walls})</td></tr>
-<tr><td>넓이 합 m²</td><td>{surf['totals']['area_m2']:.0f}</td><td>{lay['totals']['area_m2']:.0f}</td></tr>
-<tr><td>텍스처 구멍 (넓이 가중)</td><td>{tex['area_weighted_hole_share'] * 100:.0f}%</td><td>{texc['area_weighted_hole_share'] * 100:.0f}%</td></tr>
-<tr><td>빼 둔 사진: 색 비율 / PSNR / 평균오차 (c05pl: {rvc['c05pl']['coverage_mean'] * 100:.0f}% / {rvc['c05pl']['psnr_common_mean']} / {rvc['c05pl']['mae_common_mean']})</td><td>{rv['shell']['coverage_mean'] * 100:.0f}% / {rv['shell']['psnr_common_mean']} / {rv['shell']['mae_common_mean']}</td><td>{rvc['shell']['coverage_mean'] * 100:.0f}% / {rvc['shell']['psnr_common_mean']} / {rvc['shell']['mae_common_mean']}</td></tr>
-<tr><td>c05pl 메시가 껍데기 5 cm 안 (사진에 보인 곳)</td><td>{met['c05pl_coverage_on_shell_seen_area'] * 100:.0f}%</td><td>{metc['c05pl_coverage_on_shell_seen_area'] * 100:.0f}%</td></tr></table>
+<table><tr><th>항목</th><th>v0</th><th>v1 닫은 뒤</th><th>v2 사용자 수정</th></tr>
+<tr><td>벽(문 포함) 수</td><td>{lay['walls_before']}</td><td>{lay['walls_after']} (본 벽 선 {seen_walls})</td><td>{lay2['walls_after']} (본 벽 선 {seen2}, 힌트 {hint2})</td></tr>
+<tr><td>넓이 합 m²</td><td>{surf['totals']['area_m2']:.0f}</td><td>{lay['totals']['area_m2']:.0f}</td><td>{lay2['totals']['area_m2']:.0f}</td></tr>
+<tr><td>텍스처 구멍 (넓이 가중)</td><td>{tex['area_weighted_hole_share'] * 100:.0f}%</td><td>{texc['area_weighted_hole_share'] * 100:.0f}%</td><td>{texc2['area_weighted_hole_share'] * 100:.0f}%</td></tr>
+<tr><td>빼 둔 사진: 색 비율 / PSNR / 평균오차 (c05pl: {rvc['c05pl']['coverage_mean'] * 100:.0f}% / {rvc['c05pl']['psnr_common_mean']} / {rvc['c05pl']['mae_common_mean']})</td><td>{rv['shell']['coverage_mean'] * 100:.0f}% / {rv['shell']['psnr_common_mean']} / {rv['shell']['mae_common_mean']}</td><td>{rvc['shell']['coverage_mean'] * 100:.0f}% / {rvc['shell']['psnr_common_mean']} / {rvc['shell']['mae_common_mean']}</td><td>{rv2['shell']['coverage_mean'] * 100:.0f}% / {rv2['shell']['psnr_common_mean']} / {rv2['shell']['mae_common_mean']}</td></tr>
+<tr><td>c05pl 메시가 껍데기 5 cm 안 (사진에 보인 곳)</td><td>{met['c05pl_coverage_on_shell_seen_area'] * 100:.0f}%</td><td>{metc['c05pl_coverage_on_shell_seen_area'] * 100:.0f}%</td><td>{metc2['c05pl_coverage_on_shell_seen_area'] * 100:.0f}%</td></tr>
+<tr><td>윤곽 넓이 m² / 크기 m</td><td>-</td><td>{lay['footprint_area_m2']:.1f} / {lay['footprint_extent_m'][0]:.1f}×{lay['footprint_extent_m'][1]:.1f}</td><td>{lay2['footprint_area_m2']:.1f} / {lay2['footprint_extent_m'][0]:.1f}×{lay2['footprint_extent_m'][1]:.1f}</td></tr></table>
 <p class="note">PSNR 은 두 메시 모두 색이 있는 화소끼리라 v0/닫은 뒤에 따라 c05pl 값도 조금 다름 (v0 표 {rv['c05pl']['psnr_common_mean']}, 닫은 뒤 표 {rvc['c05pl']['psnr_common_mean']}). 닫은 껍데기 사진 비교: {' '.join(f'<a href="room1/{n}">{n}</a>' for n in sorted(p.name for p in (SITE / "room1").glob("render_closed_*.jpg"))[:4])}</p>
 <h3>v0: 빼 둔 사진과 비교 (사진 | c05pl 메시 | 새 껍데기 v0, 회색 = 색 없음)</h3>
 {''.join(f'<p><img src="room1/{n}"></p>' for n in renders[:4])}
@@ -114,7 +119,7 @@ const S=new THREE.Scene(); S.background=new THREE.Color(0x222222); S.add(new THR
 const cam=new THREE.PerspectiveCamera(60,el.clientWidth/el.clientHeight,0.02,100); const C=new OrbitControls(cam,R.domElement);
 const root=new THREE.Group(); root.rotation.x=Math.PI; S.add(root);   // BA2 world is y-down
 const L=new GLTFLoader(); const st=document.getElementById('st'); const objG=new THREE.Group(), rejG=new THREE.Group(); root.add(objG); root.add(rejG); rejG.visible=false;
-let shell=null, c05=null, v0=null; const ceil=[];
+let shell=null, c05=null, v0=null, v1=null; const ceil=[];
 L.load('room1/shell.glb',g=>{{shell=g.scene; root.add(shell); shell.traverse(o=>{{if(o.name&&o.name.includes('ceiling')){{o.visible=false; ceil.push(o);}}}}); const b=new THREE.Box3().setFromObject(shell); const c=b.getCenter(new THREE.Vector3()); C.target.copy(c); cam.position.copy(c).add(new THREE.Vector3(0,7,5)); C.update();}});
 fetch('room1/scene.json').then(r=>r.json()).then(sc=>{{let n=0; for(const o of sc.objects){{L.load('room1/'+o.file,g=>{{const m=new THREE.Matrix4(); const a=o.M_world_from_glb_rowmajor; m.set(...a[0],...a[1],...a[2],...a[3]);
  g.scene.matrixAutoUpdate=false; g.scene.matrix.copy(m); (o.status==='ok'?objG:rejG).add(g.scene); st.textContent='물체 '+(++n)+'/'+sc.objects.length;}});}}}}).catch(e=>st.textContent='scene.json 없음');
@@ -123,6 +128,7 @@ document.getElementById('bShell').onclick=()=>{{if(shell) shell.visible=!shell.v
 document.getElementById('bC05').onclick=()=>{{if(c05){{c05.visible=!c05.visible;return;}} st.textContent='c05pl 불러오는 중...'; L.load('c05pl/c05pl_tex.glb',g=>{{c05=g.scene; root.add(c05); st.textContent='c05pl 켬';}});}};
 document.getElementById('bCeil').onclick=()=>ceil.forEach(o=>o.visible=!o.visible);
 document.getElementById('bV0').onclick=()=>{{if(v0){{v0.visible=!v0.visible;return;}} L.load('room1/shell_v0.glb',g=>{{v0=g.scene; root.add(v0);}});}};
+document.getElementById('bV1').onclick=()=>{{if(v1){{v1.visible=!v1.visible;return;}} L.load('room1/shell_v1.glb',g=>{{v1=g.scene; root.add(v1);}});}};
 addEventListener('resize',()=>{{R.setSize(el.clientWidth,el.clientHeight); cam.aspect=el.clientWidth/el.clientHeight; cam.updateProjectionMatrix();}});
 (function a(){{requestAnimationFrame(a); R.render(S,cam);}})();
 </script></body></html>"""

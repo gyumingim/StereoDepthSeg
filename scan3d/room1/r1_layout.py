@@ -14,10 +14,12 @@
       inside on both sides are 'interior' (furniture-like / partial pieces) -> listed, not used.
   (3) walls extruded from the floor plane to the main ceiling plane (extrapolated); floor = footprint; ceiling = footprint lifted onto
       the ceiling plane. Doors are not cut out: they are textured on their wall from the photos.
+  HINT=layout_hint_user.json OUTSFX=closed_v2: apply the recorded user correction (r1_make_hint.py) -> surfaces_closed_v2.*;
+      boundary wall pieces less than half covered by v1 walls get source 'user hint' (forced never-seen in r1_texture), v1 walls no longer on the boundary are listed (user_hint.removed_v1_walls).
 Out: OUT/surfaces_closed.npz (same keys as surfaces.npz), OUT/surfaces_closed.json (layout log + table), OUT/layout_lines.json.
   py.sh r1_layout.py
 """
-import json, time
+import json, os, time
 import cv2
 import numpy as np
 from r1_common import *  # noqa
@@ -140,6 +142,14 @@ def main():
         ci = np.searchsorted(X, C2[:, 0]) - 1; cj = np.searchsorted(Y, C2[:, 1]) - 1
         ok = (ci >= 0) & (ci < inside.shape[1]) & (cj >= 0) & (cj < inside.shape[0])
         votes = np.bincount(lab[cj[ok], ci[ok]], minlength=nl); votes[0] = 0; inside = lab == np.argmax(votes)
+    hint_log = None
+    if os.environ.get("HINT"):   # recorded manual layout correction (r1_make_hint.py): union with a rectangle, fill enclosed holes
+        hint = json.loads(open(os.environ["HINT"]).read()); rx, ry = hint["rect_room_axes"]["x"], hint["rect_room_axes"]["y"]
+        xc_ = (X[:-1] + X[1:]) / 2; yc_ = (Y[:-1] + Y[1:]) / 2; before = inside.copy()
+        inside = inside | ((yc_[:, None] > ry[0]) & (yc_[:, None] < ry[1]) & (xc_[None, :] > rx[0]) & (xc_[None, :] < rx[1]))
+        out_ = np.pad(~inside, 1, constant_values=True).astype(np.uint8); nl_, lab_ = cv2.connectedComponents(out_, connectivity=4)
+        holes = (lab_[1:-1, 1:-1] != lab_[0, 0]) & ~inside; inside = inside | holes
+        hint_log = dict(file=os.environ["HINT"], cells_added_rect=int((inside & ~before).sum() - holes.sum()), cells_hole_filled=int(holes.sum()))
     # boundary edges
     edges = []   # (axis, c, s0, s1, inward sign)
     pad = np.pad(inside, 1)
@@ -159,6 +169,12 @@ def main():
             wl[-1] = (e[0], e[1], wl[-1][2], e[3], e[4])
         else:
             wl.append(e)
+    old_edges = None
+    if hint_log is not None:   # walls of the run without the hint (v1), to tell new (user hint) walls and list removed ones
+        v1 = json.loads((OUT / "surfaces_closed.json").read_text())
+        old_edges = [(r["axis"], r["offset"], r["s0"], r["s1"], r["sign"]) for r in v1["surfaces"] if r["type"] == "wall"]
+        hint_log["removed_v1_walls"] = [r["id"] for r in v1["surfaces"] if r["type"] == "wall" and not any(
+            w_[0] == r["axis"] and abs(w_[1] - r["offset"]) < 1e-3 and w_[4] == r["sign"] and w_[2] <= r["s0"] + 1e-3 and w_[3] >= r["s1"] - 1e-3 for w_ in wl)]
     used = set(); interior = []
     for ax in (0, 1):
         for g in merged[ax]:
@@ -215,10 +231,14 @@ def main():
         g = next((g for g in merged[ax] if abs(g["c"] - c) < 1e-6), None)
         mem = g["members"] if g else []
         typ = "wall"
-        add(typ, n, o, t1, t2, wm, (ua, ub), (vfl, vfl + top), dict(source="merged line" if g else "closure (floor extent, no wall seen)", members=mem,
-                                                                  length_m=round(s1 - s0, 2), axis=ax, offset=round(float(c), 3),
+        src = "merged line" if g else "closure (floor extent, no wall seen)"
+        if hint_log is not None and old_edges is not None and sum(max(0.0, min(oe[3], s1) - max(oe[2], s0)) for oe in old_edges if oe[0] == ax and abs(oe[1] - c) < 1e-3 and oe[4] == sg) < 0.5 * (s1 - s0):
+            src = "user hint"
+        add(typ, n, o, t1, t2, wm, (ua, ub), (vfl, vfl + top), dict(source=src, members=mem,
+                                                                  length_m=round(s1 - s0, 2), axis=ax, offset=round(float(c), 3), s0=round(float(s0), 4), s1=round(float(s1), 4), sign=int(sg),
                                                                   has_door=any(m_ in [q["id"] for q in lines[ax] if q["type"] == "door"] for m_ in mem)))
-    np.savez_compressed(OUT / "surfaces_closed.npz", up=nf, cell=CELL, n=sid, **save)
+    SFX = os.environ.get("OUTSFX", "closed")
+    np.savez_compressed(OUT / f"surfaces_{SFX}.npz", up=nf, cell=CELL, n=sid, **save)
     fp_area = float(FP.sum() * res * res); bb = (X[-1] - X[0], Y[-1] - Y[0])
     ins = np.nonzero(FP); fpx = (ins[1].max() - ins[1].min() + 1) * res; fpy = (ins[0].max() - ins[0].min() + 1) * res
     nw0 = sum(1 for r in info["surfaces"] if r["type"] in ("wall", "door"))
@@ -227,14 +247,15 @@ def main():
                dominant_dir_deg=round(float(np.degrees(th0)), 2), walls_before=nw0, off_axis=off_axis,
                merged_lines=[{k: v for k, v in g.items()} for ax in (0, 1) for g in merged[ax]],
                n_merged_lines=len(merged[0]) + len(merged[1]), n_usable_lines=sum(g["usable"] for ax in (0, 1) for g in merged[ax]),
-               interior_lines=interior, extension_log=ext_log, cells_inside_before_extension=int(inside0.sum()), walls_after=len(wl),
+               interior_lines=interior, extension_log=ext_log, user_hint=hint_log, cells_inside_before_extension=int(inside0.sum()), walls_after=len(wl),
                walls_after_from_seen_lines=sum(1 for r in rows if r["type"] == "wall" and r["source"] == "merged line"),
+               walls_after_user_hint=sum(1 for r in rows if r["type"] == "wall" and r["source"] == "user hint"),
                footprint_area_m2=round(fp_area, 2), footprint_extent_m=[round(float(fpx), 2), round(float(fpy), 2)], cells_inside=int(inside.sum()),
                cell_grid=[len(X) - 1, len(Y) - 1], ceiling_height_m=round(float((-oc * nc) @ nf + of), 3) if nc is not None else None,
                frame=dict(p0=p0.tolist(), a1=a1.tolist(), a2=a2.tolist(), nf=nf.tolist()), cuts_x=X.tolist(), cuts_y=Y.tolist(), inside=inside.astype(int).tolist(),
                surfaces=rows, totals=dict(by_type={t: sum(1 for r in rows if r["type"] == t) for t in ("floor", "wall", "door", "ceiling")},
                                           area_m2=round(sum(r["area_m2"] for r in rows), 2)), runtime_s=round(time.time() - t0, 1))
-    jdump(lay, OUT / "surfaces_closed.json")
+    jdump(lay, OUT / f"surfaces_{SFX}.json")
     print("DONE", {k: v for k, v in lay.items() if k not in ("merged_lines", "surfaces", "inside", "cuts_x", "cuts_y", "frame")}, flush=True)
 
 

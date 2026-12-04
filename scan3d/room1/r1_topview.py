@@ -27,5 +27,5 @@ for k, r in enumerate(info["surfaces"]):
         cv2.putText(img2, str(k), tuple(int(x) for x in c), 0, 0.5, (0, 0, 0), 1)
 for c in C:
     p = ((c[[0, 2]] - lo[[0, 2]]) * sc).astype(int); cv2.circle(img, tuple(int(x) for x in p), 2, (0, 0, 255), -1)
-cv2.putText(img, "v0 (before closure)" if not TAG else "closed layout (A2)", (10, 30), 0, 0.9, (0, 0, 0), 2)
+cv2.putText(img, {"": "v0 (before closure)", "closed": "v1 closed layout (A2)", "closed_v2": "v2 closed + user hint"}.get(TAG, TAG), (10, 30), 0, 0.9, (0, 0, 0), 2)
 cv2.imwrite(str(OUT / f"topview{SFX}.png"), img); cv2.imwrite(str(SITE / "room1" / f"topview{SFX or '_v0'}.png"), img); print(img.shape, img2.shape)
