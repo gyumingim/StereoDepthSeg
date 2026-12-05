@@ -108,6 +108,43 @@ def holes(outj, meshes):
     jdump(dict(made=time.strftime("%F %T"), script=__file__, rule=__doc__, res=res), outj); print("HOLES", json.dumps(res), flush=True)
 
 
+def flatarea(outj, meshes, n_pts=3_000_000):
+    """flatness on AREA-UNIFORM surface samples (rng 0, n_pts per mesh) instead of vertices: quadric decimation leaves few vertices on flat
+    areas and decimated MVSA (33.7 M -> 1.5 M tri) harder than c05pl (17.5 M -> 1.5 M), so vertex statistics are confounded. Same selection
+    as r_c05pl_mesh.flat (inside the plane extent, |d| < 10 cm); also the sampled area (m^2) inside 1 cm / 3 cm of each plane."""
+    import open3d as o3d
+    PLN = json.loads((PL / "planes_full.json").read_text()); res = {}; rng = np.random.default_rng(0)
+    for mp in meshes:
+        m = o3d.io.read_triangle_mesh(str(mp)); V = np.asarray(m.vertices); F = np.asarray(m.triangles)
+        A = 0.5 * np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1); tot = float(A.sum())
+        f = rng.choice(len(F), n_pts, p=A / tot); r1 = np.sqrt(rng.random(n_pts)); r2 = rng.random(n_pts)
+        Q = V[F[f, 0]] * (1 - r1)[:, None] + V[F[f, 1]] * (r1 * (1 - r2))[:, None] + V[F[f, 2]] * (r1 * r2)[:, None]; w = tot / n_pts; r = {}
+        for p in PLN["planes"]:
+            if p["ext"] is None:
+                continue
+            n = np.array(p["n"]); e = p["ext"]; d = Q @ n + p["o"]; u = Q @ np.array(e["t1"]); v = Q @ np.array(e["t2"])
+            ins = (u >= e["u"][0]) & (u <= e["u"][1]) & (v >= e["v"][0]) & (v <= e["v"][1]); sel = ins & (np.abs(d) < 0.10); dd = np.abs(d[sel]) * 100
+            r[f"{p["id"]}_{p["kind"]}"] = dict(area_10cm_m2=round(float(sel.sum() * w), 2), area_3cm_m2=round(float((ins & (np.abs(d) < 0.03)).sum() * w), 2),
+                                               area_1cm_m2=round(float((ins & (np.abs(d) < 0.01)).sum() * w), 2),
+                                               rms_cm=round(float(np.sqrt(np.mean(dd ** 2))), 3) if len(dd) else None,
+                                               median_cm=round(float(np.median(dd)), 3) if len(dd) else None,
+                                               within_1cm=round(float((dd < 1).mean()), 4) if len(dd) else None)
+        res[str(mp)] = dict(planes=r, total_area_m2=round(tot, 1))
+    jdump(dict(made=time.strftime("%F %T"), script=__file__, rule=flatarea.__doc__, res=res), outj); print("FLATAREA", json.dumps(res), flush=True)
+
+
+def hybrid(chkd, outd):
+    """FFS first, MVSA fill: F = 1 FFS (ffsonly_ba3 F == 1, Z > 0.05), F = 2 MVSA 'checked' depth (chk F == 1) where FFS is empty, else 0.
+    (Analogue of c05b3r = FFS + MoGe fill, with the MoGe fill replaced by checked MVSA; no extra free-space test.)"""
+    outd = Path(outd); outd.mkdir(parents=True, exist_ok=True); kf, T, K, W, H, vm = cams(); sh = []
+    for i in kf:
+        Zf, mt = ffs(int(i)); c = np.load(Path(chkd) / f"{int(i):05d}.npz"); fill = (c["F"] > 0) & ~mt
+        Z = np.where(mt, Zf, np.where(fill, c["Z"], np.nan)).astype(np.float32); F = np.where(mt, 1, np.where(fill, 2, 0)).astype(np.uint8)
+        np.savez_compressed(outd / f"{int(i):05d}.npz", Z=Z, F=F); sh.append([mt.mean(), fill.mean()])
+    sh = np.array(sh); jdump(dict(made=time.strftime("%F %T"), script=__file__, rule=hybrid.__doc__, ffs_share_mean=float(sh[:, 0].mean()),
+                                  mvsa_fill_share_mean=float(sh[:, 1].mean())), outd / "meta.json"); print("hybrid", sh.mean(0), flush=True)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "chk":
@@ -116,3 +153,7 @@ if __name__ == "__main__":
         tsdf(a[1], a[2], a[3])
     elif a[0] == "holes":
         holes(a[1], a[2:])
+    elif a[0] == "flatarea":
+        flatarea(a[1], a[2:])
+    elif a[0] == "hybrid":
+        hybrid(a[1], a[2])
