@@ -1,0 +1,60 @@
+{
+ "made": "2026-12-05 21:46:03",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/mvsa/m_mesh.py",
+ "rule": "flatness on AREA-UNIFORM surface samples (rng 0, n_pts per mesh) instead of vertices: quadric decimation leaves few vertices on flat\n    areas and decimated MVSA (33.7 M -> 1.5 M tri) harder than c05pl (17.5 M -> 1.5 M), so vertex statistics are confounded. Same selection\n    as r_c05pl_mesh.flat (inside the plane extent, |d| < 10 cm); also the sampled area (m^2) inside 1 cm / 3 cm of each plane.",
+ "res": {
+  "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/surface_20261205/pgsr/full/mesh_ours/pgsr_tsdf.ply": {
+   "planes": {
+    "0_floor": {
+     "area_10cm_m2": 14.04,
+     "area_3cm_m2": 11.22,
+     "area_1cm_m2": 7.75,
+     "rms_cm": 2.834,
+     "median_cm": 0.845,
+     "within_1cm": 0.5522
+    },
+    "1_ceiling": {
+     "area_10cm_m2": 3.43,
+     "area_3cm_m2": 2.94,
+     "area_1cm_m2": 0.95,
+     "rms_cm": 2.598,
+     "median_cm": 1.468,
+     "within_1cm": 0.2769
+    },
+    "2_wall": {
+     "area_10cm_m2": 6.34,
+     "area_3cm_m2": 4.69,
+     "area_1cm_m2": 2.19,
+     "rms_cm": 3.271,
+     "median_cm": 1.529,
+     "within_1cm": 0.3451
+    },
+    "3_wall": {
+     "area_10cm_m2": 7.0,
+     "area_3cm_m2": 5.0,
+     "area_1cm_m2": 2.3,
+     "rms_cm": 3.846,
+     "median_cm": 1.6,
+     "within_1cm": 0.328
+    },
+    "4_wall": {
+     "area_10cm_m2": 2.99,
+     "area_3cm_m2": 1.01,
+     "area_1cm_m2": 0.4,
+     "rms_cm": 5.354,
+     "median_cm": 4.404,
+     "within_1cm": 0.1323
+    },
+    "5_wall": {
+     "area_10cm_m2": 2.07,
+     "area_3cm_m2": 1.0,
+     "area_1cm_m2": 0.52,
+     "rms_cm": 4.905,
+     "median_cm": 3.189,
+     "within_1cm": 0.2503
+    }
+   },
+   "total_area_m2": 154.4
+  }
+ }
+}

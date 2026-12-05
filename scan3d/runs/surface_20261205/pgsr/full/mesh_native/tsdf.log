@@ -1,0 +1,16 @@
+0 0s
+100 2s
+200 5s
+300 7s
+400 10s
+raw tri 0
+Traceback (most recent call last):
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/surface/s_o3d_tsdf.py", line 40, in <module>
+    main()
+  File "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/surface/s_o3d_tsdf.py", line 28, in main
+    keep = nt[tc] >= max(nt.max(), 50); m.remove_triangles_by_mask(~keep); m.remove_unreferenced_vertices(); n_cl = len(m.triangles)
+                         ^^^^^^^^
+  File "/home/system/scanner/StereoDepthSeg/venv_ffs/lib/python3.12/site-packages/numpy/_core/_methods.py", line 41, in _amax
+    return umr_maximum(a, axis, None, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zero-size array to reduction operation maximum which has no identity

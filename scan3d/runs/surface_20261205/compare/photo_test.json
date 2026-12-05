@@ -1,0 +1,107 @@
+{
+ "made": "2026-12-05 21:02:56",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/surface/s_compare.py",
+ "rule": "surface_20261205 task D: merge the per-mesh plane_v1 metrics (run_D_metrics.sh) into one table + floor-hole top-down picture + photo similarity.\n  table  OUT_DIR NAME[,NAME..]           : metrics/<name>_{holes,flatarea,meshflat}.json -> OUT/table.json (per mesh: per plane + sums over\n                                           walls (ids 2-5)); 'holes' area = 10 cm cells within 5 cm of the c05pl plane (inside its extent).\n  floor  OUT.png NAME=MESH.ply ...       : top view of the floor plane (c05pl plane 0, extent): 3 M area samples per mesh (rng 0), 2 cm cells with a\n                                           sample within 5 cm of the floor = mesh colour; floor SUPPORT cells (10 cm, >= 3 lifted FFS/BA floor\n                                           points, as in m_mesh.holes) without any such sample = red (= hole where the floor was observed); other = white.\n  photo  OUT.json NAME=MESH.glb ...      : textured GLB rendered at 12 keyframes (every 41st of 494, BA2 pose, Kr) by ray casting (open3d\n                                           RaycastingScene, barycentric UV, bilinear atlas lookup) vs the keyframe photo: PSNR / SSIM (gray) on pixels\n                                           hit by the mesh & inside vm, plus hit share. NOT held out (every mesh and texture used all keyframes).\n",
+ "kf_sel": [
+  248,
+  578,
+  825,
+  1072,
+  1337,
+  1624,
+  1901,
+  2245,
+  2543,
+  2753,
+  3003,
+  3241,
+  3456
+ ],
+ "res": {
+  "gs2d": {
+   "psnr_mean": 19.2,
+   "ssim_mean": 0.6287,
+   "hit_mean": 0.9835,
+   "per": [
+    {
+     "kf": 248,
+     "psnr": 12.34,
+     "ssim": 0.27,
+     "hit": 0.9869
+    },
+    {
+     "kf": 578,
+     "psnr": 17.82,
+     "ssim": 0.6698,
+     "hit": 0.9951
+    },
+    {
+     "kf": 825,
+     "psnr": 19.53,
+     "ssim": 0.6908,
+     "hit": 0.9937
+    },
+    {
+     "kf": 1072,
+     "psnr": 20.32,
+     "ssim": 0.714,
+     "hit": 0.9951
+    },
+    {
+     "kf": 1337,
+     "psnr": 20.85,
+     "ssim": 0.7296,
+     "hit": 0.9952
+    },
+    {
+     "kf": 1624,
+     "psnr": 19.78,
+     "ssim": 0.6834,
+     "hit": 0.9928
+    },
+    {
+     "kf": 1901,
+     "psnr": 20.96,
+     "ssim": 0.6956,
+     "hit": 0.9871
+    },
+    {
+     "kf": 2245,
+     "psnr": 26.23,
+     "ssim": 0.8331,
+     "hit": 0.9785
+    },
+    {
+     "kf": 2543,
+     "psnr": 15.22,
+     "ssim": 0.4667,
+     "hit": 0.9733
+    },
+    {
+     "kf": 2753,
+     "psnr": 18.18,
+     "ssim": 0.567,
+     "hit": 0.9619
+    },
+    {
+     "kf": 3003,
+     "psnr": 16.26,
+     "ssim": 0.526,
+     "hit": 0.9375
+    },
+    {
+     "kf": 3241,
+     "psnr": 18.88,
+     "ssim": 0.4911,
+     "hit": 0.9921
+    },
+    {
+     "kf": 3456,
+     "psnr": 23.21,
+     "ssim": 0.8357,
+     "hit": 0.9963
+    }
+   ]
+  }
+ }
+}

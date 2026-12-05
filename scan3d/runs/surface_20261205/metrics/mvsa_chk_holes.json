@@ -1,0 +1,43 @@
+{
+ "made": "2026-12-05 21:02:03",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/mvsa/m_mesh.py",
+ "rule": "mvsa_20261205 mesh from MVSAnywhere depth of every dump_ba keyframe (CPU).\n  chk  DEPTH_ALL OUT_DIR : per keyframe agreement count NA = number of the 4 neighbour keyframes (kf order +-1, +-2) whose OWN MVSA depth\n       agrees within 3 % at the reprojected px (BA2 poses, nearest px, z > 0.1; same rule as m_metrics (b)/(c), every px).\n       OUT/<kf>.npz: Z float32 (NaN invalid), F uint8 (1 = valid & NA >= 2 = 'checked'), V uint8 (1 = valid, unchecked), NA uint8.\n  tsdf FUSED_DIR KEY OUT.ply : verbatim r_c05pl_mesh.tsdf (scanA tsdf_map: voxel 5 mm, trunc 4 cm, zmax 5 m, sigma = trunc/2 x max(1, Z/3),\n       min_obs 2, weld, <= 1.5 M tri, colour = keyframe) except the valid mask = (KEY > 0) (KEY = F checked or V raw).\n  holes OUT.json MESH.ply [...] : per plane of c05pl/planes_full.json (with extent): (1) area (m^2) of 10 cm plane cells inside the extent that\n       contain >= 1 mesh vertex with |d| < 5 cm; (2) share of the plane's SUPPORT cells (>= 3 lifted FFS/BA inlier points, exactly the\n       r_c05pl_mesh 'planes' cells) that contain such a vertex; plus the total length (m) of open boundary edges of the whole mesh.\n",
+ "res": {
+  "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/mvsa_20261205/mesh/mvsa_chk_tsdf.ply": {
+   "planes": {
+    "0_floor": {
+     "area_m2": 14.77,
+     "support_cells": 1208,
+     "support_covered": 0.8833
+    },
+    "1_ceiling": {
+     "area_m2": 3.98,
+     "support_cells": 236,
+     "support_covered": 1.0
+    },
+    "2_wall": {
+     "area_m2": 6.06,
+     "support_cells": 410,
+     "support_covered": 0.9732
+    },
+    "3_wall": {
+     "area_m2": 7.92,
+     "support_cells": 431,
+     "support_covered": 0.9582
+    },
+    "4_wall": {
+     "area_m2": 2.39,
+     "support_cells": 163,
+     "support_covered": 0.8773
+    },
+    "5_wall": {
+     "area_m2": 1.65,
+     "support_cells": 111,
+     "support_covered": 0.7928
+    }
+   },
+   "boundary_edge_m": 2963.8,
+   "tri": 1500000
+  }
+ }
+}

@@ -1,0 +1,17 @@
+<ul>
+<li><b>공통 입력</b>: 키프레임 494 장 (960x540, 왜곡 제거), BA2 포즈·내부값 (dump_ba). 모든 메시는 같은 세계 좌표 (y 가 아래) → mesh_walk 에서 data-flip="1".</li>
+<li><b>A. 2DGS 기준선 (gs2d_c05b3)</b>: 이미 학습된 c05b3 2DGS 지도(gaussians.pt, 182 만 개, 사진+FFS/MoGe 깊이로 학습)에서 키프레임마다 <b>중앙값 깊이</b>를 그림
+ (gsplat rasterization_2dgs, 불투명도 0.5 넘는 곳만) → 다른 메시와 같은 TSDF → 같은 질감 입히기. 새로 학습하지 않음.</li>
+<li><b>B. PGSR</b> (zju3dv/PGSR, <b>연구용</b> — 비상업 연구 목적만 허용 라이선스): 새 환경 ~/scanner/pgsr_env (gsmap_env 의 torch 2.11 cu128 을 같이 씀, CUDA 확장 2 개를 sm_120 으로 빌드;
+ simple-knn 에 <code>#include &lt;cfloat&gt;</code> 한 줄 추가, pytorch3d 는 쿼터니언 함수 하나만 쓰므로 같은 식의 대체 모듈).
+ 우리 포즈를 COLMAP 텍스트로 그대로 넣음 (COLMAP 실행 안 함). PGSR 은 주점이 화면 가운데라고 가정 → 사진을 (2.6, 6.6) px 옮겨 같은 카메라로 만듦.
+ 초기 점 = MVSA+평면 v2 깊이를 3 장마다 4 px 간격으로 되투영, 2 cm 평균 (87 만 점).
+ 설정: PGSR 기본값 그대로 (다시점 사진 NCC 0.15 + 다시점 기하 0.03 + 단일시점 법선 0.015, 7000 회부터), 30000 회, README 권고(벽처럼 무늬 없는 곳: <code>--max_abs_split_points 0 --opacity_cull_threshold 0.05</code>),
+ PGSR 자체 노출 보정. <b>내가 더한 것 3 가지</b> (train_sf.py, 원본 train.py 는 그대로): (1) 사진 손실을 왜곡 제거 경계(검은 띠) 밖에서만 계산,
+ (2) MVSA+평면 v2 깊이 사전 = 가중치 0.05 × |깊이 − MVSA| / MVSA (상대 L1), (3) MoGe-2 법선 사전 = 가중치 0.025 × (1 − cos). (2)(3)은 처음부터 켜고 끝에서 20 % 로 줄어듦 (가벼운 도움만, 마지막엔 다시점 일관성이 주도).
+ 메시: PGSR 평면 깊이를 원래 카메라로 되돌려 <b>같은 TSDF</b> (= pgsr), PGSR 자체 TSDF (open3d, 1 cm, 최대 5 m) 도 돌렸으나 pgsr_env 에서 삼각형 0 개(빈 메시)가 나와 비교에서 뺐다 (원인 미확인; PGSR 의 render.py 도 따로 빈 결과).</li>
+<li><b>C. MonoSDF</b> (autonomousvision/monosdf, MIT 라이선스): hash-grid 판(grids). 환경 ~/scanner/monosdf_env (같은 torch 위, pyhocon·tensorboard·cachetools 만 추가),
+ hash 인코더 CUDA 를 c++17 로 바꿔 sm_120 에서 빌드. 우리 포즈, 해상도 480x270, 깊이 사전 = MVSA+평면 v2 (MonoSDF 기본: 스케일·이동 무관 손실 0.1),
+ 법선 사전 = MoGe-2 (L1 0.05 + cos 0.05), 둘 다 MVSA 깊이가 있는 화소만. 나머지는 MonoSDF ScanNet 설정 그대로. 90000 회 (494 장 × 182 바퀴, 3 시간 36 분). 메시: 방 범위(초기 점의 0.5~99.5 % + 10 cm) 를 7.5 mm 격자로 SDF 계산 → 마칭 큐브 (1 624 만 개) → 키프레임 하나 이상에 보이는 면만 (1 292 만 개, 가림 검사 없음) → open3d 로 150 만 개로 줄여 같은 질감 입히기.</li>
+<li><b>재는 자</b>: plane_v1 때 쓴 것과 같은 코드 (m_mesh.py holes / flatarea, p_meshflat.py) 를 메시마다 그대로 실행. 바닥 그림·사진 비교는 s_compare.py.</li>
+</ul>

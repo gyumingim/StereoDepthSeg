@@ -1,0 +1,532 @@
+{
+ "made": "2026-12-06 01:38:34",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/surface/s_compare.py",
+ "rule": "surface_20261205 task D: merge the per-mesh plane_v1 metrics (run_D_metrics.sh) into one table + floor-hole top-down picture + photo similarity.\n  table  OUT_DIR NAME[,NAME..]           : metrics/<name>_{holes,flatarea,meshflat}.json -> OUT/table.json (per mesh: per plane + sums over\n                                           walls (ids 2-5)); 'holes' area = 10 cm cells within 5 cm of the c05pl plane (inside its extent).\n  floor  OUT.png NAME=MESH.ply ...       : top view of the floor plane (c05pl plane 0, extent): 3 M area samples per mesh (rng 0), 2 cm cells with a\n                                           sample within 5 cm of the floor = mesh colour; floor SUPPORT cells (10 cm, >= 3 lifted FFS/BA floor\n                                           points, as in m_mesh.holes) without any such sample = red (= hole where the floor was observed); other = white.\n  photo  OUT.json NAME=MESH.glb ...      : textured GLB rendered at 12 keyframes (every 41st of 494, BA2 pose, Kr) by ray casting (open3d\n                                           RaycastingScene, barycentric UV, bilinear atlas lookup) vs the keyframe photo: PSNR / SSIM (gray) on pixels\n                                           hit by the mesh & inside vm, plus hit share. NOT held out (every mesh and texture used all keyframes).\n",
+ "kf_sel": [
+  248,
+  578,
+  825,
+  1072,
+  1337,
+  1624,
+  1901,
+  2245,
+  2543,
+  2753,
+  3003,
+  3241,
+  3456
+ ],
+ "res": {
+  "c05pl": {
+   "psnr_mean": 16.51,
+   "ssim_mean": 0.5669,
+   "hit_mean": 0.8195,
+   "per": [
+    {
+     "kf": 248,
+     "psnr": 10.75,
+     "ssim": 0.1965,
+     "hit": 0.8941
+    },
+    {
+     "kf": 578,
+     "psnr": 17.99,
+     "ssim": 0.687,
+     "hit": 0.8825
+    },
+    {
+     "kf": 825,
+     "psnr": 17.05,
+     "ssim": 0.5695,
+     "hit": 0.7333
+    },
+    {
+     "kf": 1072,
+     "psnr": 18.72,
+     "ssim": 0.6623,
+     "hit": 0.8854
+    },
+    {
+     "kf": 1337,
+     "psnr": 18.82,
+     "ssim": 0.6722,
+     "hit": 0.9454
+    },
+    {
+     "kf": 1624,
+     "psnr": 19.57,
+     "ssim": 0.686,
+     "hit": 0.8697
+    },
+    {
+     "kf": 1901,
+     "psnr": 19.81,
+     "ssim": 0.6263,
+     "hit": 0.7918
+    },
+    {
+     "kf": 2245,
+     "psnr": 14.75,
+     "ssim": 0.6507,
+     "hit": 0.6069
+    },
+    {
+     "kf": 2543,
+     "psnr": 13.77,
+     "ssim": 0.3832,
+     "hit": 0.8196
+    },
+    {
+     "kf": 2753,
+     "psnr": 16.0,
+     "ssim": 0.5525,
+     "hit": 0.684
+    },
+    {
+     "kf": 3003,
+     "psnr": 13.96,
+     "ssim": 0.4523,
+     "hit": 0.6842
+    },
+    {
+     "kf": 3241,
+     "psnr": 15.32,
+     "ssim": 0.4997,
+     "hit": 0.8694
+    },
+    {
+     "kf": 3456,
+     "psnr": 18.12,
+     "ssim": 0.7314,
+     "hit": 0.9874
+    }
+   ]
+  },
+  "mvsa_chk": {
+   "psnr_mean": 15.79,
+   "ssim_mean": 0.5331,
+   "hit_mean": 0.9559,
+   "per": [
+    {
+     "kf": 248,
+     "psnr": 11.8,
+     "ssim": 0.225,
+     "hit": 0.985
+    },
+    {
+     "kf": 578,
+     "psnr": 16.88,
+     "ssim": 0.6368,
+     "hit": 0.9938
+    },
+    {
+     "kf": 825,
+     "psnr": 15.54,
+     "ssim": 0.5027,
+     "hit": 0.9976
+    },
+    {
+     "kf": 1072,
+     "psnr": 16.19,
+     "ssim": 0.4545,
+     "hit": 0.9982
+    },
+    {
+     "kf": 1337,
+     "psnr": 17.89,
+     "ssim": 0.5799,
+     "hit": 0.9972
+    },
+    {
+     "kf": 1624,
+     "psnr": 17.36,
+     "ssim": 0.5995,
+     "hit": 0.9969
+    },
+    {
+     "kf": 1901,
+     "psnr": 19.34,
+     "ssim": 0.6477,
+     "hit": 0.9854
+    },
+    {
+     "kf": 2245,
+     "psnr": 12.08,
+     "ssim": 0.5873,
+     "hit": 0.6744
+    },
+    {
+     "kf": 2543,
+     "psnr": 13.72,
+     "ssim": 0.3843,
+     "hit": 0.9656
+    },
+    {
+     "kf": 2753,
+     "psnr": 16.31,
+     "ssim": 0.5388,
+     "hit": 0.9204
+    },
+    {
+     "kf": 3003,
+     "psnr": 14.35,
+     "ssim": 0.4784,
+     "hit": 0.9311
+    },
+    {
+     "kf": 3241,
+     "psnr": 15.73,
+     "ssim": 0.5027,
+     "hit": 0.9906
+    },
+    {
+     "kf": 3456,
+     "psnr": 18.09,
+     "ssim": 0.7926,
+     "hit": 0.9903
+    }
+   ]
+  },
+  "mvsa_plane": {
+   "psnr_mean": 15.79,
+   "ssim_mean": 0.5317,
+   "hit_mean": 0.953,
+   "per": [
+    {
+     "kf": 248,
+     "psnr": 11.83,
+     "ssim": 0.2256,
+     "hit": 0.983
+    },
+    {
+     "kf": 578,
+     "psnr": 16.51,
+     "ssim": 0.6295,
+     "hit": 0.9955
+    },
+    {
+     "kf": 825,
+     "psnr": 15.74,
+     "ssim": 0.5055,
+     "hit": 0.9972
+    },
+    {
+     "kf": 1072,
+     "psnr": 16.23,
+     "ssim": 0.4541,
+     "hit": 0.9982
+    },
+    {
+     "kf": 1337,
+     "psnr": 17.84,
+     "ssim": 0.5761,
+     "hit": 0.9969
+    },
+    {
+     "kf": 1624,
+     "psnr": 17.19,
+     "ssim": 0.5958,
+     "hit": 0.9971
+    },
+    {
+     "kf": 1901,
+     "psnr": 19.36,
+     "ssim": 0.6513,
+     "hit": 0.985
+    },
+    {
+     "kf": 2245,
+     "psnr": 12.15,
+     "ssim": 0.5937,
+     "hit": 0.6679
+    },
+    {
+     "kf": 2543,
+     "psnr": 13.73,
+     "ssim": 0.3773,
+     "hit": 0.9641
+    },
+    {
+     "kf": 2753,
+     "psnr": 16.39,
+     "ssim": 0.5382,
+     "hit": 0.9178
+    },
+    {
+     "kf": 3003,
+     "psnr": 14.79,
+     "ssim": 0.487,
+     "hit": 0.9278
+    },
+    {
+     "kf": 3241,
+     "psnr": 15.12,
+     "ssim": 0.4847,
+     "hit": 0.9884
+    },
+    {
+     "kf": 3456,
+     "psnr": 18.33,
+     "ssim": 0.7932,
+     "hit": 0.9699
+    }
+   ]
+  },
+  "gs2d": {
+   "psnr_mean": 19.2,
+   "ssim_mean": 0.6287,
+   "hit_mean": 0.9835,
+   "per": [
+    {
+     "kf": 248,
+     "psnr": 12.34,
+     "ssim": 0.27,
+     "hit": 0.9869
+    },
+    {
+     "kf": 578,
+     "psnr": 17.82,
+     "ssim": 0.6698,
+     "hit": 0.9951
+    },
+    {
+     "kf": 825,
+     "psnr": 19.53,
+     "ssim": 0.6908,
+     "hit": 0.9937
+    },
+    {
+     "kf": 1072,
+     "psnr": 20.32,
+     "ssim": 0.714,
+     "hit": 0.9951
+    },
+    {
+     "kf": 1337,
+     "psnr": 20.85,
+     "ssim": 0.7296,
+     "hit": 0.9952
+    },
+    {
+     "kf": 1624,
+     "psnr": 19.78,
+     "ssim": 0.6834,
+     "hit": 0.9928
+    },
+    {
+     "kf": 1901,
+     "psnr": 20.96,
+     "ssim": 0.6956,
+     "hit": 0.9871
+    },
+    {
+     "kf": 2245,
+     "psnr": 26.23,
+     "ssim": 0.8331,
+     "hit": 0.9785
+    },
+    {
+     "kf": 2543,
+     "psnr": 15.22,
+     "ssim": 0.4667,
+     "hit": 0.9733
+    },
+    {
+     "kf": 2753,
+     "psnr": 18.18,
+     "ssim": 0.567,
+     "hit": 0.9619
+    },
+    {
+     "kf": 3003,
+     "psnr": 16.26,
+     "ssim": 0.526,
+     "hit": 0.9375
+    },
+    {
+     "kf": 3241,
+     "psnr": 18.88,
+     "ssim": 0.4911,
+     "hit": 0.9921
+    },
+    {
+     "kf": 3456,
+     "psnr": 23.21,
+     "ssim": 0.8357,
+     "hit": 0.9963
+    }
+   ]
+  },
+  "pgsr": {
+   "psnr_mean": 18.46,
+   "ssim_mean": 0.6537,
+   "hit_mean": 0.9758,
+   "per": [
+    {
+     "kf": 248,
+     "psnr": 12.15,
+     "ssim": 0.2416,
+     "hit": 0.9722
+    },
+    {
+     "kf": 578,
+     "psnr": 17.47,
+     "ssim": 0.7087,
+     "hit": 0.9944
+    },
+    {
+     "kf": 825,
+     "psnr": 18.38,
+     "ssim": 0.6735,
+     "hit": 0.9978
+    },
+    {
+     "kf": 1072,
+     "psnr": 19.84,
+     "ssim": 0.7106,
+     "hit": 0.9972
+    },
+    {
+     "kf": 1337,
+     "psnr": 20.09,
+     "ssim": 0.7277,
+     "hit": 0.9938
+    },
+    {
+     "kf": 1624,
+     "psnr": 19.23,
+     "ssim": 0.7068,
+     "hit": 0.9926
+    },
+    {
+     "kf": 1901,
+     "psnr": 21.16,
+     "ssim": 0.7632,
+     "hit": 0.9922
+    },
+    {
+     "kf": 2245,
+     "psnr": 23.2,
+     "ssim": 0.794,
+     "hit": 0.9473
+    },
+    {
+     "kf": 2543,
+     "psnr": 14.45,
+     "ssim": 0.4758,
+     "hit": 0.972
+    },
+    {
+     "kf": 2753,
+     "psnr": 18.34,
+     "ssim": 0.6339,
+     "hit": 0.9315
+    },
+    {
+     "kf": 3003,
+     "psnr": 15.91,
+     "ssim": 0.5808,
+     "hit": 0.9264
+    },
+    {
+     "kf": 3241,
+     "psnr": 18.72,
+     "ssim": 0.6284,
+     "hit": 0.9859
+    },
+    {
+     "kf": 3456,
+     "psnr": 21.06,
+     "ssim": 0.8531,
+     "hit": 0.982
+    }
+   ]
+  },
+  "monosdf": {
+   "psnr_mean": 17.96,
+   "ssim_mean": 0.61,
+   "hit_mean": 0.987,
+   "per": [
+    {
+     "kf": 248,
+     "psnr": 12.22,
+     "ssim": 0.277,
+     "hit": 1.0
+    },
+    {
+     "kf": 578,
+     "psnr": 17.42,
+     "ssim": 0.6829,
+     "hit": 0.9985
+    },
+    {
+     "kf": 825,
+     "psnr": 17.75,
+     "ssim": 0.6221,
+     "hit": 1.0
+    },
+    {
+     "kf": 1072,
+     "psnr": 19.26,
+     "ssim": 0.6982,
+     "hit": 1.0
+    },
+    {
+     "kf": 1337,
+     "psnr": 18.92,
+     "ssim": 0.6705,
+     "hit": 0.9994
+    },
+    {
+     "kf": 1624,
+     "psnr": 18.23,
+     "ssim": 0.6467,
+     "hit": 0.9527
+    },
+    {
+     "kf": 1901,
+     "psnr": 20.85,
+     "ssim": 0.7391,
+     "hit": 1.0
+    },
+    {
+     "kf": 2245,
+     "psnr": 24.09,
+     "ssim": 0.7249,
+     "hit": 0.9872
+    },
+    {
+     "kf": 2543,
+     "psnr": 13.76,
+     "ssim": 0.4106,
+     "hit": 0.994
+    },
+    {
+     "kf": 2753,
+     "psnr": 16.49,
+     "ssim": 0.5515,
+     "hit": 0.9558
+    },
+    {
+     "kf": 3003,
+     "psnr": 14.99,
+     "ssim": 0.5177,
+     "hit": 0.9529
+    },
+    {
+     "kf": 3241,
+     "psnr": 18.07,
+     "ssim": 0.5519,
+     "hit": 0.9905
+    },
+    {
+     "kf": 3456,
+     "psnr": 21.49,
+     "ssim": 0.837,
+     "hit": 1.0
+    }
+   ]
+  }
+ }
+}

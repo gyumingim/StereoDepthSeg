@@ -1,0 +1,60 @@
+{
+ "made": "2026-12-05 21:02:54",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/mvsa/p_meshflat.py",
+ "rule": "mvsa plane_v1 mesh self-flatness (CPU): m_mesh.flatarea measures distance to the c05pl planes (fitted from FFS), so a flat surface that sits\n2 cm off the FFS plane scores 2 cm. Here each mesh gets its OWN plane per c05pl plane region: 3 M area-uniform samples (fresh rng(0) per\nmesh), inside the c05pl plane extent and |d| < 10 cm; own plane = 3x trimmed LSQ (inliers < 3 cm of the current plane, start = c05pl plane).\nReported: median |d_own| (cm), share < 1 cm, sampled area < 1 cm of the own plane (m^2), own-vs-c05pl offset at the samples' centroid (cm),\nangle (deg).  python p_meshflat.py OUT.json MESH.ply [...]",
+ "res": {
+  "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/surface_20261205/gs2d/gs2d_tsdf.ply": {
+   "planes": {
+    "0_floor": {
+     "median_cm": 1.113,
+     "within_1cm": 0.4548,
+     "area_1cm_m2": 6.06,
+     "area_10cm_m2": 13.32,
+     "offset_vs_c05pl_cm": 1.26,
+     "angle_deg": 0.15
+    },
+    "1_ceiling": {
+     "median_cm": 0.967,
+     "within_1cm": 0.5111,
+     "area_1cm_m2": 1.48,
+     "area_10cm_m2": 2.9,
+     "offset_vs_c05pl_cm": -0.57,
+     "angle_deg": 0.22
+    },
+    "2_wall": {
+     "median_cm": 1.588,
+     "within_1cm": 0.3377,
+     "area_1cm_m2": 1.89,
+     "area_10cm_m2": 5.59,
+     "offset_vs_c05pl_cm": 0.21,
+     "angle_deg": 0.27
+    },
+    "3_wall": {
+     "median_cm": 2.309,
+     "within_1cm": 0.2471,
+     "area_1cm_m2": 1.38,
+     "area_10cm_m2": 5.57,
+     "offset_vs_c05pl_cm": 1.05,
+     "angle_deg": 0.52
+    },
+    "4_wall": {
+     "median_cm": 3.597,
+     "within_1cm": 0.164,
+     "area_1cm_m2": 0.52,
+     "area_10cm_m2": 3.19,
+     "offset_vs_c05pl_cm": 0.3,
+     "angle_deg": 0.64
+    },
+    "5_wall": {
+     "median_cm": 2.359,
+     "within_1cm": 0.3199,
+     "area_1cm_m2": 0.67,
+     "area_10cm_m2": 2.1,
+     "offset_vs_c05pl_cm": 1.36,
+     "angle_deg": 1.39
+    }
+   },
+   "total_area_m2": 160.1
+  }
+ }
+}

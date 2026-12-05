@@ -1,0 +1,445 @@
+{
+ "made": "2026-12-06 01:38:03",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/surface/s_compare.py",
+ "rule": "surface_20261205 task D: merge the per-mesh plane_v1 metrics (run_D_metrics.sh) into one table + floor-hole top-down picture + photo similarity.\n  table  OUT_DIR NAME[,NAME..]           : metrics/<name>_{holes,flatarea,meshflat}.json -> OUT/table.json (per mesh: per plane + sums over\n                                           walls (ids 2-5)); 'holes' area = 10 cm cells within 5 cm of the c05pl plane (inside its extent).\n  floor  OUT.png NAME=MESH.ply ...       : top view of the floor plane (c05pl plane 0, extent): 3 M area samples per mesh (rng 0), 2 cm cells with a\n                                           sample within 5 cm of the floor = mesh colour; floor SUPPORT cells (10 cm, >= 3 lifted FFS/BA floor\n                                           points, as in m_mesh.holes) without any such sample = red (= hole where the floor was observed); other = white.\n  photo  OUT.json NAME=MESH.glb ...      : textured GLB rendered at 12 keyframes (every 41st of 494, BA2 pose, Kr) by ray casting (open3d\n                                           RaycastingScene, barycentric UV, bilinear atlas lookup) vs the keyframe photo: PSNR / SSIM (gray) on pixels\n                                           hit by the mesh & inside vm, plus hit share. NOT held out (every mesh and texture used all keyframes).\n",
+ "res": {
+  "c05pl": {
+   "tri": 1500000,
+   "boundary_edge_m": 3389.5,
+   "total_area_m2": 134.5,
+   "planes": {
+    "0_floor": {
+     "area5cm_m2": 12.6,
+     "support_covered": 0.8435,
+     "area1cm_c05pl_m2": 9.67,
+     "median_cm_c05pl": 0.36,
+     "area1cm_own_m2": 9.81,
+     "median_cm_own": 0.476,
+     "offset_cm": 0.06,
+     "angle_deg": 0.14
+    },
+    "1_ceiling": {
+     "area5cm_m2": 2.5,
+     "support_covered": 0.9068,
+     "area1cm_c05pl_m2": 1.9,
+     "median_cm_c05pl": 0.143,
+     "area1cm_own_m2": 1.9,
+     "median_cm_own": 0.313,
+     "offset_cm": -0.05,
+     "angle_deg": 0.39
+    },
+    "2_wall": {
+     "area5cm_m2": 4.91,
+     "support_covered": 0.9683,
+     "area1cm_c05pl_m2": 3.9,
+     "median_cm_c05pl": 0.531,
+     "area1cm_own_m2": 3.92,
+     "median_cm_own": 0.512,
+     "offset_cm": 0.22,
+     "angle_deg": 0.13
+    },
+    "3_wall": {
+     "area5cm_m2": 6.04,
+     "support_covered": 0.9536,
+     "area1cm_c05pl_m2": 2.35,
+     "median_cm_c05pl": 1.456,
+     "area1cm_own_m2": 2.81,
+     "median_cm_own": 1.241,
+     "offset_cm": -0.04,
+     "angle_deg": 0.45
+    },
+    "4_wall": {
+     "area5cm_m2": 2.74,
+     "support_covered": 0.9509,
+     "area1cm_c05pl_m2": 1.09,
+     "median_cm_c05pl": 3.931,
+     "area1cm_own_m2": 1.15,
+     "median_cm_own": 3.914,
+     "offset_cm": -0.21,
+     "angle_deg": 0.35
+    },
+    "5_wall": {
+     "area5cm_m2": 1.49,
+     "support_covered": 0.7928,
+     "area1cm_c05pl_m2": 0.81,
+     "median_cm_c05pl": 1.615,
+     "area1cm_own_m2": 0.82,
+     "median_cm_own": 1.623,
+     "offset_cm": 0.07,
+     "angle_deg": 0.38
+    }
+   },
+   "walls": {
+    "area5cm_m2": 15.18,
+    "area1cm_own_m2": 8.7,
+    "area1cm_c05pl_m2": 8.15,
+    "median_cm_own_mean": 1.823
+   }
+  },
+  "mvsa_chk": {
+   "tri": 1500000,
+   "boundary_edge_m": 2963.8,
+   "total_area_m2": 245.0,
+   "planes": {
+    "0_floor": {
+     "area5cm_m2": 14.77,
+     "support_covered": 0.8833,
+     "area1cm_c05pl_m2": 8.51,
+     "median_cm_c05pl": 1.259,
+     "area1cm_own_m2": 7.95,
+     "median_cm_own": 1.256,
+     "offset_cm": -0.53,
+     "angle_deg": 0.43
+    },
+    "1_ceiling": {
+     "area5cm_m2": 3.98,
+     "support_covered": 1.0,
+     "area1cm_c05pl_m2": 1.16,
+     "median_cm_c05pl": 2.255,
+     "area1cm_own_m2": 3.9,
+     "median_cm_own": 0.451,
+     "offset_cm": 1.89,
+     "angle_deg": 1.27
+    },
+    "2_wall": {
+     "area5cm_m2": 6.06,
+     "support_covered": 0.9732,
+     "area1cm_c05pl_m2": 4.22,
+     "median_cm_c05pl": 1.784,
+     "area1cm_own_m2": 4.52,
+     "median_cm_own": 1.78,
+     "offset_cm": 0.23,
+     "angle_deg": 0.14
+    },
+    "3_wall": {
+     "area5cm_m2": 7.92,
+     "support_covered": 0.9582,
+     "area1cm_c05pl_m2": 2.4,
+     "median_cm_c05pl": 3.549,
+     "area1cm_own_m2": 3.07,
+     "median_cm_own": 3.206,
+     "offset_cm": -1.14,
+     "angle_deg": 0.92
+    },
+    "4_wall": {
+     "area5cm_m2": 2.39,
+     "support_covered": 0.8773,
+     "area1cm_c05pl_m2": 0.49,
+     "median_cm_c05pl": 4.175,
+     "area1cm_own_m2": 0.49,
+     "median_cm_own": 4.011,
+     "offset_cm": 0.51,
+     "angle_deg": 0.67
+    },
+    "5_wall": {
+     "area5cm_m2": 1.65,
+     "support_covered": 0.7928,
+     "area1cm_c05pl_m2": 0.69,
+     "median_cm_c05pl": 3.365,
+     "area1cm_own_m2": 0.75,
+     "median_cm_own": 3.125,
+     "offset_cm": 0.88,
+     "angle_deg": 0.24
+    }
+   },
+   "walls": {
+    "area5cm_m2": 18.02,
+    "area1cm_own_m2": 8.83,
+    "area1cm_c05pl_m2": 7.8,
+    "median_cm_own_mean": 3.03
+   }
+  },
+  "mvsa_plane": {
+   "tri": 1499999,
+   "boundary_edge_m": 3337.6,
+   "total_area_m2": 242.5,
+   "planes": {
+    "0_floor": {
+     "area5cm_m2": 14.73,
+     "support_covered": 0.8841,
+     "area1cm_c05pl_m2": 7.32,
+     "median_cm_c05pl": 1.166,
+     "area1cm_own_m2": 11.82,
+     "median_cm_own": 0.117,
+     "offset_cm": -0.14,
+     "angle_deg": 0.6
+    },
+    "1_ceiling": {
+     "area5cm_m2": 3.99,
+     "support_covered": 1.0,
+     "area1cm_c05pl_m2": 1.04,
+     "median_cm_c05pl": 1.953,
+     "area1cm_own_m2": 3.45,
+     "median_cm_own": 0.054,
+     "offset_cm": 1.44,
+     "angle_deg": 1.4
+    },
+    "2_wall": {
+     "area5cm_m2": 6.19,
+     "support_covered": 0.9732,
+     "area1cm_c05pl_m2": 4.89,
+     "median_cm_c05pl": 1.255,
+     "area1cm_own_m2": 5.14,
+     "median_cm_own": 1.155,
+     "offset_cm": 0.35,
+     "angle_deg": 0.19
+    },
+    "3_wall": {
+     "area5cm_m2": 8.45,
+     "support_covered": 0.9606,
+     "area1cm_c05pl_m2": 3.28,
+     "median_cm_c05pl": 3.179,
+     "area1cm_own_m2": 4.53,
+     "median_cm_own": 3.299,
+     "offset_cm": -0.85,
+     "angle_deg": 0.9
+    },
+    "4_wall": {
+     "area5cm_m2": 2.47,
+     "support_covered": 0.9018,
+     "area1cm_c05pl_m2": 0.51,
+     "median_cm_c05pl": 4.126,
+     "area1cm_own_m2": 0.52,
+     "median_cm_own": 3.967,
+     "offset_cm": 0.52,
+     "angle_deg": 0.76
+    },
+    "5_wall": {
+     "area5cm_m2": 1.67,
+     "support_covered": 0.7928,
+     "area1cm_c05pl_m2": 0.64,
+     "median_cm_c05pl": 2.909,
+     "area1cm_own_m2": 0.96,
+     "median_cm_own": 2.875,
+     "offset_cm": 1.09,
+     "angle_deg": 0.38
+    }
+   },
+   "walls": {
+    "area5cm_m2": 18.78,
+    "area1cm_own_m2": 11.15,
+    "area1cm_c05pl_m2": 9.32,
+    "median_cm_own_mean": 2.824
+   }
+  },
+  "gs2d": {
+   "tri": 1499999,
+   "boundary_edge_m": 3184.9,
+   "total_area_m2": 160.1,
+   "planes": {
+    "0_floor": {
+     "area5cm_m2": 11.89,
+     "support_covered": 0.8262,
+     "area1cm_c05pl_m2": 4.51,
+     "median_cm_c05pl": 1.654,
+     "area1cm_own_m2": 6.06,
+     "median_cm_own": 1.113,
+     "offset_cm": 1.26,
+     "angle_deg": 0.15
+    },
+    "1_ceiling": {
+     "area5cm_m2": 2.64,
+     "support_covered": 0.9407,
+     "area1cm_c05pl_m2": 1.44,
+     "median_cm_c05pl": 1.014,
+     "area1cm_own_m2": 1.48,
+     "median_cm_own": 0.967,
+     "offset_cm": -0.57,
+     "angle_deg": 0.22
+    },
+    "2_wall": {
+     "area5cm_m2": 4.78,
+     "support_covered": 0.9268,
+     "area1cm_c05pl_m2": 1.95,
+     "median_cm_c05pl": 1.581,
+     "area1cm_own_m2": 1.89,
+     "median_cm_own": 1.588,
+     "offset_cm": 0.21,
+     "angle_deg": 0.27
+    },
+    "3_wall": {
+     "area5cm_m2": 4.94,
+     "support_covered": 0.8306,
+     "area1cm_c05pl_m2": 1.24,
+     "median_cm_c05pl": 2.831,
+     "area1cm_own_m2": 1.38,
+     "median_cm_own": 2.309,
+     "offset_cm": 1.05,
+     "angle_deg": 0.52
+    },
+    "4_wall": {
+     "area5cm_m2": 2.26,
+     "support_covered": 0.816,
+     "area1cm_c05pl_m2": 0.51,
+     "median_cm_c05pl": 3.808,
+     "area1cm_own_m2": 0.52,
+     "median_cm_own": 3.597,
+     "offset_cm": 0.3,
+     "angle_deg": 0.64
+    },
+    "5_wall": {
+     "area5cm_m2": 1.61,
+     "support_covered": 0.7297,
+     "area1cm_c05pl_m2": 0.51,
+     "median_cm_c05pl": 3.302,
+     "area1cm_own_m2": 0.67,
+     "median_cm_own": 2.359,
+     "offset_cm": 1.36,
+     "angle_deg": 1.39
+    }
+   },
+   "walls": {
+    "area5cm_m2": 13.59,
+    "area1cm_own_m2": 4.46,
+    "area1cm_c05pl_m2": 4.21,
+    "median_cm_own_mean": 2.463
+   }
+  },
+  "pgsr": {
+   "tri": 1500000,
+   "boundary_edge_m": 2935.6,
+   "total_area_m2": 154.4,
+   "planes": {
+    "0_floor": {
+     "area5cm_m2": 14.0,
+     "support_covered": 0.8841,
+     "area1cm_c05pl_m2": 7.75,
+     "median_cm_c05pl": 0.845,
+     "area1cm_own_m2": 7.46,
+     "median_cm_own": 0.927,
+     "offset_cm": -0.22,
+     "angle_deg": 0.26
+    },
+    "1_ceiling": {
+     "area5cm_m2": 3.6,
+     "support_covered": 1.0,
+     "area1cm_c05pl_m2": 0.95,
+     "median_cm_c05pl": 1.468,
+     "area1cm_own_m2": 2.58,
+     "median_cm_own": 0.509,
+     "offset_cm": 1.13,
+     "angle_deg": 0.84
+    },
+    "2_wall": {
+     "area5cm_m2": 5.74,
+     "support_covered": 0.9512,
+     "area1cm_c05pl_m2": 2.19,
+     "median_cm_c05pl": 1.529,
+     "area1cm_own_m2": 3.36,
+     "median_cm_own": 0.923,
+     "offset_cm": 1.3,
+     "angle_deg": 0.32
+    },
+    "3_wall": {
+     "area5cm_m2": 6.7,
+     "support_covered": 0.9234,
+     "area1cm_c05pl_m2": 2.3,
+     "median_cm_c05pl": 1.6,
+     "area1cm_own_m2": 2.73,
+     "median_cm_own": 1.308,
+     "offset_cm": 0.03,
+     "angle_deg": 1.18
+    },
+    "4_wall": {
+     "area5cm_m2": 2.06,
+     "support_covered": 0.816,
+     "area1cm_c05pl_m2": 0.4,
+     "median_cm_c05pl": 4.404,
+     "area1cm_own_m2": 0.49,
+     "median_cm_own": 4.27,
+     "offset_cm": 0.67,
+     "angle_deg": 1.23
+    },
+    "5_wall": {
+     "area5cm_m2": 1.54,
+     "support_covered": 0.7568,
+     "area1cm_c05pl_m2": 0.52,
+     "median_cm_c05pl": 3.189,
+     "area1cm_own_m2": 0.67,
+     "median_cm_own": 2.789,
+     "offset_cm": 1.12,
+     "angle_deg": 0.7
+    }
+   },
+   "walls": {
+    "area5cm_m2": 16.04,
+    "area1cm_own_m2": 7.25,
+    "area1cm_c05pl_m2": 5.41,
+    "median_cm_own_mean": 2.322
+   }
+  },
+  "monosdf": {
+   "tri": 1499999,
+   "boundary_edge_m": 131.8,
+   "total_area_m2": 257.0,
+   "planes": {
+    "0_floor": {
+     "area5cm_m2": 14.71,
+     "support_covered": 0.832,
+     "area1cm_c05pl_m2": 3.71,
+     "median_cm_c05pl": 2.994,
+     "area1cm_own_m2": 6.44,
+     "median_cm_own": 1.636,
+     "offset_cm": -1.88,
+     "angle_deg": 0.55
+    },
+    "1_ceiling": {
+     "area5cm_m2": 3.38,
+     "support_covered": 0.9237,
+     "area1cm_c05pl_m2": 0.49,
+     "median_cm_c05pl": 3.458,
+     "area1cm_own_m2": 1.96,
+     "median_cm_own": 1.012,
+     "offset_cm": 3.0,
+     "angle_deg": 1.66
+    },
+    "2_wall": {
+     "area5cm_m2": 5.64,
+     "support_covered": 0.9049,
+     "area1cm_c05pl_m2": 1.21,
+     "median_cm_c05pl": 2.931,
+     "area1cm_own_m2": 2.36,
+     "median_cm_own": 1.566,
+     "offset_cm": -1.8,
+     "angle_deg": 0.96
+    },
+    "3_wall": {
+     "area5cm_m2": 7.22,
+     "support_covered": 0.6566,
+     "area1cm_c05pl_m2": 1.21,
+     "median_cm_c05pl": 4.532,
+     "area1cm_own_m2": 2.0,
+     "median_cm_own": 3.767,
+     "offset_cm": -1.53,
+     "angle_deg": 0.54
+    },
+    "4_wall": {
+     "area5cm_m2": 0.24,
+     "support_covered": 0.0245,
+     "area1cm_c05pl_m2": 0.03,
+     "median_cm_c05pl": 5.129,
+     "area1cm_own_m2": 0.04,
+     "median_cm_own": 3.833,
+     "offset_cm": -0.33,
+     "angle_deg": 20.7
+    },
+    "5_wall": {
+     "area5cm_m2": 1.53,
+     "support_covered": 0.7748,
+     "area1cm_c05pl_m2": 0.53,
+     "median_cm_c05pl": 3.272,
+     "area1cm_own_m2": 0.67,
+     "median_cm_own": 2.92,
+     "offset_cm": 0.9,
+     "angle_deg": 1.88
+    }
+   },
+   "walls": {
+    "area5cm_m2": 14.63,
+    "area1cm_own_m2": 5.07,
+    "area1cm_c05pl_m2": 2.98,
+    "median_cm_own_mean": 3.022
+   }
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "made": "2026-12-06 01:38:54",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/surface/s_compare.py",
+ "rule": "surface_20261205 task D: merge the per-mesh plane_v1 metrics (run_D_metrics.sh) into one table + floor-hole top-down picture + photo similarity.\n  table  OUT_DIR NAME[,NAME..]           : metrics/<name>_{holes,flatarea,meshflat}.json -> OUT/table.json (per mesh: per plane + sums over\n                                           walls (ids 2-5)); 'holes' area = 10 cm cells within 5 cm of the c05pl plane (inside its extent).\n  floor  OUT.png NAME=MESH.ply ...       : top view of the floor plane (c05pl plane 0, extent): 3 M area samples per mesh (rng 0), 2 cm cells with a\n                                           sample within 5 cm of the floor = mesh colour; floor SUPPORT cells (10 cm, >= 3 lifted FFS/BA floor\n                                           points, as in m_mesh.holes) without any such sample = red (= hole where the floor was observed); other = white.\n  photo  OUT.json NAME=MESH.glb ...      : textured GLB rendered at 12 keyframes (every 41st of 494, BA2 pose, Kr) by ray casting (open3d\n                                           RaycastingScene, barycentric UV, bilinear atlas lookup) vs the keyframe photo: PSNR / SSIM (gray) on pixels\n                                           hit by the mesh & inside vm, plus hit share. NOT held out (every mesh and texture used all keyframes).\n",
+ "stats": {
+  "c05pl": {
+   "floor_support_hole_share_2cm": 0.1298
+  },
+  "mvsa_chk": {
+   "floor_support_hole_share_2cm": 0.0754
+  },
+  "mvsa_plane": {
+   "floor_support_hole_share_2cm": 0.0788
+  },
+  "gs2d": {
+   "floor_support_hole_share_2cm": 0.1732
+  },
+  "pgsr": {
+   "floor_support_hole_share_2cm": 0.0637
+  },
+  "monosdf": {
+   "floor_support_hole_share_2cm": 0.1296
+  }
+ },
+ "cell_m": 0.02
+}

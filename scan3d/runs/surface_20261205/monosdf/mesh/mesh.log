@@ -1,0 +1,15 @@
+ninja: no work to do.
+using hash encoder with 16 levels, each level with feature dim 2
+resolution:16 -> 2048 with hash map size 19
+network architecture
+[71, 256, 256, 257]
+rendering network architecture:
+[321, 256, 256, 3]
+grid [1445  389 1266] voxels 711624930
+block row 0 1445 12s
+block row 255 1445 22s
+block row 510 1445 31s
+block row 765 1445 40s
+block row 1020 1445 49s
+block row 1275 1445 54s
+{"made": "2026-12-06 01:33:20", "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/surface/s_monosdf_mesh.py", "rule": "surface_20261205 task C mesh: MonoSDF checkpoint -> SDF on a regular grid over the ROOM box (world AABB of the MVSA init points, 0.5..99.5 %,\n+ 10 cm margin; not the whole 15 m normalisation cube) at --vox m (default 7.5 mm ~ finest hash level), evaluated in normalised coords\n(x_n = (x_w - centre) / r), skimage marching cubes (level 0) per 256^3 block with 1-voxel overlap -> world mesh; merged/welded; then\nVIEW CULL (same idea as MonoSDF/NICE-SLAM eval culling): keep faces whose centroid projects inside >= 1 keyframe (vm mask) at 0.05 < z < 5 m\n(= TSDF zmax) -- no occlusion test; then s_decimate rules (<= 1.5 M triangles). Run with cwd = monosdf/code.\npython s_monosdf_mesh.py CONF CKPT DATA_SCAN_DIR PGSR_POINTS3D OUT.ply [--vox 0.0075]", "ckpt": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/surface_20261205/monosdf/exps/full_1/2026_12_05_21_50_59//checkpoints/ModelParameters/latest.pth", "vox": 0.0075, "grid": [1445, 389, 1266], "tri_mc": 16243879, "tri_after_cull": 12919315, "tri": 1499999, "runtime_s": 371.3}

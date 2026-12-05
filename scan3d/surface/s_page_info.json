@@ -1,0 +1,8 @@
+{
+ "c05pl": {"label": "c05pl (FFS + 면)", "how": "기존 메시: FFS 깊이 + 평면 보정 → 같은 TSDF", "glb": "c05pl/c05pl_tex.glb", "time": "이전 작업"},
+ "mvsa_chk": {"label": "MVSA 검사통과", "how": "MVSAnywhere 깊이, 다시점 검사 통과 화소만 → 같은 TSDF", "glb": "mvsa/mvsa_chk.glb", "time": "이전 작업"},
+ "mvsa_plane": {"label": "MVSA + 평면 v2", "how": "MVSA 깊이를 방 평면에 붙임(v2 엄격) → 같은 TSDF", "glb": "mvsa/mvsa_plane.glb", "time": "이전 작업"},
+ "gs2d": {"label": "2DGS c05b3 (기준선)", "how": "이미 학습된 2DGS 지도에서 중앙값 깊이 → 같은 TSDF (새 학습 없음)", "glb": "mvsa/gs2d_c05b3.glb", "time": "깊이+TSDF 약 5 분"},
+ "pgsr": {"label": "PGSR (연구용 라이선스)", "how": "평면 가우시안 30000 회 학습 → 그린 깊이 → 같은 TSDF", "glb": "mvsa/pgsr.glb", "time": "학습 49 분 + 메시 약 5 분"},
+ "monosdf": {"label": "MonoSDF (MIT)", "how": "hash-grid SDF 90000 회 학습 (MVSA 깊이·MoGe 법선 사전) → 마칭 큐브 7.5 mm → 보이는 면만 → 150 만 개", "glb": "mvsa/monosdf.glb", "time": "학습 3 시간 36 분 + 메시 6 분"}
+}
