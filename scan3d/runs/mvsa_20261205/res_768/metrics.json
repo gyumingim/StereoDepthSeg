@@ -1,0 +1,565 @@
+{
+ "made": "2026-12-05 18:06:50",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/mvsa/m_metrics.py",
+ "rules": "mvsa_20261205 metrics (CPU). Same test keyframes for every method (m_run_mvsa.test_set: 26 evenly spread + kf 625 1618 819 3299).\nMethods: FFS (ffsonly_ba3 F == 1), MOGE (c05b3r fused_moge3br_vitg, F 1|2 = FFS + cleaned MoGe-3 fill), MVSA (m_run_mvsa output Z),\n         DA3 (m_run_da3 output, if present).  Valid = finite, Z > 0.05, Z <= 8 m, inside the 7x7-eroded undistortion mask vm.\n(a) BA2 sparse (w5/sparse) relative depth error |D - Zb| / Zb pooled over px: subsets all / FFS-empty (~FFS valid) / SAM wall (cls wall,\n    room1 planar_label) / wall & FFS-empty.  'own' = each method on its own valid px; 'common' = px valid for MOGE, MVSA (and DA3).\n(b) coverage = valid px / vm px (mean over frames), also inside SAM wall masks; 'checked' coverage = valid AND agreeing (< 3 %) with\n    >= 2 of the 4 neighbour views (kf-order +-1, +-2) under (c) \u2014 same rule for every method.\n(c) cross-view: every 2nd px (x, y) of the target, back-projected with its depth + BA2 pose, projected into neighbour j (+-1, +-2)\n    (nearest px, z > 0.1), rel = |z_proj - D_j| / D_j where D_j valid; pooled median / p90; also restricted to target FFS-empty px.\n    MVSA/FFS/MOGE neighbours = that method's own map of the neighbour; DA3 neighbours = the same DA3 window (ZN) (caveat: joint window).\n(d) flatness: room1 segments (r1_segs.seg_masks, 3-px eroded, vm) with an assigned room1 surface (seg_assign + surfaces.json n, o):\n    |n.P + o| (cm) of back-projected valid px; RMS / median / share < 2 cm per class (wall incl. door, floor, ceiling), own and FFS-empty px.\n    Caveat: the room1 planes were fitted from FFS + BA2 points (favours FFS-consistent depth).\n(e) flying px: (e1) c05p rule \u2014 FFS depth-edge band (FFS 3x3 max/min > 1.05, 7x7 dilated, 9x9 front/back ratio > 1.05); a method px in\n    the band is flying if > 3 % from both the FFS front (9x9 min) and back (9x9 max).  (e2) self rule \u2014 the method's own edge px (3x3 max/min\n    > 1.05 of its valid depth) that are > 3 % from both its own 9x9 min and 9x9 max (= mixed / interpolated depths), share of own edge px.\n  python m_metrics.py OUT_DIR(=runs/mvsa_20261205) MVSA_DIR [DA3_DIR]\n",
+ "tests": [
+  286,
+  458,
+  596,
+  625,
+  723,
+  819,
+  825,
+  945,
+  1057,
+  1192,
+  1315,
+  1430,
+  1576,
+  1618,
+  1736,
+  1842,
+  1982,
+  2147,
+  2340,
+  2471,
+  2565,
+  2672,
+  2772,
+  2872,
+  3011,
+  3130,
+  3228,
+  3299,
+  3332,
+  3430
+ ],
+ "methods": [
+  "FFS",
+  "MOGE",
+  "MVSA"
+ ],
+ "inputs": {
+  "ffs": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ffsonly_ba3/fused",
+  "moge": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/inputs/fused_moge3br_vitg",
+  "mvsa": "../runs/mvsa_20261205/test_768",
+  "da3": "None",
+  "sparse": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w5/sparse",
+  "dump": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/run/dump_ba",
+  "room1": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/room1_20261204"
+ },
+ "mvsa_meta": {
+  "made": "2026-12-05 18:06:07",
+  "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/mvsa/m_run_mvsa.py",
+  "rules": "mvsa_20261205: MVSAnywhere (nianticlabs/mvsanywhere git 5bd49bb, hero ckpt, Niantic non-commercial licence = research use only)\nper-keyframe depth with OUR BA2 poses + Kr (no pose/intrinsics estimation).\n  reference = dump_ba/img/<kf>.png (960x540 undistorted), sources = m_common.src_views (7 keyframes, BA2-pose rule in m_common doc).\n  --res pad  : native 960x540, bottom-padded (edge replicate) to 960x544 (model needs H, W % 16 == 0), K unchanged, output cropped back.\n  --res 768  : images INTER_AREA-resized to 768x432 (exact 0.8), K scaled (pixel-centre convention), output depth bilinear back to 960x540.\n  poses: world rotated to z-up (ScanNet convention named in the README; new = [x, z, -y] of BA2 world, y-down) -> world_T_cam = Rw @ T.\n         The cost volume only uses relative poses, so this is a no-op for the geometry (done to follow the README).\n  model call = hubconf.MVSAnywhereInference.forward: heuristic depth range from baselines, num_refinement_steps 1, fp32, no fast_cost_volume.\nOUT/<kf>.npz: Z float32 (m, z-depth, NaN where sky prob >= .5 or outside the source-view cost-volume mask or Z <= 0.05),\n              Zraw float32 (no masking), sky float16, cvm uint8 (cost-volume source mask), src int16 (source kf ids).\n  ~/scanner/mvsa_env/bin/python m_run_mvsa.py OUT (test|all|KF,KF,..) [--res pad|768] [--skip-existing]\n",
+  "src_rule": "mvsa_20261205 shared helpers (MVSAnywhere / DA3 test on recording 121801). Inputs exactly as room1/r1_common.py:\n  dump_ba/cams.npz (494 kf, T = cam->world BA2 OpenCV, Kr pinhole, 960x540 undistorted img/), FFS = ffsonly_ba3/fused (F == 1),\n  MoGe-filled = realism inputs/fused_moge3br_vitg (c05b3r: F 1 = FFS, F 2 = cleaned MoGe-3 fill), BA2 sparse = w5/sparse.\nSource-view rule (src_views): candidates = keyframes within +-30 kf-order positions; keep relative rotation (optical-axis angle) < 35 deg\n  and baseline 3 cm .. 1.0 m; score = |log(b / 0.20 m)| + angle / 20 deg; greedy pick lowest score, skipping a candidate closer than\n  3 cm to an already picked source (diversity); n = 7 (MVSAnywhere demo default). If fewer than n pass, relax to angle < 50 deg,\n  baseline >= 1.5 cm, +-60 positions.\n",
+  "ckpt": "/home/system/scanner/models_dc/mvsanywhere/mvsanywhere_hero.ckpt",
+  "code": "nianticlabs/mvsanywhere 5bd49bba0992aa56060e1aa3bb40b2150b04726f",
+  "licence": "Niantic non-commercial (research use only)",
+  "res": "768",
+  "model_hw": [
+   432,
+   768
+  ],
+  "n": 145,
+  "n_written": 145,
+  "ids": [
+   274,
+   279,
+   286,
+   294,
+   299,
+   435,
+   449,
+   458,
+   463,
+   470,
+   584,
+   590,
+   596,
+   604,
+   613,
+   618,
+   625,
+   630,
+   634,
+   709,
+   717,
+   723,
+   730,
+   735,
+   809,
+   813,
+   819,
+   825,
+   833,
+   838,
+   934,
+   938,
+   945,
+   952,
+   957,
+   1041,
+   1049,
+   1057,
+   1064,
+   1072,
+   1177,
+   1184,
+   1192,
+   1198,
+   1203,
+   1302,
+   1308,
+   1315,
+   1320,
+   1326,
+   1417,
+   1424,
+   1430,
+   1438,
+   1444,
+   1562,
+   1569,
+   1576,
+   1582,
+   1588,
+   1605,
+   1612,
+   1618,
+   1624,
+   1632,
+   1721,
+   1729,
+   1736,
+   1740,
+   1744,
+   1829,
+   1835,
+   1842,
+   1849,
+   1856,
+   1968,
+   1976,
+   1982,
+   1988,
+   1993,
+   2114,
+   2127,
+   2147,
+   2163,
+   2170,
+   2323,
+   2332,
+   2340,
+   2347,
+   2354,
+   2457,
+   2464,
+   2471,
+   2476,
+   2482,
+   2554,
+   2558,
+   2565,
+   2568,
+   2574,
+   2658,
+   2665,
+   2672,
+   2676,
+   2683,
+   2758,
+   2765,
+   2772,
+   2777,
+   2782,
+   2858,
+   2865,
+   2872,
+   2880,
+   2887,
+   2995,
+   3003,
+   3011,
+   3017,
+   3025,
+   3116,
+   3123,
+   3130,
+   3137,
+   3142,
+   3219,
+   3225,
+   3228,
+   3235,
+   3241,
+   3285,
+   3292,
+   3299,
+   3304,
+   3307,
+   3324,
+   3327,
+   3332,
+   3338,
+   3342,
+   3416,
+   3423,
+   3430,
+   3436,
+   3444
+  ],
+  "nsrc_min": 7,
+  "s_per_frame_median": 0.2513,
+  "s_per_frame_first": 0.591,
+  "gpu_max_alloc_gb": 1.49,
+  "gpu_max_reserved_gb": 4.29,
+  "load_s": 10.3,
+  "runtime_s": 81.8,
+  "torch": "2.11.0+cu128"
+ },
+ "da3_meta": null,
+ "results": {
+  "FFS": {
+   "ba_own": {
+    "all": {
+     "median": 0.01532,
+     "p90": 0.14813,
+     "n": 760
+    },
+    "ffs_empty": {
+     "n": 0
+    },
+    "wall": {
+     "median": 0.06001,
+     "p90": 0.16467,
+     "n": 7
+    },
+    "wall_ffs_empty": {
+     "n": 0
+    }
+   },
+   "ba_common": {
+    "all": {
+     "median": NaN,
+     "p90": NaN,
+     "n": 26767
+    },
+    "ffs_empty": {
+     "median": NaN,
+     "p90": NaN,
+     "n": 26007
+    },
+    "wall": {
+     "median": NaN,
+     "p90": NaN,
+     "n": 62
+    },
+    "wall_ffs_empty": {
+     "median": NaN,
+     "p90": NaN,
+     "n": 55
+    }
+   },
+   "coverage": {
+    "cov": 0.3858,
+    "cov_wall": 0.1614,
+    "checked": 0.3363,
+    "checked_wall": 0.1369,
+    "checked_ffs_empty": 0.0
+   },
+   "crossview": {
+    "all": {
+     "median": 0.00329,
+     "p90": 0.01742,
+     "n": 4473737
+    },
+    "ffs_empty": {
+     "n": 0
+    },
+    "common": {
+     "median": 0.00327,
+     "p90": 0.01726,
+     "n": 4445384
+    }
+   },
+   "flatness": {
+    "wall": {
+     "all": {
+      "rms_cm": 6.537,
+      "median_cm": 0.707,
+      "within_2cm": 0.8791,
+      "n": 457227
+     },
+     "ffs_empty": {
+      "n": 0
+     }
+    },
+    "floor": {
+     "all": {
+      "rms_cm": 1.146,
+      "median_cm": 0.423,
+      "within_2cm": 0.9733,
+      "n": 456454
+     },
+     "ffs_empty": {
+      "n": 0
+     }
+    },
+    "ceiling": {
+     "all": {
+      "rms_cm": 0.922,
+      "median_cm": 0.247,
+      "within_2cm": 0.918,
+      "n": 2060
+     },
+     "ffs_empty": {
+      "n": 0
+     }
+    }
+   },
+   "flying_e1": 0.1291,
+   "flying_e1_n": 341159,
+   "flying_e2": 0.2682,
+   "flying_e2_n": 74729
+  },
+  "MOGE": {
+   "ba_own": {
+    "all": {
+     "median": 0.0118,
+     "p90": 0.10178,
+     "n": 27389
+    },
+    "ffs_empty": {
+     "median": 0.01171,
+     "p90": 0.10043,
+     "n": 26629
+    },
+    "wall": {
+     "median": 0.02381,
+     "p90": 0.16124,
+     "n": 62
+    },
+    "wall_ffs_empty": {
+     "median": 0.02242,
+     "p90": 0.16122,
+     "n": 55
+    }
+   },
+   "ba_common": {
+    "all": {
+     "median": 0.012,
+     "p90": 0.1042,
+     "n": 26767
+    },
+    "ffs_empty": {
+     "median": 0.01192,
+     "p90": 0.10244,
+     "n": 26007
+    },
+    "wall": {
+     "median": 0.02381,
+     "p90": 0.16124,
+     "n": 62
+    },
+    "wall_ffs_empty": {
+     "median": 0.02242,
+     "p90": 0.16122,
+     "n": 55
+    }
+   },
+   "coverage": {
+    "cov": 0.5365,
+    "cov_wall": 0.2354,
+    "checked": 0.4498,
+    "checked_wall": 0.1969,
+    "checked_ffs_empty": 0.1708
+   },
+   "crossview": {
+    "all": {
+     "median": 0.00433,
+     "p90": 0.03153,
+     "n": 6461540
+    },
+    "ffs_empty": {
+     "median": 0.00843,
+     "p90": 0.06768,
+     "n": 1500648
+    },
+    "common": {
+     "median": 0.0043,
+     "p90": 0.03146,
+     "n": 6410490
+    }
+   },
+   "flatness": {
+    "wall": {
+     "all": {
+      "rms_cm": 6.17,
+      "median_cm": 1.031,
+      "within_2cm": 0.705,
+      "n": 679915
+     },
+     "ffs_empty": {
+      "rms_cm": 5.336,
+      "median_cm": 2.755,
+      "within_2cm": 0.3473,
+      "n": 222688
+     }
+    },
+    "floor": {
+     "all": {
+      "rms_cm": 1.614,
+      "median_cm": 0.529,
+      "within_2cm": 0.9658,
+      "n": 804626
+     },
+     "ffs_empty": {
+      "rms_cm": 2.073,
+      "median_cm": 0.71,
+      "within_2cm": 0.9559,
+      "n": 348172
+     }
+    },
+    "ceiling": {
+     "all": {
+      "rms_cm": 1.735,
+      "median_cm": 1.55,
+      "within_2cm": 0.6838,
+      "n": 26459
+     },
+     "ffs_empty": {
+      "rms_cm": 1.787,
+      "median_cm": 1.616,
+      "within_2cm": 0.664,
+      "n": 24399
+     }
+    }
+   },
+   "flying_e1": 0.1426,
+   "flying_e1_n": 353468,
+   "flying_e2": 0.3857,
+   "flying_e2_n": 183176
+  },
+  "MVSA": {
+   "ba_own": {
+    "all": {
+     "median": 0.01433,
+     "p90": 0.06065,
+     "n": 87559
+    },
+    "ffs_empty": {
+     "median": 0.01429,
+     "p90": 0.05988,
+     "n": 86799
+    },
+    "wall": {
+     "median": 0.02691,
+     "p90": 0.59225,
+     "n": 447
+    },
+    "wall_ffs_empty": {
+     "median": 0.02707,
+     "p90": 0.59258,
+     "n": 440
+    }
+   },
+   "ba_common": {
+    "all": {
+     "median": 0.01457,
+     "p90": 0.0533,
+     "n": 26767
+    },
+    "ffs_empty": {
+     "median": 0.01445,
+     "p90": 0.05098,
+     "n": 26007
+    },
+    "wall": {
+     "median": 0.02314,
+     "p90": 0.15516,
+     "n": 62
+    },
+    "wall_ffs_empty": {
+     "median": 0.0321,
+     "p90": 0.15511,
+     "n": 55
+    }
+   },
+   "coverage": {
+    "cov": 0.974,
+    "cov_wall": 0.7528,
+    "checked": 0.8727,
+    "checked_wall": 0.6961,
+    "checked_ffs_empty": 0.8186
+   },
+   "crossview": {
+    "all": {
+     "median": 0.00593,
+     "p90": 0.03553,
+     "n": 12983110
+    },
+    "ffs_empty": {
+     "median": 0.00728,
+     "p90": 0.04566,
+     "n": 7677962
+    },
+    "common": {
+     "median": 0.00471,
+     "p90": 0.0251,
+     "n": 7188519
+    }
+   },
+   "flatness": {
+    "wall": {
+     "all": {
+      "rms_cm": 14.085,
+      "median_cm": 3.093,
+      "within_2cm": 0.3708,
+      "n": 1503436
+     },
+     "ffs_empty": {
+      "rms_cm": 16.751,
+      "median_cm": 5.208,
+      "within_2cm": 0.226,
+      "n": 1046705
+     }
+    },
+    "floor": {
+     "all": {
+      "rms_cm": 2.411,
+      "median_cm": 1.479,
+      "within_2cm": 0.6895,
+      "n": 1115829
+     },
+     "ffs_empty": {
+      "rms_cm": 2.476,
+      "median_cm": 1.369,
+      "within_2cm": 0.6731,
+      "n": 659375
+     }
+    },
+    "ceiling": {
+     "all": {
+      "rms_cm": 3.823,
+      "median_cm": 3.229,
+      "within_2cm": 0.2486,
+      "n": 131856
+     },
+     "ffs_empty": {
+      "rms_cm": 3.843,
+      "median_cm": 3.268,
+      "within_2cm": 0.2419,
+      "n": 129796
+     }
+    }
+   },
+   "flying_e1": 0.3363,
+   "flying_e1_n": 369831,
+   "flying_e2": 0.6858,
+   "flying_e2_n": 532384
+  }
+ },
+ "runtime_s": 7.8
+}

@@ -1,0 +1,21 @@
+{
+ "made": "2026-12-05 18:08:37",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/mvsa/m_run_da3.py",
+ "rules": "mvsa_20261205: Depth Anything 3 (ByteDance-Seed/Depth-Anything-3 git 3d835ec, weights depth-anything/DA3-LARGE-1.1 from the local HF\ncache, CC BY-NC 4.0 = research use only), POSE-CONDITIONED: our BA2 extrinsics (w2c = inv(T)) + Kr are given to model.inference().\nOne window per test keyframe: kf-order offsets -6 -4 -2 -1 0 +1 +2 +4 +6 (shifted inward at the sequence ends), process_res 504\n(upper_bound_resize, library default), align_to_input_ext_scale=True (prediction scaled to the input pose scale = BA2 metres),\nref_view_strategy default. Depth (z) and conf resized bilinearly back to 960x540.\nOUT/<kf>.npz: Z float32 (target), C float16 (target conf), ZN float32 (5,H,W) depths of offsets -2..+2 FROM THE SAME WINDOW\n(used only for the cross-view test of this target), ids int32 (5,).\n  ~/scanner/da3_env/bin/python m_run_da3.py OUT\n",
+ "weights": "depth-anything/DA3-LARGE-1.1 (local HF cache)",
+ "code": "ByteDance-Seed/Depth-Anything-3 3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+ "licence": "CC BY-NC 4.0 (research use only)",
+ "model_out_shape": [
+  9,
+  280,
+  504
+ ],
+ "n": 30,
+ "s_per_window_median": 0.281,
+ "views_per_window": 9,
+ "s_per_view": 0.0312,
+ "gpu_max_alloc_gb": 3.83,
+ "load_s": 6.8,
+ "runtime_s": 33.6,
+ "torch": "2.11.0+cu128"
+}

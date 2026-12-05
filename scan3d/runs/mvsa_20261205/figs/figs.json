@@ -1,0 +1,19 @@
+{
+ "frames": [
+  625,
+  1618,
+  819,
+  3299,
+  723,
+  825
+ ],
+ "files": [
+  "fig_00625.jpg",
+  "fig_01618.jpg",
+  "fig_00819.jpg",
+  "fig_03299.jpg",
+  "fig_00723.jpg",
+  "fig_00825.jpg"
+ ],
+ "rule": "mvsa_20261205 side-by-side figures (photo | FFS | MoGe-filled | MVSA | DA3) for the white-wall frames: kf 625 1618 819 3299 + the 2 test\nframes with the lowest FFS coverage among those with SAM wall share >= 0.3 (metrics_per_frame.json). One colour range per frame\n(turbo, 2..98 % of the MVSA valid depth), invalid = dark grey, Korean labels (malgun.ttf). Second row: |D - D_MVSA| is NOT shown; instead\nthe BA2 sparse points coloured by relative error of each method (green < 2 %, yellow < 5 %, red >= 5 %).\n  python m_figs.py OUT_DIR MVSA_DIR [DA3_DIR] -> OUT_DIR/figs/fig_<kf>.jpg (+ copies to site/mvsa/)\n"
+}
