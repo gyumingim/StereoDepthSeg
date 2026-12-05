@@ -15,7 +15,7 @@ Methods: FFS (ffsonly_ba3 F == 1), MOGE (c05b3r fused_moge3br_vitg, F 1|2 = FFS 
 (e) flying px: (e1) c05p rule — FFS depth-edge band (FFS 3x3 max/min > 1.05, 7x7 dilated, 9x9 front/back ratio > 1.05); a method px in
     the band is flying if > 3 % from both the FFS front (9x9 min) and back (9x9 max).  (e2) self rule — the method's own edge px (3x3 max/min
     > 1.05 of its valid depth) that are > 3 % from both its own 9x9 min and 9x9 max (= mixed / interpolated depths), share of own edge px.
-  python m_metrics.py OUT_DIR(=runs/mvsa_20261205) MVSA_DIR [DA3_DIR]
+  python m_metrics.py OUT_DIR(=runs/mvsa_20261205) MVSA_DIR [DA3_DIR] [NAME=DIR ...]   (NAME=DIR: extra MVSA-like method, own neighbours)
 """
 import json, sys, time
 from pathlib import Path
@@ -50,9 +50,10 @@ def ratio3(D, v, k=3):
 
 
 def main():
-    outd = Path(sys.argv[1]); mvd = Path(sys.argv[2]); dad = Path(sys.argv[3]) if len(sys.argv) > 3 and Path(sys.argv[3]).exists() else None
+    outd = Path(sys.argv[1]); mvd = Path(sys.argv[2]); dad = Path(sys.argv[3]) if len(sys.argv) > 3 and "=" not in sys.argv[3] and Path(sys.argv[3]).exists() else None
+    EX = {a.split("=", 1)[0]: Path(a.split("=", 1)[1]) for a in sys.argv[3:] if "=" in a}   # extra MVSA-like methods NAME=DIR (Z, NaN invalid)
     t0 = time.time(); kf, T, K, W, H, vm = cams(); pos = {int(i): n for n, i in enumerate(kf)}
-    tests = test_set(kf); M = ["FFS", "MOGE", "MVSA"] + (["DA3"] if dad else [])
+    tests = test_set(kf); M = ["FFS", "MOGE", "MVSA"] + (["DA3"] if dad else []) + list(EX)
     seg = np.load(RC.OUT / "segs.npz"); sa = np.load(RC.OUT / "seg_assign.npz")["surf_of"]
     surf = {s["id"]: s for s in json.loads((RC.OUT / "surfaces.json").read_text())["surfaces"]}
     segidx = {(int(k), int(j)): n for n, (k, j) in enumerate(zip(seg["kf"], seg["j"]))}
@@ -65,6 +66,8 @@ def main():
             Z, v = mogef(i); Z = np.where(v, Z, np.nan)
         elif m == "MVSA":
             Z = np.load(mvd / f"{i:05d}.npz")["Z"].astype(np.float64)
+        elif m in EX:
+            Z = np.load(EX[m] / f"{i:05d}.npz")["Z"].astype(np.float64)
         else:
             if nb_of is None:
                 Z = np.load(dad / f"{i:05d}.npz")["Z"].astype(np.float64)
@@ -166,7 +169,7 @@ def main():
                       flying_e1=round(FLY[m]["e1"][0] / max(FLY[m]["e1"][1], 1), 4), flying_e1_n=FLY[m]["e1"][1],
                       flying_e2=round(FLY[m]["e2"][0] / max(FLY[m]["e2"][1], 1), 4), flying_e2_n=FLY[m]["e2"][1])
     J = dict(made=time.strftime("%F %T"), script=__file__, rules=__doc__, tests=tests, methods=M,
-             inputs=dict(ffs=str(FFS), moge=str(MOGEF), mvsa=str(mvd), da3=str(dad), sparse=str(SPARSE), dump=str(DUMP), room1=str(RC.OUT)),
+             inputs=dict(ffs=str(FFS), moge=str(MOGEF), mvsa=str(mvd), da3=str(dad), extra={k: str(v) for k, v in EX.items()}, sparse=str(SPARSE), dump=str(DUMP), room1=str(RC.OUT)),
              mvsa_meta=json.loads((mvd / "meta.json").read_text()) if (mvd / "meta.json").exists() else None,
              da3_meta=json.loads((dad / "meta.json").read_text()) if dad and (dad / "meta.json").exists() else None,
              results=res, runtime_s=round(time.time() - t0, 1))

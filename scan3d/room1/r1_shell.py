@@ -32,6 +32,8 @@ from r1_common import *  # noqa
 from r1_segs import seg_masks
 
 ANG, OFF, VOXS = 3.0, 0.03, 0.20
+import os as _os   # optional override (mvsa plane_v1 grouping test): R1_ANG deg, R1_OFF m
+ANG = float(_os.environ.get("R1_ANG", ANG)); OFF = float(_os.environ.get("R1_OFF", OFF))
 MERGE_GAP = 1.0     # m: surface-surface merge allows coplanar pieces up to 1 m apart
 BAND_WALL, BAND_FLOOR = 0.6, 1.5   # m: corner fill bands (wall-wall, floor/ceiling-wall)
 CELL = 0.02

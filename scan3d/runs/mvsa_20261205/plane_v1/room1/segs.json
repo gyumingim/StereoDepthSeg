@@ -1,0 +1,41 @@
+{
+ "made": "2026-12-05 19:19:20",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/room1/r1_segs.py",
+ "n_kf": 494,
+ "n_seg": 1443,
+ "per_class_total_own": {
+  "wall": [
+   880,
+   720
+  ],
+  "door": [
+   278,
+   250
+  ],
+  "ceiling": [
+   27,
+   25
+  ],
+  "floor": [
+   258,
+   242
+  ]
+ },
+ "rule": {
+  "min_px": 1500,
+  "min_inl": 120,
+  "min_share": 0.6,
+  "tol_m": 0.02,
+  "furn_dil_px": 7,
+  "ransac_it": 300
+ },
+ "inputs": {
+  "planar": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/sam_masks",
+  "furn": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/realism_20261129/c05pl/sam_furn",
+  "extra": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/room1_20261204/sam_extra",
+  "ffs": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/room1/../runs/mvsa_20261205/depth_all_chk",
+  "sparse": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/w5/sparse",
+  "cams": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/gsmap_20261125_121801_v2/ba_partners2/run/dump_ba/cams.npz"
+ },
+ "runtime_s": 36.8
+}

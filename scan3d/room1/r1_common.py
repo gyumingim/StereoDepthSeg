@@ -18,6 +18,13 @@ DUMP = V2 / "ba_partners2/run/dump_ba"; FFS = V2 / "ffsonly_ba3/fused"; SPARSE =
 SAM_PLANAR = PL / "sam_masks"; SAM_FURN = PL / "sam_furn"
 OUT = S / "runs/room1_20261204"; SAM_EXTRA = OUT / "sam_extra"
 HOLD = R / "ruler_v3/hold_frames.txt"
+# optional overrides (mvsa plane_v1, 2026-12-05): R1_OUT = write/read dir for segs/surfaces (SAM_EXTRA stays in room1_20261204);
+# R1_DEPTH = dir of <kf>.npz with Z + F used INSTEAD of FFS by ffs_load (valid = F == 1, e.g. mvsa depth_all_chk = cross-view checked MVSA).
+import os as _os
+if _os.environ.get("R1_OUT"):
+    OUT = Path(_os.environ["R1_OUT"]); OUT.mkdir(parents=True, exist_ok=True)
+if _os.environ.get("R1_DEPTH"):
+    FFS = Path(_os.environ["R1_DEPTH"])
 SITE = Path("/mnt/c/Users/a3162/scan3d_handoff/site")
 CLS = {"floor": 1, "wall": 2, "ceiling": 3, "door": 4}
 GROUP = {1: "floor", 2: "wall", 3: "ceiling", 4: "wall"}     # door groups with wall geometrically (door type kept as a share)

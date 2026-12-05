@@ -1,0 +1,27 @@
+{
+ "rule": "plane_v1 diagnostic: per-SAM-segment plane from MVSA (plane_v1/room1*/segs.npz) vs the room1 (FFS+BA2) surface the same segment was\nassigned to (room1_20261204 seg_assign + surfaces.json). Segment order is identical (deterministic seg_masks over the same keyframes).\nAlso FFS per-segment own planes vs their own surface (reference scatter).  python p_segscatter.py PLANE_ROOM1_DIR",
+ "res": {
+  "ffs": {
+   "n": 453,
+   "ang_med": 1.3,
+   "ang_p90": 10.07,
+   "ang_lt3": 0.764,
+   "off_med_cm": 1.67,
+   "off_p90_cm": 10.49,
+   "wall_ang_med": 1.86,
+   "floor_ang_med": 0.78,
+   "rms_cm_med": 0.43
+  },
+  "mvsa": {
+   "n": 891,
+   "ang_med": 3.59,
+   "ang_p90": 14.36,
+   "ang_lt3": 0.455,
+   "off_med_cm": 5.4,
+   "off_p90_cm": 54.6,
+   "wall_ang_med": 4.69,
+   "floor_ang_med": 0.95,
+   "rms_cm_med": 0.67
+  }
+ }
+}
