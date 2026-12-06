@@ -119,7 +119,7 @@ table.n{{border-collapse:collapse;font-size:13px}} table.n td,table.n th{{border
 · 깊이 손실은 판마다 자기 깊이 자료(평면 O = depth_pe2, 평면 X = depth_all_chk)와 비교한 값이라 평면 O/X 사이에서 같은 자로 잰 값이 아닙니다.<br>
 · MonoSDF 는 법선 손실에도 깊이 마스크를 씁니다. 그래서 법선이 걸리는 픽셀 범위도 평면 O/X 에 따라 다릅니다 (마스크 비율 칸).<br>
 · 바닥 중앙값 = s_monosdf_floor.py 를 본 공간 자르기 뒤 메시(bake/cull.ply)에 돌린 10 cm 칸 중앙값의 중앙값.<br>
-· 카메라: cam0 = neural/v2_rgb.json, cam1·cam2 = 키프레임 444·348 자세 (ablation/cams/cams.json). MoGe-3 법선 = c05b3(12-01)에서 이미 계산된 것 재사용 (같은 이미지·같은 fov).<br>
+· 카메라: cam0 = neural/v2_rgb.json, cam1·cam2 = 키프레임 444·348 자세 (ablation/cams/cams.json). MoGe-3 법선 = 12-06 저녁 새로 계산 (vitg, fp16, 같은 이미지·우리 Kr 의 fov_x), <a href="moge3_normals.html">moge3_normals.html</a>.<br>
 · 각 판 GLB 는 <a href="mesh_compare.html">mesh_compare.html</a> 에서도 고를 수 있습니다.</div>
 </body></html>"""
     (SITE / "ablation_2x2.html").write_text(html, encoding="utf-8")
