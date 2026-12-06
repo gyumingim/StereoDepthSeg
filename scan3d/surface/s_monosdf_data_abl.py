@@ -5,8 +5,9 @@ the per-factor rules are copied verbatim from the two existing builders:
   --depth chk : s_monosdf_data_v3.py rule = mvsa_20261205/depth_all_chk  Z where F == 1  (plane snapping OFF, raw cross-checked MVSA, = v3 data)
   --normals none  : constant 0.5 placeholder (= zero vector after MonoSDF's *2-1), as v3; the conf must set normal weights 0 as well
   --normals moge2 : gsmap_20261125_121801_v2/depth_moge_n (MoGe-2 vitl-normal), same code as s_monosdf_data.py (C mask, nearest, renormalise)
-  --normals moge3 : realism_20261129/inputs/depth_moge3_vitg (MoGe-3 vitg, c05b3 2026-12-01: same dump images, fov_x from Kr, same npz format
-                    Z/C/N, camera frame x right y down z forward; checked vs MoGe-2 on kf 248/934: mean cos 0.989/0.976), same code as moge2.
+  --normals moge3 : surface_20261205/moge3_vitg_n (MoGe-3 vitg fp16, s_moge3_normals.py 2026-12-06, user request: same dump images, fov_x from
+                    Kr, depth_moge_n npz format Z/C/N, camera frame x right y down z forward; kf 248 vs MoGe-2 median angle 4.0 deg, vs the c05b3
+                    fp32 vitg run 0.1 deg), same code as moge2.
   depth nearest-downsampled to 480x270, / r, 0 where invalid; mask = depth > 0.05 m & image-valid vm (both builders).
   centre / r READ from the v1 data meta.json (as s_monosdf_data_v3.py) -> cameras.npz identical to v1/v2/v3.
 python s_monosdf_data_abl.py OUT_SCAN_DIR V1_SCAN_DIR --depth pe2|chk --normals none|moge2|moge3"""
@@ -17,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "mvsa"))
 from m_common import cams, DUMP, V2, OUT as MV, jdump
 
 DEPTH = {"pe2": (MV / "plane_v1/depth_pe2", lambda F: F > 0), "chk": (MV / "depth_all_chk", lambda F: F == 1)}
-NORM = {"moge2": V2 / "depth_moge_n", "moge3": V2.parent / "realism_20261129/inputs/depth_moge3_vitg"}
+NORM = {"moge2": V2 / "depth_moge_n", "moge3": V2.parent / "surface_20261205/moge3_vitg_n"}
 
 
 def main():
