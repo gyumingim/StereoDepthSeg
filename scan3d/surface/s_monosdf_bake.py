@@ -6,10 +6,11 @@ cull  MESH.ply OUT_DIR : keep a face if its centroid is seen by >= --min-views k
       within max(--tol-m, --tol-rel * z) of the mesh z-buffer depth of that keyframe (Embree ray cast of the uncut mesh through the pixel).
       Then drop connected pieces with area < --min-area m^2. Per face also stores the keyframe that sees it most frontally (best view).
       Writes OUT_DIR/cull.ply, cull_best.npy, cull.json (faces kept, open boundary edges after welding).
-bake  OUT_DIR CONF CKPT DATA_SCAN_DIR : xatlas UV (same as gsm_texture3 v2 chain: chunk 0.75 m, resolution 8192, padding 4, cap 7168 INTER_AREA),
+bake  OUT_DIR CONF CKPT DATA_SCAN_DIR [--no-snap] : xatlas UV (same as gsm_texture3 v2 chain: chunk 0.75 m, resolution 8192, padding 4, cap 7168 INTER_AREA),
       per texel surface point -> 1 Newton snap onto the SDF zero level -> colour network rgb(x, grad, view dir, feature, code) with
       view dir = unit ray from the face's best keyframe centre to the point, code = MEAN of the per-image appearance embeddings of keyframes
-      1..493 (fixed for all texels). Gutters dilated 8 px. Writes OUT_DIR/neuraltex.glb (+ neuralvc.glb vertex colours, same rule per vertex).
+      1..493 (fixed for all texels). --no-snap: skip the Newton snap, query colour at the mesh point itself (for meshes moved off the
+      SDF surface, e.g. OpenMVS RefineMesh). Gutters dilated 8 px. Writes OUT_DIR/neuraltex.glb (+ neuralvc.glb vertex colours, same rule per vertex).
 render OUT_DIR CAMJSON OUT.png : headless check render (Embree ray cast, unlit atlas lookup) from a neural_view camera json (cam_world, R_c2w, K, 960x480).
 Run with cwd = monosdf/code (bake)."""
 import json, struct, sys, time
@@ -78,7 +79,7 @@ def load_model(conf_p, ckpt):
     return model
 
 
-def neural_rgb(model, Xw, Cw, cen, r, code, chunk=131072):
+def neural_rgb(model, Xw, Cw, cen, r, code, chunk=131072, snap=True):
     """Xw world surface points, Cw world viewer centres (per point) -> rgb (n,3) float 0..1, snapped points, sdf after snap."""
     import torch
     out = np.zeros((len(Xw), 3), np.float32); dsn = np.zeros(len(Xw), np.float32)
@@ -90,7 +91,7 @@ def neural_rgb(model, Xw, Cw, cen, r, code, chunk=131072):
                 x = x.detach().requires_grad_(True); o = imp(x); sdf = o[:, :1]
                 g = torch.autograd.grad(sdf.sum(), x)[0]
             x = x.detach(); g = g.detach(); sdf = sdf.detach(); feat = o[:, 1:].detach()
-            if it == 0:   # one Newton step onto the zero level (clamped to 1 cm world)
+            if it == 0 and snap:   # one Newton step onto the zero level (clamped to 1 cm world); snap=False: query at the mesh point itself
                 st = (sdf * g / (g * g).sum(1, keepdim=True).clamp_min(1e-12)).clamp(-0.01 / r, 0.01 / r); x = x - st
         dirs = x - cw; dirs = dirs / dirs.norm(dim=1, keepdim=True).clamp_min(1e-9)
         rgb = ren(x, g, dirs, feat, None) if code is None else _ren(ren, x, g, dirs, feat, code)
@@ -131,7 +132,7 @@ def write_vc_glb(path, V, F, C):
         f.write(struct.pack("<II", len(blob), 0x004E4942)); f.write(blob)
 
 
-def bake(out, conf_p, ckpt, data, atlas=8192, cap=7168, chunk_m=0.75):
+def bake(out, conf_p, ckpt, data, atlas=8192, cap=7168, chunk_m=0.75, snap=True):
     import cv2, torch, xatlas, open3d as o3d
     from m_common import cams
     from gsm_texture import write_glb
@@ -183,7 +184,7 @@ def bake(out, conf_p, ckpt, data, atlas=8192, cap=7168, chunk_m=0.75):
     log("texels", len(ff), "of", A * Ah, tm)
     torch.cuda.reset_peak_memory_stats(); col = np.zeros((len(ff), 3), np.float32); dsn = np.zeros(len(ff), np.float32); S = 4_000_000
     for s in range(0, len(ff), S):
-        c_, d_ = neural_rgb(model, X[s:s + S], camC[best[ff[s:s + S]]], cen, r, code); col[s:s + S] = c_; dsn[s:s + S] = d_
+        c_, d_ = neural_rgb(model, X[s:s + S], camC[best[ff[s:s + S]]], cen, r, code, snap=snap); col[s:s + S] = c_; dsn[s:s + S] = d_
         log(f"texels {s + len(c_)}/{len(ff)} {time.time() - t0:.0f}s maxmem {torch.cuda.max_memory_allocated() / 1e9:.2f} GB")
     tm["neural"] = round(time.time() - t0, 1)
     tex = np.zeros((Ah, A, 3), np.uint8); tex[yy, xx] = (np.clip(col, 0, 1) * 255 + 0.5).astype(np.uint8)[:, ::-1]
@@ -204,11 +205,11 @@ def bake(out, conf_p, ckpt, data, atlas=8192, cap=7168, chunk_m=0.75):
     tm["atlas"] = round(time.time() - t0, 1)
     # vertex-colour variant: per vertex, best view of any face using it
     vb = np.zeros(len(V), np.int64); vb[F.ravel()] = np.repeat(best, 3)
-    vc, _ = neural_rgb(model, V, camC[vb], cen, r, code); write_vc_glb(str(out / "neuralvc.glb"), V, F, vc)
+    vc, _ = neural_rgb(model, V, camC[vb], cen, r, code, snap=snap); write_vc_glb(str(out / "neuralvc.glb"), V, F, vc)
     tm["vc"] = round(time.time() - t0, 1)
     info = dict(made=time.strftime("%F %T"), script=__file__, rule=__doc__, ckpt=ckpt, conf=conf_p, mesh=str(out / "cull.ply"), faces=nf, atlas_baked=[A, Ah], cap=cap,
-                texels=int(len(ff)), appearance=code_info, view_dir="unit ray from the face's best (most frontal, occlusion-checked) keyframe centre to the point",
-                sdf_pos_at_cams=float((sc_ > 0).mean()), snap_resid_m_p50_p99=[float(np.percentile(np.abs(dsn), 50)), float(np.percentile(np.abs(dsn), 99))],
+                texels=int(len(ff)), snap=snap, appearance=code_info, view_dir="unit ray from the face's best (most frontal, occlusion-checked) keyframe centre to the point",
+                sdf_pos_at_cams=float((sc_ > 0).mean()), snap_resid_m_p50_p99_or_sdf_at_mesh_if_no_snap=[float(np.percentile(np.abs(dsn), 50)), float(np.percentile(np.abs(dsn), 99))],
                 black_pct_uv_centroid=round(black, 2), glb_mb=round((out / "neuraltex.glb").stat().st_size / 2 ** 20, 2), vc_glb_mb=round((out / "neuralvc.glb").stat().st_size / 2 ** 20, 2),
                 maxmem_GB=round(torch.cuda.max_memory_allocated() / 1e9, 2), times_s=tm, total_s=round(time.time() - t0, 1))
     (out / "bake.json").write_text(json.dumps(info, indent=1)); log("bake", json.dumps({k: v for k, v in info.items() if k != "rule"}))
@@ -234,6 +235,6 @@ if __name__ == "__main__":
     if cmd == "cull":
         cull(sys.argv[2], sys.argv[3])
     elif cmd == "bake":
-        bake(*sys.argv[2:6])
+        bake(*sys.argv[2:6], snap="--no-snap" not in sys.argv)
     elif cmd == "render":
         render(*sys.argv[2:5])
