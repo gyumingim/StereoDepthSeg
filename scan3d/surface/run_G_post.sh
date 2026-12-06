@@ -3,7 +3,7 @@
 #  (GPU) latest checkpoint -> s_monosdf_mesh.py --vox 0.0075 --no-cull 1 (= monosdf_v2/run_nocull.sh mesh step; reused if it exists, e.g. v3's
 #  run_F_post mesh) -> s_monosdf_bake.py cull (defaults = the v2 bake: >= 2 keyframes, occlusion tol 3 cm / 2 %, drop pieces < 0.05 m^2)
 #  -> bake (neural colour, mean appearance embedding of kf 1..493, cap 7168) -> (CPU) s_monosdf_floor.py on bake/cull.ply vs plane_v1 floor
-#  -> render the 3 fixed ablation cameras -> copy neuraltex.glb to site/mvsa/monosdf_ARM_neuraltex.glb. Each step skipped if its output exists.
+#  -> render the 3 fixed ablation cameras -> s_abl_diag.py arm (depth / normal renders, region numbers cache) -> copy neuraltex.glb to site/mvsa/monosdf_ARM_neuraltex.glb. Each step skipped if its output exists.
 #   bash run_G_post.sh ARM [LOGFILE]
 ARM=$1; R=/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/surface_20261205; O=$R/monosdf_$ARM; N=$O/mesh_nocull; B=$O/bake; D=$O/data/scan1
 [ "$ARM" = "v2" ] && D=$R/monosdf/data/scan1   # v2 trained on the v1 data folder
@@ -27,4 +27,5 @@ log "floor done"
 for k in 0 1 2; do [ -f $A/renders/${ARM}_cam$k.png ] || $MPY $SF/s_monosdf_bake.py render $B $A/cams/cam$k.json $A/renders/${ARM}_cam$k.png >> $B/render.log 2>&1 || log "render $k FAILED"; done
 log "renders done"
 cp $B/neuraltex.glb $S/monosdf_${ARM}_neuraltex.glb && log "site copy done monosdf_${ARM}_neuraltex.glb $(stat -c %s $S/monosdf_${ARM}_neuraltex.glb)"
+[ -f $A/diag/${ARM}.npz ] || { $MPY $SF/s_abl_diag.py arm $ARM > $O/diag.log 2>&1 && log "diag done" || log "diag FAILED"; }   # CPU: depth/normal renders, region cache (user 12-06)
 log "ALL DONE"

@@ -80,6 +80,11 @@ def cell(i, label):
 
 
 def main():
+    try:
+        import s_abl_diag; s_abl_diag.page()
+    except Exception as e:
+        print("diag page FAILED", repr(e), flush=True)
+    frag = (A / "diag/diag.html").read_text(encoding="utf-8") if (A / "diag/diag.html").exists() else ""
     I = {k: info(k) for k in ARMS}
     rows = []
     for k, i in I.items():
@@ -100,6 +105,7 @@ table.g th{{background:#22222a}} table.g th.r{{width:120px}} table.g img{{width:
 .lab{{font-weight:600;margin-bottom:4px}} .key{{color:#9a9aa3;font-weight:400;font-size:12px}} .st{{font-size:12px;background:#2c2c36;padding:1px 6px;border-radius:8px}}
 .na{{color:#666;text-align:center;vertical-align:middle!important}} .ph{{background:#202026;color:#777;height:80px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}}
 table.n{{border-collapse:collapse;font-size:13px}} table.n td,table.n th{{border:1px solid #33333a;padding:4px 8px;text-align:right}} table.n td:first-child{{text-align:left}}
+.imgs3{{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}} .imgs3 img,img.w3{{width:100%;display:block}} img.w3{{width:32.5%;display:inline-block;margin-right:.5%}} h3{{font-size:15px;margin:16px 0 4px}}
 .note{{background:#22222a;border-left:3px solid #6a6a80;padding:8px 12px;margin:10px 0;font-size:14px}}
 </style></head><body>
 <h1>MonoSDF 비교: 평면 붙이기 O/X × 법선 O/X</h1>
@@ -115,6 +121,7 @@ table.n{{border-collapse:collapse;font-size:13px}} table.n td,table.n th{{border
 <th>참고: 바닥 중앙값<br><span class="sm">plane_v1 바닥 대비, + = 위</span></th><th>참고: 깊이 마스크 비율</th>
 <th>참고: 학습 손실 (마지막 20줄 평균)<br><span class="sm">깊이 L1 m / 색 / eikonal / 법선 L1 / 법선 cos</span></th><th>파일</th></tr>
 {''.join(rows)}</table>
+{frag}
 <div class="note sm">
 · 깊이 손실은 판마다 자기 깊이 자료(평면 O = depth_pe2, 평면 X = depth_all_chk)와 비교한 값이라 평면 O/X 사이에서 같은 자로 잰 값이 아닙니다.<br>
 · MonoSDF 는 법선 손실에도 깊이 마스크를 씁니다. 그래서 법선이 걸리는 픽셀 범위도 평면 O/X 에 따라 다릅니다 (마스크 비율 칸).<br>
