@@ -1,0 +1,35 @@
+{
+ "made": "2026-12-06 09:03:33",
+ "script": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/surface/s_monosdf_depthchk.py",
+ "rule": "surface_20261205 MonoSDF v2 smoke check: volume-rendered depth of a checkpoint in one keyframe vs MVSA depth.\nKeyframe CI (MonoSDF data index), every 4th px of the 480x270 data image; rendered z-depth (model 'depth_values' x r, metres) compared on\nFLOOR px = cross-checked MVSA px (depth_all_chk F == 1, sampled at the matching full-res px 2x+0.5) whose back-projected point is within\n3 cm of the plane_v1 floor plane. Reports median / p10 / p90 of (rendered - MVSA) in cm and of the floor-plane offset of the rendered points,\nalso on all chk px. Run with cwd = monosdf/code.   python s_monosdf_depthchk.py CONF CKPT CI OUT.json",
+ "conf": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/surface_20261205/monosdf/exps/smoke_1/2026_12_05_21_47_58//runconf.conf",
+ "ckpt": "/home/system/scanner/StereoDepthSeg-gsmap/scan3d/runs/surface_20261205/monosdf/exps/smoke_1/2026_12_05_21_47_58//checkpoints/ModelParameters/latest.pth",
+ "res": {
+  "ci": 444,
+  "kf": 3205,
+  "floor_rendered_minus_mvsa_cm": {
+   "n": 4721,
+   "p10": -0.21,
+   "med": 157.28,
+   "p90": 260.55
+  },
+  "floor_rendered_plane_offset_cm": {
+   "n": 4721,
+   "p10": -233.18,
+   "med": -99.3,
+   "p90": -0.85
+  },
+  "all_chk_rendered_minus_mvsa_cm": {
+   "n": 7559,
+   "p10": 27.8,
+   "med": 196.41,
+   "p90": 313.18
+  },
+  "floor_mvsa_depth_m": {
+   "n": 4721,
+   "p10": 1.45,
+   "med": 2.05,
+   "p90": 2.92
+  }
+ }
+}
