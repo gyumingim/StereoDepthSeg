@@ -64,7 +64,7 @@ def info(k):
     st = "완료" if glb.exists() and all(imgs) else ("학습 중" if "start full" in tr and "end full rc 0" not in tr else ("학습 끝, 후처리 중" if "end full rc 0" in tr else "대기"))
     return dict(key=k, plane=pl, normals=nm, status=st, imgs=imgs, glb=f"mvsa/{glb.name}" if glb.exists() else None, cull=cu,
                 floor_p50=(fl or {}).get("res", {}).get("cells", {}).get("pct", {}).get("p50"), floor_n=(fl or {}).get("res", {}).get("cells", {}).get("n"),
-                loss=losses(o), mask_mean=mask_mean(d) if d.exists() else None, name=cn)
+                collapses=tr.count("COLLAPSE"), loss=losses(o), mask_mean=mask_mean(d) if d.exists() else None, name=cn)
 
 
 def fmt(v, f="{:,}"):
@@ -91,7 +91,7 @@ def main():
         cu = i["cull"] or {}; L = i["loss"]; nrm = i["normals"] != "X"
         ls = ("—" if not L else f'{L["last20"][0]:.4f} / {L["last20"][1]:.4f} / {L["last20"][2]:.4f} / ' +
               (f'{L["last20"][3]:.3f} / {L["last20"][4]:.3f}' if nrm else "— / —") + f' <span class="sm">(마지막 단계 {L["last_step"]:,})</span>')
-        rows.append(f'<tr><td>{k}</td><td>{i["plane"]}</td><td>{i["normals"]}</td><td>{i["status"]}</td>'
+        rows.append(f'<tr><td>{k}</td><td>{i["plane"]}</td><td>{i["normals"]}</td><td>{i["status"]}{"<br><span class=sm>붕괴 후 새로 시작 " + str(i["collapses"]) + "회</span>" if i["collapses"] else ""}</td>'
                     f'<td>{fmt(cu.get("faces_kept"))} <span class="sm">({fmt(cu.get("kept_pct"), "{}%")})</span></td><td>{fmt(cu.get("open_edges"))}</td>'
                     f'<td>{fmt(i["floor_p50"], "{:+.2f} cm")}</td><td>{fmt(i["mask_mean"], "{:.3f}")}</td><td>{ls}</td>'
                     f'<td>{"<a href=" + chr(34) + i["glb"] + chr(34) + ">GLB</a>" if i["glb"] else "—"}</td></tr>')
@@ -123,6 +123,8 @@ table.n{{border-collapse:collapse;font-size:13px}} table.n td,table.n th{{border
 {''.join(rows)}</table>
 {frag}
 <div class="note sm">
+· 사실: MonoSDF 의 색(RGB) 손실은 마스크를 쓰지 않습니다 (왜곡 보정 뒤 검은 테두리 화소도 뽑힘). 깊이·법선 손실만 마스크를 씁니다. 모든 판이 같아서 비교 조건은 같습니다.<br>
+· 학습 붕괴 감시: 깊이 손실이 로그 3줄 연속 정확히 0 이면 (v3 1000 단계 시험에서 법선 없이 면이 사라진 일) 그 학습을 멈추고 새 가중치로 다시 시작합니다. 다시 시작한 횟수는 상태 칸에 적습니다. v3 본 학습은 붕괴하지 않았습니다 (시험 실행만 붕괴).<br>
 · 깊이 손실은 판마다 자기 깊이 자료(평면 O = depth_pe2, 평면 X = depth_all_chk)와 비교한 값이라 평면 O/X 사이에서 같은 자로 잰 값이 아닙니다.<br>
 · MonoSDF 는 법선 손실에도 깊이 마스크를 씁니다. 그래서 법선이 걸리는 픽셀 범위도 평면 O/X 에 따라 다릅니다 (마스크 비율 칸).<br>
 · 바닥 중앙값 = s_monosdf_floor.py 를 본 공간 자르기 뒤 메시(bake/cull.ply)에 돌린 10 cm 칸 중앙값의 중앙값.<br>
