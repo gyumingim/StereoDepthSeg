@@ -25,7 +25,7 @@
 2. PC: usbipd 서비스 끄기 (관리자 PowerShell `Stop-Service usbipd`), StarDesk 는 다시 써도 됨.
 3. 연결 방식을 relay 로:
    `wsl -d Ubuntu-22.04 -e bash -lc "echo LINK=relay > ~/scanner/StereoDepthSeg/scan3d/runs/link.conf"`
-4. 폰 연결: `C:\Users\a3162\platform-tools\adb.exe connect 100.79.156.20:<무선 디버깅 화면의 포트>`
+4. 폰 연결: `C:\Users\a3162\platform-tools\adb.exe connect <TAILSCALE_IP>:<무선 디버깅 화면의 포트>`
    포트는 폰이 바꿀 때마다 달라진다 → **adb_keeper** 가 15 초마다 확인해서 끊기면 포트를 찾아 다시 붙인다.
    - 한 번 시험: `py -3.12 REPO\scan3d\tools\adb_keeper.py --once` (`--dry-run` 이면 찾기만)
    - 숨김 실행: `pythonw REPO\scan3d\tools\adb_keeper.py` (로그 `scan3d\runs\adb_keeper.log`)
@@ -57,7 +57,7 @@
 - 해 둔 대책:
   - BIOS **Restore on AC Power Loss = Power On** (전기가 돌아오면 저절로 켜짐) + RTC 매일 04:00 자동 켜기.
   - GPU 전력 제한 250 W (부팅 때 작업 스케줄러), CPU 최대 상태 80 % (전원 옵션).
-  - Wake-on-LAN 켬, 원격 데스크톱(RDP) 켬 — 밖에서 Tailscale 로 `100.92.214.97` 에 접속.
+  - Wake-on-LAN 켬, 원격 데스크톱(RDP) 켬 — 밖에서 Tailscale 로 `<TAILSCALE_IP>` 에 접속.
   - Windows 업데이트: 로그인 중에는 자동 재부팅 안 함.
 - 원격으로 완전히 멈췄을 때: **스마트 플러그**로 전원을 껐다 켜면 BIOS 설정 덕에 다시 켜진다.
 - **주의: 다시 켜져도 스캐너 서버는 Windows 에 로그인해야 시작된다** (시작프로그램 vbs). 원격이면 RDP 로 로그인하거나,

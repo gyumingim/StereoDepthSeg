@@ -25,7 +25,7 @@ OpenVINS 모노 VIO(`ov_bridge/`) 포즈 + Fast-FoundationStereo 깊이(`motion_
 |---|---|---|
 | A. usbipd 직접 | 회사, USB 케이블 | `link.conf.native` 내용(LINK=native)을 `link.conf` 로, usbipd 서비스 켜기, `usbipd attach --wsl --busid 5-9` |
 | B. Windows adb 중계 (USB) | USB 인데 usbipd 를 못 쓸 때 | `LINK=relay`, Windows adb 가 USB 기기를 봄 |
-| C. Tailscale 무선 adb | 집·원격 | `LINK=relay`, Windows adb 가 `100.79.156.20:<포트>` 에 connect. `tools/adb_keeper.py` 가 끊기면 다시 붙임 |
+| C. Tailscale 무선 adb | 집·원격 | `LINK=relay`, Windows adb 가 `<TAILSCALE_IP>:<포트>` 에 connect. `tools/adb_keeper.py` 가 끊기면 다시 붙임 |
 - StarDesk 가 자체 usbipd 로 포트 3240 을 써서 usbipd-win 과 충돌 → 평소 usbipd 서비스는 꺼 둔다 (A 를 쓸 때만 켬).
 - link.conf 를 바꾸면 서버 재시작이 필요하다. 자세한 전환 명령은 `scan3d/OPERATIONS.md`.
 

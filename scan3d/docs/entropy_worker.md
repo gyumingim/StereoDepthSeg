@@ -3,7 +3,7 @@
 entropy (Ryzen 7 8845HS, Zen 4, same AVX-512 flags as this PC's 7800X3D; WSL Ubuntu-22.04 sees 16 threads / ~7.5 GB RAM)
 runs the VIO bench (imu_learn/vio_bench_hs.py through the runners) with the SAME absolute paths as here
 (`/home/system/scanner/...`, user `system`, uid 1000, passwordless sudo, default WSL user).
-Access: Tailscale `a3162@100.91.12.2` (Windows OpenSSH, key auth, cmd.exe shell) -> `wsl -d Ubuntu-22.04 -u system`.
+Access: Tailscale `a3162@<TAILSCALE_IP>` (Windows OpenSSH, key auth, cmd.exe shell) -> `wsl -d Ubuntu-22.04 -u system`.
 
 ## What is there
 | part | how | same as here? |
@@ -46,7 +46,7 @@ tools/remote_entropy.sh sh 'ls runs/lens_switch'          # any one-off command
 - `run` keeps the ssh session open until the jobs end; for long batches start it with `nohup ... &` locally.
   If the session drops, the remote jobs may stop with it (not tested) - check status and rerun missing cells.
 - RAM: 7.5 GB in WSL. One bench cell is light, but building C++ with `-j6` hung WSL (OOM); use `make -j3`.
-  If WSL hangs (`Wsl/Service/WSAETIMEDOUT`): `ssh a3162@100.91.12.2 "wsl --shutdown"` and retry.
+  If WSL hangs (`Wsl/Service/WSAETIMEDOUT`): `ssh a3162@<TAILSCALE_IP> "wsl --shutdown"` and retry.
 - pull overwrites a same-named local result; use a different runner OUT dir/tag if the local one must stay.
 
 ## Space (entropy C:, check with `fsutil volume diskfree c:` - WSL df is not real free space)
